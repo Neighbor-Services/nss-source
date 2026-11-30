@@ -1,0 +1,91 @@
+<div class="ns-narrow">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Identity & Trade License Verification</div>
+    <a routerLink="/pending-verification" class="ns-btn ns-btn-ghost ns-btn-sm">Back</a>
+  </div>
+
+  @if (submissions().length > 0) {
+    <div class="ns-card u-margin-bottom-18px">
+      <h4 class="u-margin-bottom-10px">Submitted Verification Records</h4>
+      @for (sub of submissions(); track sub.id || $index) {
+        <div class="u-display-flex-justify-content-space-bet-1599">
+          <div>
+            <strong>{{ sub.documentType }}</strong>
+            <div class="u-font-size-12px-color-var-text-hint">{{ sub.createdAt | date:'medium' }}</div>
+            @if (sub.rejectionReason) {
+              <div class="u-font-size-12px-color-var-danger">Reason: {{ sub.rejectionReason }}</div>
+            }
+          </div>
+          <span class="ns-badge" [class]="sub.status === 'APPROVED' ? 'ns-badge-success' : (sub.status === 'REJECTED' ? 'ns-badge-danger' : 'ns-badge-warning')">
+            {{ sub.status }}
+          </span>
+        </div>
+      }
+    </div>
+  }
+
+  <form class="ns-card" (ngSubmit)="submitKyc()">
+    <div class="ns-field">
+      <label class="ns-label">Government ID Type *</label>
+      <select class="ns-select" [ngModel]="documentType()" (ngModelChange)="documentType.set($event)" name="docType">
+        <option value="DRIVERS_LICENSE">Driver's License</option>
+        <option value="PASSPORT">Passport</option>
+        <option value="NATIONAL_ID">National ID Card</option>
+      </select>
+    </div>
+
+    <div class="ns-grid-2">
+      <div class="ns-field">
+        <label class="ns-label">Document Front Image *</label>
+        <input type="file" accept="image/*,.pdf" class="ns-input" (change)="pickFile($event, 'front')" required />
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">Document Back Image</label>
+        <input type="file" accept="image/*,.pdf" class="ns-input" (change)="pickFile($event, 'back')" />
+      </div>
+    </div>
+
+    <div class="ns-field">
+      <div class="u-display-flex-justify-content-space-bet-510e">
+        <label class="ns-label">Live Biometric Selfie</label>
+        <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="toggleWebcam()">
+          <i class="fa-solid fa-camera"></i> {{ cameraActive() ? 'Close Camera' : 'Use Live Camera' }}
+        </button>
+      </div>
+      @if (cameraActive()) {
+        <div class="u-margin-10px-0-text-align-center">
+          <video class="u-width-100-max-width-340px-border-radiu-9b64" #videoEl autoplay playsinline></video>
+          <div class="u-margin-top-8px">
+            <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="captureSelfie()">
+              Capture Selfie Frame
+            </button>
+          </div>
+        </div>
+      }
+      <input type="file" accept="image/*" class="ns-input" (change)="pickFile($event, 'selfie')" />
+      @if (selfieFile()) {
+        <span class="u-font-size-12px-color-var-success">Selfie ready: {{ selfieFile()?.name }}</span>
+      }
+    </div>
+
+    <div class="ns-grid-3">
+      <div class="ns-field">
+        <label class="ns-label">Trade License (Optional)</label>
+        <input type="file" accept="image/*,.pdf" class="ns-input" (change)="pickFile($event, 'trade')" />
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">License Number</label>
+        <input class="ns-input" [ngModel]="licenseNumber()" (ngModelChange)="licenseNumber.set($event)" name="licNum" placeholder="Optional" />
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">License Expiry</label>
+        <input type="date" class="ns-input" [ngModel]="licenseExpiry()" (ngModelChange)="licenseExpiry.set($event)" name="licExp" />
+      </div>
+    </div>
+
+    <button type="submit" class="ns-btn ns-btn-primary ns-btn-block" [disabled]="submitting()">
+      {{ submitting() ? 'Uploading Documents...' : 'Submit Verification Package' }}
+    </button>
+  </form>
+</div>
+

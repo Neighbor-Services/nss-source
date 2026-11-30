@@ -1,0 +1,126 @@
+<div class="ns-modal-backdrop" (click)="closeModal()">
+  <div class="ns-modal" (click)="$event.stopPropagation()">
+    <div class="u-display-flex-justify-content-space-bet-bec8">
+      <span class="ns-badge ns-badge-danger"><i class="fa-solid fa-bolt"></i> Emergency Flash Dispatch SOS</span>
+      <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="closeModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    @if (step() === 'form') {
+      <h3 class="u-font-size-21px-margin-bottom-6px">Broadcast Urgent SOS to Nearby Pros</h3>
+      <p class="u-color-var-text-secondary-font-size-13-56ed">
+        Alerts verified professionals within {{ radiusKm() }} km for immediate emergency dispatch.
+      </p>
+
+      <div class="ns-field">
+        <label class="ns-label">Service / Trade Needed</label>
+        <select class="ns-select" [(ngModel)]="selectedTrade">
+          <option value="">Select Trade Category...</option>
+          @for (svc of session.catalogServices(); track svc.id) {
+            <option [value]="svc.name">{{ svc.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="ns-field">
+        <label class="ns-label">Emergency Title</label>
+        <input class="ns-input" [ngModel]="title()" (ngModelChange)="title.set($event)" placeholder="e.g., Burst water pipe flooding kitchen" />
+      </div>
+
+      <div class="ns-field">
+        <label class="ns-label">Situation Details</label>
+        <textarea class="ns-textarea" [ngModel]="description()" (ngModelChange)="description.set($event)" placeholder="Describe the urgent issue so the specialist brings the right tools..."></textarea>
+      </div>
+
+      <div class="ns-grid-2">
+        <div class="ns-field">
+          <label class="ns-label">Max Budget (USD)</label>
+          <input type="number" class="ns-input" [ngModel]="maxBudget()" (ngModelChange)="maxBudget.set($event)" min="0" placeholder="Optional" />
+        </div>
+        <div class="ns-field">
+          <label class="ns-label">Search Radius (km)</label>
+          <input type="number" class="ns-input" [ngModel]="radiusKm()" (ngModelChange)="radiusKm.set($event)" min="5" max="50" />
+        </div>
+      </div>
+
+      <div class="u-display-flex-align-items-center-justif-13dd">
+        <div class="u-font-size-13px">
+          <i class="fa-solid fa-location-crosshairs u-color-var-danger-margin-right-6px"></i>
+          @if (lat() && lng()) {
+            <span>GPS Locked ({{ lat().toFixed(4) }}, {{ lng().toFixed(4) }})</span>
+          } @else {
+            <span class="u-color-var-warning">Location required for SOS radar</span>
+          }
+        </div>
+        <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="detectGps()">
+          @if (geo.locating()) {
+            <i class="fa-solid fa-spinner fa-spin"></i>
+          } @else {
+            Detect GPS
+          }
+        </button>
+      </div>
+
+      <button
+        type="button"
+        class="ns-btn ns-btn-danger ns-btn-block"
+        [disabled]="submitting()"
+        (click)="broadcastSos()">
+        @if (submitting()) {
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Broadcasting Emergency Signal...
+        } @else {
+          <i class="fa-solid fa-tower-broadcast"></i> Launch Emergency SOS Radar
+        }
+      </button>
+    }
+
+    @if (step() === 'scanning') {
+      <div class="u-text-align-center-padding-24px-10px">
+        <div class="sos-radar-ring">
+          <i class="fa-solid fa-satellite-dish"></i>
+        </div>
+        <h3 class="u-font-size-20px-margin-top-16px">Scanning Nearby Specialists...</h3>
+        <p class="u-color-var-text-secondary-font-size-13-1393">
+          Matched {{ activeDispatch()?.matchedProvidersCount || 0 }} verified pros · Time remaining:
+          <strong>{{ formatCountdown(secondsLeft()) }}</strong>
+        </p>
+        <button type="button" class="ns-btn ns-btn-ghost" (click)="cancelDispatch()">
+          Cancel Emergency Broadcast
+        </button>
+      </div>
+    }
+
+    @if (step() === 'accepted') {
+      <div class="u-text-align-center-padding-20px-8px">
+        <div class="u-width-64px-height-64px-border-radius-5-6e7c">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3 class="u-margin-top-14px-font-size-21px">Specialist Dispatched!</h3>
+        <p class="u-color-var-text-secondary-font-size-14p-0cf7">
+          {{ activeDispatch()?.acceptedProvider?.firstName || 'A verified provider' }}
+          {{ activeDispatch()?.acceptedProvider?.lastName || '' }} accepted your SOS and is preparing to head over.
+        </p>
+        <div class="u-display-flex-gap-10px-justify-content-88d7">
+          <button type="button" class="ns-btn ns-btn-primary" (click)="goToAppointments()">
+            View Live Appointment
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (step() === 'expired') {
+      <div class="u-text-align-center-padding-20px-8px">
+        <i class="fa-solid fa-clock u-font-size-36px-color-var-warning"></i>
+        <h3 class="u-margin-top-12px">Broadcast Window Expired</h3>
+        <p class="u-color-var-text-secondary-font-size-13-e11c">
+          No immediate SOS responder claimed within 5 minutes. You can post a standard service request instead.
+        </p>
+        <button type="button" class="ns-btn ns-btn-primary" (click)="postStandardRequest()">
+          Post Standard Request
+        </button>
+      </div>
+    }
+  </div>
+</div>
+

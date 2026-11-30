@@ -1,0 +1,51 @@
+<div class="ns-narrow">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Trust & Safety Report</div>
+  </div>
+
+  <form class="ns-card" (ngSubmit)="submitReport()">
+    <div class="ns-grid-2">
+      <div class="ns-field">
+        <label class="ns-label">Target Category</label>
+        <select class="ns-select" [ngModel]="resourceType()" (ngModelChange)="resourceType.set($event)" name="resType">
+          <option value="USER">User / Provider</option>
+          <option value="SERVICE_REQUEST">Service Request</option>
+          <option value="PAYMENT">Payment & Billing</option>
+          <option value="TECHNICAL">App Technical Issue</option>
+          <option value="GENERAL">General</option>
+        </select>
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">Issue Reason *</label>
+        <select class="ns-select" [ngModel]="reason()" (ngModelChange)="reason.set($event)" name="reason">
+          <option value="Fraud & Impersonation">Fraud & Impersonation</option>
+          <option value="Scam & Suspicious Activity">Scam & Suspicious Activity</option>
+          <option value="Unsatisfied / Incomplete Work">Unsatisfied / Incomplete Work</option>
+          <option value="Harassment & Safety Concern">Harassment & Safety Concern</option>
+          <option value="App Glitch & Technical Bugs">App Glitch & Technical Bugs</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="ns-field">
+      <label class="ns-label">Summary Title</label>
+      <input class="ns-input" [ngModel]="title()" (ngModelChange)="title.set($event)" name="title" placeholder="Brief summary of the issue" />
+    </div>
+
+    <div class="ns-field">
+      <label class="ns-label">Detailed Description *</label>
+      <textarea class="ns-textarea" [ngModel]="description()" (ngModelChange)="description.set($event)" name="desc" required placeholder="Provide details so Trust & Safety can investigate..."></textarea>
+    </div>
+
+    <div class="ns-field">
+      <label class="ns-label">Evidence Screenshots (Up to 5)</label>
+      <input type="file" multiple accept="image/*,.pdf" class="ns-input" (change)="onFiles($event)" />
+    </div>
+
+    <button type="submit" class="ns-btn ns-btn-danger ns-btn-block" [disabled]="submitting()">
+      {{ submitting() ? 'Submitting Report...' : 'Submit Official Report' }}
+    </button>
+  </form>
+</div>
+

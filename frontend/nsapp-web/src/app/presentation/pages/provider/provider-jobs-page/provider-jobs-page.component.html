@@ -1,0 +1,74 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div class="ns-section-title">{{ tasksMode() ? 'Active Hired Tasks' : 'My Proposals & Jobs' }}</div>
+    <a routerLink="/provider-appointments" class="ns-btn ns-btn-secondary ns-btn-sm">
+      <i class="fa-solid fa-calendar-check"></i> Appointments & Arrival PIN
+    </a>
+  </div>
+
+  <div class="ns-chips u-margin-bottom-18px">
+    @for (t of ['ALL', 'PENDING', 'HIRED', 'COMPLETED']; track t) {
+      <button type="button" class="ns-chip" [class.active]="tab() === t" (click)="tab.set(t)">{{ t }}</button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="ns-skeleton u-height-180px"></div>
+  } @else if (filteredProposals().length === 0 && activeAppointments().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-briefcase"></i>
+      <p>No jobs or proposals under {{ tab() }} yet.</p>
+      <a routerLink="/provider-more-requests" class="ns-btn ns-btn-primary ns-btn-sm u-margin-top-12px">Explore Requests</a>
+    </div>
+  } @else {
+    @if (tasksMode() && activeAppointments().length > 0) {
+      <div class="ns-grid-2 u-margin-bottom-20px">
+        @for (apt of activeAppointments(); track apt.appointment.id) {
+          <div class="ns-card">
+            <div class="u-display-flex-justify-content-space-bet-fbf9">
+              <span class="ns-badge ns-badge-success">{{ apt.appointment.status }}</span>
+              <strong>{{ apt.appointment.totalPrice | currency:'USD' }}</strong>
+            </div>
+            <h3>{{ apt.appointment.title }}</h3>
+            <p class="u-font-size-13px-color-var-text-secondar-2d36">
+              Client: {{ apt.counterpart?.firstName || 'Client' }} · {{ apt.appointment.appointmentDate | date:'medium' }}
+            </p>
+            <div class="u-display-flex-gap-8px-flex-wrap-wrap">
+              <a [routerLink]="['/provider-on-the-way', apt.appointment.id]" class="ns-btn ns-btn-primary ns-btn-sm">
+                <i class="fa-solid fa-location-arrow"></i> On The Way / GPS
+              </a>
+              <a routerLink="/provider-appointments" class="ns-btn ns-btn-secondary ns-btn-sm">Verify PIN / Complete</a>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="ns-grid-2">
+      @for (p of filteredProposals(); track p.id) {
+        <div class="ns-card">
+          <div class="u-display-flex-justify-content-space-bet-fbf9">
+            <span class="ns-badge" [class]="p.isApproved ? 'ns-badge-success' : 'ns-badge-warning'">
+              {{ p.isApproved ? 'HIRED' : 'QUOTED' }}
+            </span>
+            @if (p.request?.price) {
+              <strong>{{ p.request!.price | currency:'USD' }}</strong>
+            }
+          </div>
+          <h3 class="u-font-size-17px">{{ p.request?.title || 'Service Proposal' }}</h3>
+          <p class="u-font-size-13px-color-var-text-secondar-2d36">
+            {{ p.request?.description }}
+          </p>
+          <div class="u-display-flex-gap-8px">
+            @if (p.requestId || p.request?.id) {
+              <a [routerLink]="['/provider/requests', p.requestId || p.request?.id]" class="ns-btn ns-btn-secondary ns-btn-sm">
+                Open Job Details
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+

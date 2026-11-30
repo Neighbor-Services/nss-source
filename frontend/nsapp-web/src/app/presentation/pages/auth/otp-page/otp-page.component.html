@@ -1,0 +1,44 @@
+<div class="ns-auth-shell">
+  <div class="ns-auth-card u-text-align-center">
+    <div class="u-width-60px-height-60px-border-radius-1-6ea1">
+      <i class="fa-solid fa-envelope-circle-check"></i>
+    </div>
+    <h1 class="u-font-size-23px">Verify Your Email</h1>
+    <p class="u-color-var-text-secondary-font-size-13-624d">
+      Enter the 4-digit verification code sent to <strong>{{ email || 'your email' }}</strong>
+    </p>
+
+    @if (!email()) {
+      <div class="ns-field u-text-align-left">
+        <label class="ns-label">Email Address</label>
+        <input type="email" class="ns-input" [(ngModel)]="email" placeholder="you@example.com" />
+      </div>
+    }
+
+    <div class="ns-field">
+      <input
+        type="text"
+        maxlength="6"
+        class="ns-input u-text-align-center-font-size-26px-font-34eb"
+
+        [ngModel]="otpCode()" (ngModelChange)="otpCode.set($event)"
+        placeholder="0000" />
+    </div>
+
+    <button type="button" class="ns-btn ns-btn-primary ns-btn-block" [disabled]="loading()" (click)="verify()">
+      @if (loading()) {
+        <i class="fa-solid fa-circle-notch fa-spin"></i> Verifying...
+      } @else {
+        Verify Code
+      }
+    </button>
+
+    <div class="u-margin-top-16px-display-flex-justify-c-e4d1">
+      <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" [disabled]="resending()" (click)="resend()">
+        {{ resending() ? 'Sending...' : 'Resend OTP' }}
+      </button>
+      <a class="u-color-var-secondary-font-weight-700" routerLink="/login">Back to Sign In</a>
+    </div>
+  </div>
+</div>
+

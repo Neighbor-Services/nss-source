@@ -1,0 +1,44 @@
+<div class="ns-modal-backdrop" (click)="cancelled.emit()">
+  <div class="ns-modal" (click)="$event.stopPropagation()">
+    <div class="u-display-flex-justify-content-space-bet-bec8">
+      <div>
+        <span class="ns-badge ns-badge-primary"><i class="fa-solid fa-lock"></i> Stripe Secure Checkout</span>
+        <h3 class="u-margin-top-8px-font-size-20px">{{ title() }}</h3>
+      </div>
+      <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="cancelled.emit()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    @if (amount() > 0) {
+      <div class="ns-card u-padding-14px-16px-margin-bottom-16px-b-4cd1">
+        <span class="u-color-var-text-secondary-font-size-13p-a35c">Total Amount</span>
+        <strong class="u-font-size-22px-color-var-text-primary">{{ amount() | currency:'USD' }}</strong>
+      </div>
+    }
+
+    @if (errorMsg()) {
+      <div class="ns-card u-border-color-var-danger-background-var-4bee">
+        <p class="u-font-size-13px-color-var-danger">{{ errorMsg() }}</p>
+      </div>
+    }
+
+    <div class="u-min-height-140px-margin-bottom-18px" #paymentElement></div>
+
+    <div class="u-display-flex-gap-10px-justify-content-d012">
+      <button type="button" class="ns-btn ns-btn-ghost" (click)="cancelled.emit()">Cancel</button>
+      <button
+        type="button"
+        class="ns-btn ns-btn-primary"
+        [disabled]="submitting() || !ready()"
+        (click)="confirmPayment()">
+        @if (submitting()) {
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Processing...
+        } @else {
+          <i class="fa-solid fa-shield-halved"></i> Confirm Payment
+        }
+      </button>
+    </div>
+  </div>
+</div>
+

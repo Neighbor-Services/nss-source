@@ -1,0 +1,71 @@
+<div class="ns-modal-backdrop" (click)="closeModal()">
+  <div class="ns-modal sub-modal" (click)="$event.stopPropagation()">
+    <div class="crown-wrap">
+      <i class="fa-solid fa-crown crown-icon"></i>
+    </div>
+
+    <h2 class="sub-title">Unlock Neighbor Services Pro</h2>
+    <p class="sub-subtitle">
+      Supercharge your business with premium placement, zero commission on cash payments, and instant access to emergency requests.
+    </p>
+
+    <div class="benefits-list">
+      <div class="benefit-item">
+        <i class="fa-solid fa-circle-check check-icon"></i>
+        <span>Unlimited catalog service offerings</span>
+      </div>
+      <div class="benefit-item">
+        <i class="fa-solid fa-circle-check check-icon"></i>
+        <span>Priority top-ranked search placement</span>
+      </div>
+      <div class="benefit-item">
+        <i class="fa-solid fa-circle-check check-icon"></i>
+        <span>Verified Specialist Badge on storefront</span>
+      </div>
+      <div class="benefit-item">
+        <i class="fa-solid fa-circle-check check-icon"></i>
+        <span>Real-time emergency flash dispatch radar</span>
+      </div>
+    </div>
+
+    @if (plans().length > 0) {
+      <div class="plans-preview">
+        @for (p of plans().slice(0, 2); track p.id) {
+          <div class="modal-plan-card">
+            <div class="modal-plan-info">
+              <strong>{{ p.name }}</strong>
+              <span class="modal-plan-price">{{ p.formattedPrice || (p.price | currency: p.currency) }} / {{ p.interval }}</span>
+            </div>
+            <button
+              type="button"
+              class="ns-btn ns-btn-primary ns-btn-sm"
+              [disabled]="busy()"
+              (click)="subscribe(p)"
+            >
+              <i class="fa-brands fa-stripe"></i> Pay with Stripe
+            </button>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="actions">
+      <button type="button" class="ns-btn ns-btn-ghost" (click)="closeModal()">
+        Not Now
+      </button>
+      <a routerLink="/subscription" class="ns-btn ns-btn-outline" (click)="closeModal()">
+        View All Plans
+      </a>
+    </div>
+  </div>
+</div>
+
+@if (checkoutSheet() && selectedPlan(); as p) {
+  <ns-stripe-modal
+    [config]="checkoutSheet()!"
+    [title]="'Subscribe to ' + p.name"
+    [amount]="p.price"
+    (paid)="onStripePaid($event)"
+    (cancelled)="onStripeCancelled()"
+  />
+}

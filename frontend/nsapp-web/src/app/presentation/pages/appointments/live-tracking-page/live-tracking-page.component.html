@@ -1,0 +1,48 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div>
+      <span class="ns-badge ns-badge-success"><i class="fa-solid fa-satellite"></i> Live WebSocket Telemetry</span>
+      <h2 class="u-margin-top-6px">{{ isProviderEnRoute() ? 'En-Route Turn-by-Turn Telemetry' : 'Live Specialist Arrival Tracker' }}</h2>
+    </div>
+    <a [routerLink]="isProviderEnRoute() ? '/provider-appointments' : '/seeker-appointment-list'" class="ns-btn ns-btn-ghost ns-btn-sm">
+      Back to Appointments
+    </a>
+  </div>
+
+  <div class="ns-card u-margin-bottom-18px">
+    <ns-leaflet-map
+      [centerLat]="centerLat()"
+      [centerLng]="centerLng()"
+      [markers]="markers()"
+      [height]="440" />
+
+    <div class="u-display-flex-justify-content-space-bet-0919">
+      <div>
+        <strong>{{ appointment()?.appointment?.title || 'Active Appointment' }}</strong>
+        <div class="u-font-size-13px-color-var-text-secondar-1685">
+          Status: <span class="ns-badge ns-badge-info">{{ appointment()?.appointment?.status || 'EN_ROUTE' }}</span>
+          @if (distanceLabel()) { · Distance: <strong>{{ distanceLabel() }}</strong> }
+        </div>
+      </div>
+
+      <div class="u-display-flex-gap-8px-flex-wrap-wrap">
+        @if (isProviderEnRoute()) {
+          <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="broadcastOnTheWay()">
+            <i class="fa-solid fa-car-side"></i> Notify On The Way
+          </button>
+          <button type="button" class="ns-btn ns-btn-success ns-btn-sm" (click)="broadcastArrived()">
+            <i class="fa-solid fa-flag-checkered"></i> Mark Arrived
+          </button>
+          <a
+            [href]="'https://www.google.com/maps/dir/?api=1&destination=' + destLat() + ',' + destLng()"
+            target="_blank"
+            rel="noopener"
+            class="ns-btn ns-btn-secondary ns-btn-sm">
+            <i class="fa-solid fa-diamond-turn-right"></i> Open Google Maps
+          </a>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+

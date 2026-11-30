@@ -1,0 +1,38 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Saved Favorite Professionals</div>
+    <a routerLink="/provider-search" class="ns-btn ns-btn-secondary ns-btn-sm">Find More Pros</a>
+  </div>
+
+  @if (session.favorites().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-heart-crack"></i>
+      <p>You haven't saved any favorite professionals yet.</p>
+      <a routerLink="/provider-search" class="ns-btn ns-btn-primary ns-btn-sm u-margin-top-12px">Explore Specialists</a>
+    </div>
+  } @else {
+    <div class="ns-grid-3">
+      @for (fav of session.favorites(); track fav.id) {
+        <div class="ns-card">
+          <div class="u-display-flex-align-items-center-gap-12-bf9e">
+            <img [src]="fav.provider.profilePictureUrl || '/images/person.png'" alt="Pro" class="ns-avatar" />
+            <div class="u-flex-1-min-width-0">
+              <strong>{{ fav.provider.firstName }} {{ fav.provider.lastName }}</strong>
+              <div class="u-font-size-12-5px-color-var-text-second-20a1">
+                {{ fav.provider.catalogServiceNames[0] || fav.provider.service || 'Specialist' }}
+              </div>
+            </div>
+            <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="session.toggleFavorite(fav.provider)">
+              <i class="fa-solid fa-heart u-color-ef4444"></i>
+            </button>
+          </div>
+          <div class="u-display-flex-gap-8px">
+            <a [routerLink]="['/portfolio-view', fav.provider.userId || fav.provider.id]" class="ns-btn ns-btn-secondary ns-btn-sm u-flex-1">Profile</a>
+            <a [routerLink]="['/chat', fav.provider.userId || fav.provider.id]" class="ns-btn ns-btn-primary ns-btn-sm u-flex-1">Message</a>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+

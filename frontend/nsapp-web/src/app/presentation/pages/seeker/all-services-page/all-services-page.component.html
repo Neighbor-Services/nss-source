@@ -1,0 +1,44 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div class="ns-section-title">All Service Categories</div>
+  </div>
+
+  <div class="ns-card u-margin-bottom-18px">
+    <input class="ns-input" [ngModel]="searchTerm()" (ngModelChange)="searchTerm.set($event)" placeholder="Search plumbing, electrical, cleaning, barber, HVAC..." />
+    @if (session.categories().length > 0) {
+      <div class="ns-chips u-margin-top-12px">
+        <button type="button" class="ns-chip" [class.active]="selectedCategoryId() === ''" (click)="selectedCategoryId.set('')">
+          All Categories
+        </button>
+        @for (cat of session.categories(); track cat.id) {
+          <button type="button" class="ns-chip" [class.active]="selectedCategoryId() === cat.id" (click)="selectedCategoryId.set(cat.id)">
+            {{ cat.name }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (filteredServices().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <p>No catalog services match your search.</p>
+    </div>
+  } @else {
+    <div class="ns-grid-3">
+      @for (svc of filteredServices(); track svc.id) {
+        <a
+          routerLink="/providers-by-service"
+          [queryParams]="{ serviceId: svc.id, serviceName: svc.name }"
+          class="ns-card ns-card-interactive">
+          <span class="ns-badge ns-badge-primary">{{ svc.categoryName || 'Service' }}</span>
+          <h3 class="u-font-size-17px-margin-top-10px">{{ svc.name }}</h3>
+          @if (svc.description) {
+            <p class="u-font-size-13px-color-var-text-secondar-307a">{{ svc.description }}</p>
+          }
+        </a>
+      }
+    </div>
+  }
+</div>
+

@@ -1,0 +1,29 @@
+<div class="ns-modal-backdrop" (click)="cancelled.emit()">
+  <div class="ns-modal logout-modal" (click)="$event.stopPropagation()">
+    <div class="logout-icon-wrap">
+      <i class="fa-solid fa-arrow-right-from-bracket logout-icon"></i>
+    </div>
+
+    <h2 class="logout-title">
+      {{ session.isGuest() ? 'Exit Guest Mode?' : 'Log Out?' }}
+    </h2>
+
+    <p class="logout-desc">
+      @if (session.isGuest()) {
+        You are currently browsing as a guest. Any unsaved inquiries will not be linked to an account.
+      } @else {
+        Are you sure you want to sign out of your {{ session.isProviderMode() ? 'specialist' : 'seeker' }} account?
+      }
+    </p>
+
+    <div class="actions">
+      <button type="button" class="ns-btn ns-btn-ghost" (click)="cancelled.emit()">
+        Cancel
+      </button>
+      <button type="button" class="ns-btn ns-btn-danger" (click)="onConfirm()">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        {{ session.isGuest() ? 'Exit Guest Mode' : 'Yes, Log Out' }}
+      </button>
+    </div>
+  </div>
+</div>

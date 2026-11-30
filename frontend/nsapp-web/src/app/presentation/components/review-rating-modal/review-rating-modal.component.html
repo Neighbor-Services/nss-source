@@ -1,0 +1,67 @@
+@if (open()) {
+  <div class="modal-backdrop" (click)="onClose()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="handle-bar"></div>
+
+      <div class="modal-header">
+        <h3 class="modal-title">Rate & Review</h3>
+        <button type="button" class="close-btn" (click)="onClose()">✕</button>
+      </div>
+
+      <p class="subtitle">How was your experience with {{ providerName() }}?</p>
+
+      <div class="stars-container">
+        @for (star of [1, 2, 3, 4, 5]; track star) {
+          <button
+            type="button"
+            class="star-btn"
+            [class.filled]="star <= rating()"
+            (click)="setRating(star)">
+            ★
+          </button>
+        }
+      </div>
+      <p class="rating-label">{{ rating() }} of 5 Stars</p>
+
+      <div class="tags-section">
+        <span class="tags-title">Quick Highlights</span>
+        <div class="tags-grid">
+          @for (tag of quickTags(); track tag) {
+            <button
+              type="button"
+              class="tag-btn"
+              [class.selected]="selectedTags().includes(tag)"
+              (click)="toggleTag(tag)">
+              {{ tag }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="comment-field">
+        <label for="review-notes" class="field-label">Additional Feedback (Optional)</label>
+        <textarea
+          id="review-notes"
+          class="review-textarea"
+          rows="3"
+          placeholder="Share details about the service, timeliness, and quality..."
+          [ngModel]="comment()"
+          (ngModelChange)="comment.set($event)"
+          [disabled]="submitting()"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="onClose()" [disabled]="submitting()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-submit"
+          (click)="submit()"
+          [disabled]="submitting()">
+          {{ submitting() ? 'Submitting...' : 'Submit Review' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

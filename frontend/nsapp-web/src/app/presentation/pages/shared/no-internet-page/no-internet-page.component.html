@@ -1,0 +1,41 @@
+<div class="ns-auth-shell">
+  <div class="ns-auth-card offline-card">
+    <div class="offline-icon-wrap">
+      <i class="fa-solid fa-wifi-slash offline-icon"></i>
+    </div>
+
+    <h1 class="offline-title">No Internet Connection</h1>
+    <p class="offline-subtitle">
+      Neighbor Services requires an active internet connection to load live requests, message specialists, and process secure payments.
+    </p>
+
+    <div class="troubleshoot-box">
+      <div class="troubleshoot-item">
+        <i class="fa-solid fa-circle-check item-icon"></i>
+        <span>Check your Wi-Fi or cellular network settings</span>
+      </div>
+      <div class="troubleshoot-item">
+        <i class="fa-solid fa-circle-check item-icon"></i>
+        <span>Disable VPN or firewall restrictions that block WebSockets</span>
+      </div>
+      <div class="troubleshoot-item">
+        <i class="fa-solid fa-circle-check item-icon"></i>
+        <span>Refresh the browser page when reconnected</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button
+        type="button"
+        class="ns-btn ns-btn-primary ns-btn-block"
+        [disabled]="isChecking()"
+        (click)="checkConnection()">
+        @if (isChecking()) {
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Checking Connection...
+        } @else {
+          <i class="fa-solid fa-arrows-rotate"></i> Retry Connection
+        }
+      </button>
+    </div>
+  </div>
+</div>

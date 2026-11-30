@@ -1,0 +1,15 @@
+<div class="ns-auth-shell">
+  <div class="ns-auth-card u-text-align-center-border-color-var-dan-2a80">
+    <div class="u-width-64px-height-64px-border-radius-5-a447">
+      <i class="fa-solid fa-ban"></i>
+    </div>
+    <h1 class="u-font-size-23px">Account Restricted</h1>
+    <p class="u-color-var-text-secondary-font-size-14p-e33c">
+      {{ reason() }}
+    </p>
+    <a [href]="'mailto:' + supportEmail()" class="ns-btn ns-btn-danger ns-btn-block u-margin-bottom-10px">
+      <i class="fa-solid fa-envelope"></i> Contact Trust & Safety ({{ supportEmail() }})
+    </a>
+    <a routerLink="/login" class="ns-btn ns-btn-ghost ns-btn-block">Return to Login</a>
+  </div>
+</div>

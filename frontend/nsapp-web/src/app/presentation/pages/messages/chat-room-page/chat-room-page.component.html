@@ -1,0 +1,142 @@
+<div class="chat-page">
+  <header class="chat-header ns-card">
+    <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="back()">
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+    <img class="ns-avatar" [src]="other()?.profilePictureUrl || 'images/person.png'" alt="" />
+    <div class="chat-title">
+      <strong>{{ otherName() }}</strong>
+      <span class="chat-status" [class.online]="isOnline()">
+        @if (typing()) { Typing... } @else if (isOnline()) { Online } @else { Offline }
+      </span>
+    </div>
+    <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="showAppointment.set(true)">
+      <i class="fa-solid fa-calendar-plus"></i> Appointment
+    </button>
+    <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="toggleBlock()">
+      {{ isBlockedByMe() ? 'Unblock' : 'Block' }}
+    </button>
+  </header>
+
+  @if (peerLive(); as live) {
+    <div class="ns-card live-card">
+      <div class="live-label"><i class="fa-solid fa-location-crosshairs"></i> {{ otherName() }} is sharing live location</div>
+      <ns-leaflet-map [centerLat]="live.lat" [centerLng]="live.lng" [zoom]="15" [height]="200" [markers]="peerMarkers()" />
+    </div>
+  }
+
+  <div class="chat-scroll" #scrollBox>
+    @if (loading()) {
+      <div class="ns-skeleton bubble-skeleton"></div>
+      <div class="ns-skeleton bubble-skeleton bubble-skeleton-right"></div>
+    } @else if (messages().length === 0) {
+      <div class="ns-empty">
+        <i class="fa-solid fa-message"></i>
+        <p>No messages yet. Say hello!</p>
+      </div>
+    }
+
+    @for (m of messages(); track m.id) {
+      <div class="bubble-row" [class.mine]="isMine(m)">
+        <div class="bubble" [class.bubble-mine]="isMine(m)">
+          @switch (kindOf(m)) {
+            @case ('image') {
+              <a [href]="m.mediaUrl" target="_blank" rel="noopener">
+                <img class="bubble-image" [src]="m.mediaUrl" alt="Shared image" />
+              </a>
+            }
+            @case ('audio') {
+              <audio class="bubble-audio" controls [src]="m.mediaUrl"></audio>
+            }
+            @case ('file') {
+              <a class="bubble-file" [href]="m.mediaUrl" target="_blank" rel="noopener">
+                <i class="fa-solid fa-file-lines"></i> {{ m.fileName || 'Attachment' }}
+              </a>
+            }
+            @case ('location') {
+              <a class="bubble-file" [href]="mapsLink(m)" target="_blank" rel="noopener">
+                <i class="fa-solid fa-location-dot"></i> Shared location
+              </a>
+            }
+            @case ('live-location') {
+              <a class="bubble-file" [href]="mapsLink(m)" target="_blank" rel="noopener">
+                <i class="fa-solid fa-location-crosshairs"></i> Live location started
+              </a>
+            }
+            @default {
+              <span class="bubble-text">{{ m.message }}</span>
+            }
+          }
+          <div class="bubble-meta">
+            <span>{{ m.createdAt | date:'shortTime' }}</span>
+            @if (isMine(m)) {
+              <i class="fa-solid" [class.fa-check-double]="m.read" [class.fa-check]="!m.read"></i>
+              @if (kindOf(m) === 'text') {
+                <button type="button" class="link-btn" (click)="startEdit(m)" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              }
+              <button type="button" class="link-btn" (click)="deleteMessage(m)" title="Delete"><i class="fa-solid fa-trash"></i></button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (isBlocked()) {
+    <div class="ns-card blocked-note">
+      {{ isBlockedByMe() ? 'You blocked this user. Unblock to send messages.' : 'You can no longer message this user.' }}
+    </div>
+  } @else {
+    @if (editingId()) {
+      <div class="edit-banner">
+        Editing message
+        <button type="button" class="link-btn" (click)="cancelEdit()">Cancel</button>
+      </div>
+    }
+    <div class="composer ns-card">
+      <label class="ns-btn ns-btn-ghost ns-btn-sm" title="Attach file">
+        <i class="fa-solid fa-paperclip"></i>
+        <input class="visually-hidden" type="file" accept="image/*,.pdf,.doc,.docx,.txt" (change)="onFilePicked($event)" />
+      </label>
+      <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" title="Send location" (click)="shareLocation()">
+        <i class="fa-solid fa-location-dot"></i>
+      </button>
+      <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" [class.is-active]="sharingLive()" title="Share live location" (click)="toggleLiveShare()">
+        <i class="fa-solid fa-location-crosshairs"></i>
+      </button>
+      <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" [class.is-active]="recording()" title="Voice note" (click)="toggleRecording()">
+        <i class="fa-solid" [class.fa-microphone]="!recording()" [class.fa-stop]="recording()"></i>
+      </button>
+      <input
+        class="ns-input composer-input"
+        type="text"
+        placeholder="Type a message"
+        [ngModel]="draft()"
+        (ngModelChange)="onDraftChange($event)"
+        (keydown.enter)="send()" />
+      <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" [disabled]="uploading() || !draft().trim()" (click)="send()">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+  }
+</div>
+
+@if (showAppointment()) {
+  <div class="ns-modal-backdrop" (click)="showAppointment.set(false)">
+    <div class="ns-modal" (click)="$event.stopPropagation()">
+      <h3>Schedule Appointment</h3>
+      <div class="ns-field">
+        <label class="ns-label">Title</label>
+        <input class="ns-input" type="text" [ngModel]="aptTitle()" (ngModelChange)="aptTitle.set($event)" />
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">Date &amp; time</label>
+        <input class="ns-input" type="datetime-local" [ngModel]="aptDate()" (ngModelChange)="aptDate.set($event)" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="ns-btn ns-btn-ghost" (click)="showAppointment.set(false)">Cancel</button>
+        <button type="button" class="ns-btn ns-btn-primary" (click)="submitAppointment()">Create</button>
+      </div>
+    </div>
+  </div>
+}

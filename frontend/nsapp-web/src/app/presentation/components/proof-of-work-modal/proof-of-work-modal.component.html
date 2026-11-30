@@ -1,0 +1,82 @@
+@if (open()) {
+  <div class="modal-backdrop" (click)="onClose()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="handle-bar"></div>
+
+      <div class="modal-header">
+        <h3 class="modal-title">Proof of Work Completion</h3>
+        <button type="button" class="close-btn" (click)="onClose()">✕</button>
+      </div>
+
+      <p class="subtitle">{{ appointmentTitle() }}</p>
+
+      <div class="upload-section">
+        <div class="upload-header">
+          <span class="section-label">COMPLETION PHOTOS</span>
+          <span class="photo-count">{{ photos().length }} attached</span>
+        </div>
+
+        <div class="photos-grid">
+          <label class="photo-picker-card">
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              class="hidden-input"
+              (change)="onFileSelected($event)" />
+            <span class="add-icon">📷</span>
+            <span class="add-text">Add Photo</span>
+          </label>
+
+          @for (photo of photos(); track $index) {
+            <div class="photo-preview-card">
+              <span class="photo-badge">JPG</span>
+              <span class="photo-name">{{ photo.name }}</span>
+              <button
+                type="button"
+                class="remove-photo-btn"
+                (click)="removePhoto($index)">
+                ✕
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="notes-section">
+        <label for="completion-notes" class="section-label">COMPLETION SUMMARY / NOTES</label>
+        <textarea
+          id="completion-notes"
+          class="notes-textarea"
+          rows="3"
+          placeholder="Brief summary of work performed, parts installed, or results..."
+          [ngModel]="notes()"
+          (ngModelChange)="notes.set($event)"></textarea>
+      </div>
+
+      <label class="cert-checkbox-label">
+        <input
+          type="checkbox"
+          class="cert-checkbox"
+          [checked]="certified()"
+          (change)="certified.set(!certified())" />
+        <span class="cert-text">
+          I certify that all service specifications have been fulfilled in accordance with US trade standards.
+        </span>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="onClose()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-submit"
+          [disabled]="!certified() || submitting()"
+          (click)="submit()">
+          Submit & Complete Service
+        </button>
+      </div>
+    </div>
+  </div>
+}

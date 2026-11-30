@@ -1,0 +1,87 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div>
+      <div class="service-pill">FILTERED BY SERVICE</div>
+      <h2 class="ns-section-title">{{ serviceName() }}</h2>
+    </div>
+    <a routerLink="/all-services" class="ns-btn ns-btn-ghost ns-btn-sm">
+      <i class="fa-solid fa-arrow-left"></i> All Categories
+    </a>
+  </div>
+
+  <div class="search-bar ns-card">
+    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+    <input
+      type="search"
+      class="ns-input search-input"
+      [ngModel]="query()" (ngModelChange)="query.set($event)"
+      placeholder="Search specialist name, city, bio..." />
+  </div>
+
+  @if (loading()) {
+    <div class="ns-skeleton list-skeleton"></div>
+  } @else if (filteredProviders().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-user-slash"></i>
+      <p>No specialists offering "{{ serviceName() }}" found in your area yet.</p>
+      <a routerLink="/new-request" class="ns-btn ns-btn-primary ns-btn-sm cta-btn">
+        Post a Custom Request Instead
+      </a>
+    </div>
+  } @else {
+    <div class="providers-grid">
+      @for (pro of filteredProviders(); track pro.userId || pro.id) {
+        <div class="ns-card ns-card-interactive provider-card" (click)="openProfile(pro)">
+          <div class="pro-head">
+            <img [src]="pro.profilePictureUrl || '/images/person.png'" [alt]="pro.firstName" class="ns-avatar ns-avatar-lg" />
+            <div class="pro-info">
+              <div class="pro-name-row">
+                <span class="pro-name">{{ pro.firstName }} {{ pro.lastName }}</span>
+                @if (pro.isIdentityVerified) {
+                  <i class="fa-solid fa-circle-check verified-badge" title="Verified Specialist"></i>
+                }
+              </div>
+              <div class="pro-rating">
+                <i class="fa-solid fa-star star-icon"></i>
+                <span>{{ pro.averageRating || 'New' }}</span>
+                <span class="reviews-count">({{ pro.totalReviews || 0 }} reviews)</span>
+              </div>
+              @if (pro.city) {
+                <div class="pro-location">
+                  <i class="fa-solid fa-location-dot"></i> {{ pro.city }}
+                </div>
+              }
+            </div>
+            <button
+              type="button"
+              class="fav-btn"
+              [class.fav-active]="session.isFavorite(pro.userId || pro.id)"
+              (click)="$event.stopPropagation(); session.toggleFavorite(pro)">
+              <i class="fa-solid fa-heart"></i>
+            </button>
+          </div>
+
+          @if (pro.bio) {
+            <p class="pro-bio">{{ pro.bio }}</p>
+          }
+
+          <div class="pro-actions">
+            <a
+              [routerLink]="['/new-request']"
+              [queryParams]="{ targetProviderId: pro.userId || pro.id, initialServiceName: serviceName }"
+              (click)="$event.stopPropagation()"
+              class="ns-btn ns-btn-primary ns-btn-sm book-btn">
+              Book Specialist
+            </a>
+            <a
+              [routerLink]="['/chat', pro.userId || pro.id]"
+              (click)="$event.stopPropagation()"
+              class="ns-btn ns-btn-secondary ns-btn-sm">
+              <i class="fa-solid fa-comments"></i>
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

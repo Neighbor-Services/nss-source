@@ -1,0 +1,284 @@
+<div class="shell-root">
+  <!-- Desktop / Mobile Slide Sidebar (Mirrors SeekerDrawerWidget & ProviderDrawerWidget) -->
+  @if (mobileDrawerOpen()) {
+    <div class="drawer-backdrop" (click)="mobileDrawerOpen.set(false)"></div>
+  }
+
+  <aside class="shell-sidebar" [class.open]="mobileDrawerOpen()">
+    <div class="sidebar-brand">
+      <img src="/images/logo2.png" alt="Neighbor Services" class="brand-logo" />
+      <div>
+        <div class="brand-title">NEIGHBOR</div>
+        <div class="brand-sub">{{ session.isProviderMode() ? 'PROVIDER STUDIO' : 'CLIENT MARKETPLACE' }}</div>
+      </div>
+    </div>
+
+    <!-- Profile Summary Card -->
+    <div class="sidebar-profile" (click)="goProfile()">
+      <img
+        [src]="session.profile()?.profilePictureUrl || '/images/person.png'"
+        alt="Avatar"
+        class="ns-avatar" />
+      <div class="sidebar-profile-meta">
+        <div class="sidebar-name">
+          @if (session.isGuest()) {
+            Guest Explorer
+          } @else {
+            {{ session.profile()?.firstName || 'Neighbor' }} {{ session.profile()?.lastName || '' }}
+          }
+          @if (session.profile()?.isIdentityVerified) {
+            <i class="fa-solid fa-circle-check u-color-3b82f6-font-size-12px"></i>
+          }
+        </div>
+        <div class="sidebar-role-row">
+          <span class="ns-badge" [class]="session.isProviderMode() ? 'ns-badge-primary' : 'ns-badge-info'">
+            {{ session.isGuest() ? 'GUEST' : (session.isProviderMode() ? 'PROVIDER' : 'SEEKER') }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="sidebar-nav" (click)="mobileDrawerOpen.set(false)">
+      @if (!session.isProviderMode()) {
+        <div class="nav-group-label">DISCOVERY & BOOKINGS</div>
+        <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+          <i class="fa-solid fa-house"></i> <span>Home</span>
+        </a>
+        <a routerLink="/ai-search" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> <span>AI Magic Match</span>
+        </a>
+        <a routerLink="/map-discovery" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-map-location-dot"></i> <span>Map Discovery</span>
+        </a>
+        <a routerLink="/all-services" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-layer-group"></i> <span>All Categories</span>
+        </a>
+        <a routerLink="/provider-search" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-magnifying-glass"></i> <span>Find Professionals</span>
+        </a>
+        <a routerLink="/new-request" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-circle-plus"></i> <span>Post Service Request</span>
+        </a>
+        <a routerLink="/seeker-requests" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-file-lines"></i> <span>My Requests</span>
+        </a>
+        <a routerLink="/seeker-appointment-list" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-calendar-check"></i> <span>Appointments</span>
+        </a>
+        <a routerLink="/seeker-appointments" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-calendar-days"></i> <span>Calendar View</span>
+        </a>
+        <a routerLink="/favorites" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-heart"></i> <span>Saved Favorites</span>
+        </a>
+      } @else {
+        <div class="nav-group-label">PROVIDER WORKSPACE</div>
+        <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
+          <i class="fa-solid fa-satellite-dish"></i> <span>Provider Radar</span>
+        </a>
+        <a routerLink="/provider-more-requests" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-compass"></i> <span>Explore Requests</span>
+        </a>
+        <a routerLink="/provider-targeted-requests" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-bullseye"></i> <span>Direct Inquiries</span>
+        </a>
+        <a routerLink="/provider-jobs" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-gavel"></i> <span>My Proposals & Jobs</span>
+        </a>
+        <a routerLink="/provider-tasks" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-briefcase"></i> <span>Active Tasks</span>
+        </a>
+        <a routerLink="/provider-appointments" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-calendar-check"></i> <span>Appointments & PIN</span>
+        </a>
+        <a routerLink="/provider-calendar" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-calendar-days"></i> <span>Schedule Calendar</span>
+        </a>
+
+        <div class="nav-group-label">SERVICES & EARNINGS</div>
+        <a routerLink="/choose-services" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-screwdriver-wrench"></i> <span>My Trade Services</span>
+        </a>
+        <a routerLink="/add-service-package" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-box-open"></i> <span>Service Packages</span>
+        </a>
+        <a routerLink="/edit-portfolio" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-images"></i> <span>Bio & Portfolio</span>
+        </a>
+        <a routerLink="/wallet" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-wallet"></i> <span>Wallet & Payouts</span>
+        </a>
+        <a routerLink="/subscription" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-crown"></i> <span>Pro Subscription</span>
+        </a>
+        <a routerLink="/pending-verification" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-shield-halved"></i> <span>Background Check</span>
+        </a>
+      }
+
+      <div class="nav-group-label">COMMUNICATION & SAFETY</div>
+      <a routerLink="/messages" routerLinkActive="active" class="nav-item">
+        <i class="fa-solid fa-comments"></i>
+        <span>Messages</span>
+        @if (session.unreadMessagesCount() > 0) {
+          <span class="nav-counter">{{ session.unreadMessagesCount() }}</span>
+        }
+      </a>
+      <a routerLink="/notifications" routerLinkActive="active" class="nav-item">
+        <i class="fa-solid fa-bell"></i>
+        <span>Notifications</span>
+        @if (session.unreadNotificationsCount() > 0) {
+          <span class="nav-counter">{{ session.unreadNotificationsCount() }}</span>
+        }
+      </a>
+      <a routerLink="/dispute" routerLinkActive="active" class="nav-item">
+        <i class="fa-solid fa-scale-balanced"></i> <span>Dispute Center</span>
+      </a>
+      <a routerLink="/settings" routerLinkActive="active" class="nav-item">
+        <i class="fa-solid fa-gear"></i> <span>Settings</span>
+      </a>
+      <a routerLink="/report" routerLinkActive="active" class="nav-item">
+        <i class="fa-solid fa-flag"></i> <span>Report Issue</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      @if (session.isGuest()) {
+        <a routerLink="/login" class="ns-btn ns-btn-primary ns-btn-block ns-btn-sm">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In / Register
+        </a>
+      } @else {
+        <button type="button" class="ns-btn ns-btn-ghost ns-btn-block ns-btn-sm" (click)="showLogoutModal.set(true)">
+          <i class="fa-solid fa-right-from-bracket u-color-var-danger"></i>
+          <span class="u-color-var-danger">Sign Out</span>
+        </button>
+      }
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="shell-main">
+    <header class="shell-topbar">
+      <div class="u-display-flex-align-items-center-gap-12-9f0e">
+        <button type="button" class="icon-btn mobile-menu-btn" (click)="mobileDrawerOpen.set(true)" aria-label="Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <!-- Mode Switcher Pill (Matches HomeAppBar toggle in Flutter) -->
+        <div class="mode-switcher">
+          <button
+            type="button"
+            class="mode-pill"
+            [class.active]="!session.isProviderMode()"
+            (click)="promptRoleSwitch('SEEKER')">
+            <i class="fa-solid fa-magnifying-glass"></i> Seeker
+          </button>
+          <button
+            type="button"
+            class="mode-pill"
+            [class.active]="session.isProviderMode()"
+            (click)="promptRoleSwitch('PROVIDER')">
+            <i class="fa-solid fa-briefcase"></i> Provider
+          </button>
+        </div>
+      </div>
+
+      <div class="u-display-flex-align-items-center-gap-10-c367">
+        @if (!session.isProviderMode()) {
+          <button type="button" class="sos-pill" (click)="showSosModal.set(true)">
+            <i class="fa-solid fa-bolt"></i> <span>SOS</span>
+          </button>
+        }
+        <button type="button" class="icon-btn" (click)="themeService.toggle()" title="Toggle Theme">
+          <i class="fa-solid" [class]="themeService.theme() === 'dark' ? 'fa-sun' : 'fa-moon'"></i>
+        </button>
+        <a routerLink="/notifications" class="icon-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          @if (session.unreadNotificationsCount() > 0) {
+            <span class="dot-badge">{{ session.unreadNotificationsCount() }}</span>
+          }
+        </a>
+        <a routerLink="/messages" class="icon-btn" title="Messages">
+          <i class="fa-solid fa-comment-dots"></i>
+          @if (session.unreadMessagesCount() > 0) {
+            <span class="dot-badge">{{ session.unreadMessagesCount() }}</span>
+          }
+        </a>
+        <button type="button" class="avatar-trigger" (click)="goProfile()">
+          <img [src]="session.profile()?.profilePictureUrl || '/images/person.png'" alt="Profile" class="ns-avatar ns-avatar-sm" />
+        </button>
+      </div>
+    </header>
+
+    <main class="shell-content">
+      <router-outlet />
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar (Matches Seeker & Provider BottomNavBar in Flutter) -->
+    <nav class="mobile-bottom-nav">
+      <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="bnav-item">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+      </a>
+      <a [routerLink]="session.isProviderMode() ? '/provider-jobs' : '/favorites'" routerLinkActive="active" class="bnav-item">
+        <i class="fa-solid" [class]="session.isProviderMode() ? 'fa-briefcase' : 'fa-heart'"></i>
+        <span>{{ session.isProviderMode() ? 'Jobs' : 'Saved' }}</span>
+      </a>
+      <a [routerLink]="session.isProviderMode() ? '/provider-more-requests' : '/new-request'" class="bnav-fab">
+        <i class="fa-solid" [class]="session.isProviderMode() ? 'fa-compass' : 'fa-plus'"></i>
+      </a>
+      <a routerLink="/messages" routerLinkActive="active" class="bnav-item">
+        <i class="fa-solid fa-comments"></i>
+        <span>Chat</span>
+      </a>
+      <a [routerLink]="session.isProviderMode() ? '/provider-calendar' : '/profile'" routerLinkActive="active" class="bnav-item">
+        <i class="fa-solid" [class]="session.isProviderMode() ? 'fa-calendar-days' : 'fa-user'"></i>
+        <span>{{ session.isProviderMode() ? 'Schedule' : 'Profile' }}</span>
+      </a>
+    </nav>
+  </div>
+</div>
+
+@if (showSosModal()) {
+  <ns-flash-dispatch-modal (closed)="showSosModal.set(false)" />
+}
+
+<!-- Incoming Provider Emergency Flash Dispatch Alert Modal -->
+@if (session.incomingFlashDispatch(); as incoming) {
+  <div class="ns-modal-backdrop">
+    <div class="ns-modal u-border-color-var-danger">
+      <span class="ns-badge ns-badge-danger"><i class="fa-solid fa-bolt"></i> INCOMING EMERGENCY SOS</span>
+      <h3 class="u-margin-top-10px-font-size-22px">{{ incoming.title }}</h3>
+      <p class="u-color-var-text-secondary-margin-8px-0-3171">{{ incoming.description || incoming.tradeConcept }}</p>
+      @if (incoming.maxBudget) {
+        <div class="ns-card u-padding-12px-margin-bottom-16px-backgr-9f0b">
+          Max Client Budget: <strong>{{ incoming.maxBudget | currency:'USD' }}</strong>
+        </div>
+      }
+      <div class="u-display-flex-gap-10px-justify-content-d012">
+        <button type="button" class="ns-btn ns-btn-ghost" (click)="session.incomingFlashDispatch.set(null)">
+          Decline
+        </button>
+        <button type="button" class="ns-btn ns-btn-danger" (click)="acceptIncomingSos(incoming.id)">
+          <i class="fa-solid fa-bolt"></i> Accept & Dispatch Now
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+
+@if (showProUpgradeModal()) {
+  <ns-subscribe-modal (closed)="showProUpgradeModal.set(false)" />
+}
+
+@if (showLogoutModal()) {
+  <ns-logout-modal (confirmed)="showLogoutModal.set(false)" (cancelled)="showLogoutModal.set(false)" />
+}
+
+@if (showRoleSwitchModal()) {
+  <ns-role-switch-modal
+    [targetRole]="targetSwitchRole()"
+    (confirmed)="showRoleSwitchModal.set(false)"
+    (cancelled)="showRoleSwitchModal.set(false)" />
+}

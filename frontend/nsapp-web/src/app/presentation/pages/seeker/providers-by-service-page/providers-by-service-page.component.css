@@ -1,0 +1,139 @@
+.service-pill {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--secondary);
+  margin-bottom: 2px;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  margin-bottom: 20px;
+}
+
+.search-icon {
+  color: var(--text-hint);
+  font-size: 15px;
+}
+
+.search-input {
+  border: none;
+  background: transparent;
+  padding: 6px 0;
+}
+
+.search-input:focus {
+  outline: none;
+  border: none;
+}
+
+.list-skeleton {
+  height: 220px;
+}
+
+.cta-btn {
+  margin-top: 14px;
+}
+
+.providers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.provider-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pro-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  position: relative;
+}
+
+.pro-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pro-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pro-name {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.verified-badge {
+  color: #10b981;
+  font-size: 14px;
+}
+
+.pro-rating {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.star-icon {
+  color: #fbbf24;
+}
+
+.reviews-count {
+  color: var(--text-hint);
+  font-size: 12px;
+}
+
+.pro-location {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fav-btn {
+  background: none;
+  border: none;
+  color: var(--text-hint);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.fav-active {
+  color: #ef4444;
+}
+
+.pro-bio {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pro-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.book-btn {
+  flex: 1;
+}

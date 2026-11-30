@@ -1,0 +1,209 @@
+<div class="ns-container">
+  @if (loading()) {
+    <div class="ns-skeleton u-height-220px-margin-bottom-20px"></div>
+  } @else if (provider(); as p) {
+    <div class="ns-hero u-margin-bottom-20px">
+      <div class="u-display-flex-align-items-center-gap-20-d855">
+        <img [src]="p.profilePictureUrl || '/images/person.png'" alt="Provider" class="ns-avatar ns-avatar-lg u-border-color-fff" />
+        <div class="u-flex-1-min-width-220px">
+          <div class="u-display-flex-align-items-center-gap-8p-747a">
+            <h1 class="u-font-size-26px">{{ p.firstName }} {{ p.lastName }}</h1>
+            @if (p.isIdentityVerified) {
+              <span class="ns-badge u-background-rgba-16-185-129-0-28-color-a7be">
+                <i class="fa-solid fa-shield-halved"></i> Checkr Verified
+              </span>
+            }
+          </div>
+          <p class="u-opacity-0-9-margin-top-4px-font-size-1-3459">
+            {{ p.catalogServiceNames.join(' · ') || p.service || 'Local Specialist' }}
+            @if (p.city) { · {{ p.city }}{{ p.state ? ', ' + p.state : '' }} }
+          </p>
+          <div class="u-display-flex-align-items-center-gap-14-1340">
+            <span><i class="fa-solid fa-star u-color-fbbf24"></i> <strong>{{ p.averageRating || 'New' }}</strong> ({{ p.totalReviews }} reviews)</span>
+            @for (b of p.performanceBadges; track b.name) {
+              <span class="ns-badge u-background-rgba-255-255-255-0-2-color-5dae">{{ b.name }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="u-display-flex-gap-8px-flex-wrap-wrap">
+          <button type="button" class="ns-btn ns-btn-secondary" (click)="session.toggleFavorite(p)">
+            <i class="fa-solid fa-heart" [class.sd-1-on]="session.isFavorite(p.userId || p.id)" [class.sd-1-off]="!(session.isFavorite(p.userId || p.id))"></i>
+            {{ session.isFavorite(p.userId || p.id) ? 'Saved' : 'Save' }}
+          </button>
+          <a [routerLink]="['/chat', p.userId || p.id]" class="ns-btn ns-btn-secondary">
+            <i class="fa-solid fa-comments"></i> Message
+          </a>
+          <a [routerLink]="['/new-request']" [queryParams]="{ targetProviderId: p.userId || p.id, providerName: p.firstName + ' ' + p.lastName }" class="ns-btn ns-btn-primary">
+            <i class="fa-solid fa-calendar-plus"></i> Request Quote / Book
+          </a>
+          <a [routerLink]="['/report']" [queryParams]="{ reportedUserId: p.userId || p.id, targetName: p.firstName + ' ' + p.lastName }" class="ns-btn ns-btn-ghost ns-btn-sm u-color-fff-border-color-rgba-255-255-25-c4a9">
+            <i class="fa-solid fa-flag"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="ns-chips u-margin-bottom-20px">
+      <button type="button" class="ns-chip" [class.active]="tab() === 'portfolio'" (click)="tab.set('portfolio')">
+        <i class="fa-solid fa-images"></i> Portfolio & Overview
+      </button>
+      <button type="button" class="ns-chip" [class.active]="tab() === 'packages'" (click)="tab.set('packages')">
+        <i class="fa-solid fa-box-open"></i> Service Packages ({{ p.servicePackages.length }})
+      </button>
+      <button type="button" class="ns-chip" [class.active]="tab() === 'reviews'" (click)="tab.set('reviews')">
+        <i class="fa-solid fa-star"></i> Reviews ({{ reviews().length }})
+      </button>
+    </div>
+
+    @if (tab() === 'portfolio') {
+      <div class="ns-grid-2 u-margin-bottom-20px">
+        <div class="ns-card">
+          <h3 class="u-margin-bottom-8px">About Specialist</h3>
+          <p class="u-color-var-text-secondary-white-space-p-9fe1">
+            {{ about()?.description || p.bio || 'No biography added yet.' }}
+          </p>
+          @if (about()?.specification) {
+            <div class="u-margin-top-12px-font-size-13px"><strong>Specialty:</strong> {{ about()?.specification }}</div>
+          }
+          @if (about()?.experienceYears) {
+            <div class="u-margin-top-6px-font-size-13px"><strong>Experience:</strong> {{ about()?.experienceYears }} years</div>
+          }
+          @if (about()?.education) {
+            <div class="u-margin-top-6px-font-size-13px"><strong>Credentials:</strong> {{ about()?.education }}</div>
+          }
+        </div>
+        <div class="ns-card">
+          <h3 class="u-margin-bottom-10px">Skills & Languages</h3>
+          <div class="ns-chips u-margin-bottom-12px">
+            @for (sk of about()?.skills || p.specialties || []; track sk) {
+              <span class="ns-badge ns-badge-primary">{{ sk }}</span>
+            }
+          </div>
+          @if ((about()?.languages || []).length > 0) {
+            <div class="u-font-size-13px-color-var-text-secondar-1685">
+              <strong>Languages:</strong> {{ (about()?.languages || []).join(', ') }}
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="ns-section-header">
+        <div class="ns-section-title">Work Gallery</div>
+      </div>
+      @if (portfolio().length === 0) {
+        <div class="ns-empty">
+          <i class="fa-solid fa-camera-retro"></i>
+          <p>No portfolio work photos uploaded yet.</p>
+        </div>
+      } @else {
+        <div class="ns-grid-3">
+          @for (item of portfolio(); track item.id) {
+            <div class="ns-card u-padding-12px">
+              <img class="u-width-100-height-200px-object-fit-cove-1cc4" [src]="item.imageUrl" [alt]="item.description || 'Portfolio'" />
+              @if (item.description) {
+                <p class="u-font-size-13px-color-var-text-secondar-aca3">{{ item.description }}</p>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+
+    @if (tab() === 'packages') {
+      @if (p.servicePackages.length === 0) {
+        <div class="ns-empty">
+          <i class="fa-solid fa-box-open"></i>
+          <p>No fixed-price service packages published yet. Request a custom quote above!</p>
+        </div>
+      } @else {
+        <div class="ns-grid-3">
+          @for (pkg of p.servicePackages; track pkg.id || pkg.name) {
+            <div class="ns-card u-display-flex-flex-direction-column-jus-cc8d">
+              <div>
+                <div class="u-display-flex-justify-content-space-bet-525a">
+                  <h3>{{ pkg.name }}</h3>
+                  <span class="u-font-size-22px-font-weight-800-color-v-d3f2">{{ pkg.price | currency:'USD' }}</span>
+                </div>
+                <p class="u-font-size-13px-color-var-text-secondar-3bb5">{{ pkg.description }}</p>
+                <div class="u-font-size-12px-color-var-text-hint-mar-81c2">
+                  Est. {{ pkg.deliveryTime || 1 }} day(s) · {{ pkg.revisions || 0 }} revision(s)
+                </div>
+                @for (feat of pkg.features || []; track feat) {
+                  <div class="u-font-size-13px-margin-bottom-4px">
+                    <i class="fa-solid fa-check u-color-var-success-margin-right-6px"></i> {{ feat }}
+                  </div>
+                }
+              </div>
+              <button
+                type="button"
+                class="ns-btn ns-btn-primary ns-btn-block"
+                (click)="bookingPackage.set(pkg)">
+                Book This Package
+              </button>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    @if (tab() === 'reviews') {
+      @if (session.isAuthenticated() && session.currentUserId() !== (p.userId || p.id)) {
+        <form class="ns-card u-margin-bottom-18px" (ngSubmit)="submitReview(p.userId || p.id)">
+          <h4 class="u-margin-bottom-10px">Leave a Verified Review</h4>
+          <div class="u-display-flex-gap-8px-margin-bottom-12p-60e3">
+            @for (star of [1,2,3,4,5]; track star) {
+              <button type="button" class="ns-chip" [class.active]="newRating() === star" (click)="newRating.set(star)">
+                {{ star }} <i class="fa-solid fa-star u-color-fbbf24"></i>
+              </button>
+            }
+          </div>
+          <textarea class="ns-textarea u-min-height-74px-margin-bottom-10px" [ngModel]="newComment()" (ngModelChange)="newComment.set($event)" name="comment" placeholder="Share your experience with this specialist..." required></textarea>
+          <button type="submit" class="ns-btn ns-btn-primary ns-btn-sm" [disabled]="submittingReview()">
+            {{ submittingReview() ? 'Posting...' : 'Submit Review' }}
+          </button>
+        </form>
+      }
+
+      @if (reviews().length === 0) {
+        <div class="ns-empty">
+          <i class="fa-solid fa-star-half-stroke"></i>
+          <p>No reviews yet for this specialist.</p>
+        </div>
+      } @else {
+        <div class="u-display-flex-flex-direction-column-gap-bbc0">
+          @for (rev of reviews(); track rev.id || $index) {
+            <div class="ns-card">
+              <div class="u-display-flex-justify-content-space-bet-0c7b">
+                <strong>{{ rev.reviewerProfile?.firstName || 'Verified Client' }} {{ rev.reviewerProfile?.lastName || '' }}</strong>
+                <span class="ns-badge ns-badge-warning"><i class="fa-solid fa-star"></i> {{ rev.rating }}/5</span>
+              </div>
+              <p class="u-color-var-text-secondary-font-size-14p-3370">{{ rev.comment }}</p>
+              @if (rev.createdAt) {
+                <div class="u-font-size-11-5px-color-var-text-hint-m-1c75">{{ rev.createdAt | date:'mediumDate' }}</div>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  } @else {
+    <div class="ns-empty">
+      <i class="fa-solid fa-user-slash"></i>
+      <p>Specialist profile could not be found.</p>
+    </div>
+  }
+</div>
+
+
+@if (bookingPackage(); as selPkg) {
+  <ns-direct-booking-modal
+    [providerId]="provider()?.userId || provider()?.id || ''"
+    [providerName]="(provider()?.firstName || 'Specialist') + ' ' + (provider()?.lastName || '')"
+    [providerAvatar]="provider()?.profilePictureUrl"
+    [serviceName]="selPkg.name"
+    [price]="selPkg.price"
+    [durationDays]="selPkg.deliveryTime || 1"
+    (booked)="bookingPackage.set(null)"
+    (closed)="bookingPackage.set(null)" />
+}

@@ -1,0 +1,102 @@
+<div class="ns-container">
+  @if (session.profile(); as p) {
+    <div class="ns-hero u-margin-bottom-22px">
+      <div class="u-display-flex-align-items-center-gap-20-d855">
+        <img [src]="p.profilePictureUrl || '/images/person.png'" alt="Avatar" class="ns-avatar ns-avatar-lg u-border-color-fff" />
+        <div class="u-flex-1-min-width-220px">
+          <div class="u-display-flex-align-items-center-gap-8p-747a">
+            <h1 class="u-font-size-26px">{{ p.firstName }} {{ p.lastName }}</h1>
+            @if (p.isIdentityVerified) {
+              <span class="ns-badge u-background-rgba-16-185-129-0-28-color-a7be">
+                <i class="fa-solid fa-shield-halved"></i> Identity Verified
+              </span>
+            }
+            <span class="ns-badge u-background-rgba-255-255-255-0-18-color-4adf">{{ p.userType }}</span>
+          </div>
+          <p class="u-opacity-0-88-font-size-14px-margin-top-87f9">
+            {{ p.user?.email }} · {{ p.city || 'Location unset' }}{{ p.state ? ', ' + p.state : '' }}
+          </p>
+          @if (p.catalogServiceNames.length > 0) {
+            <div class="u-display-flex-gap-6px-flex-wrap-wrap-ma-51c3">
+              @for (sName of p.catalogServiceNames; track sName) {
+                <span class="ns-badge u-background-rgba-0-0-0-0-25-color-fff">{{ sName }}</span>
+              }
+            </div>
+          }
+        </div>
+        <div class="u-display-flex-gap-10px-flex-wrap-wrap">
+          <a routerLink="/edit-profile" class="ns-btn ns-btn-secondary">
+            <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+          </a>
+          @if (p.userType === 'PROVIDER') {
+            <a [routerLink]="['/portfolio-view', p.userId || p.id]" class="ns-btn ns-btn-secondary">
+              <i class="fa-solid fa-eye"></i> Public Storefront
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="ns-grid-4 u-margin-bottom-24px">
+      <div class="ns-card">
+        <div class="u-font-size-12px-color-var-text-secondar-1958">AVERAGE RATING</div>
+        <div class="u-font-size-28px-font-weight-800-margin-73ae">
+          <i class="fa-solid fa-star u-color-var-warning-font-size-20px"></i>
+          {{ p.averageRating || '0.0' }}
+        </div>
+        <div class="u-font-size-12px-color-var-text-hint">{{ p.totalReviews }} verified reviews</div>
+      </div>
+      <div class="ns-card">
+        <div class="u-font-size-12px-color-var-text-secondar-1958">NEIGHBOR SCORE</div>
+        <div class="u-font-size-28px-font-weight-800-margin-73ae">{{ p.neighborScore || 100 }}</div>
+        <div class="u-font-size-12px-color-var-text-hint">Level {{ p.level || 1 }} · {{ p.xp || 0 }} XP</div>
+      </div>
+      <div class="ns-card">
+        <div class="u-font-size-12px-color-var-text-secondar-1958">PAYMENT MODE</div>
+        <div class="u-font-size-22px-font-weight-800-margin-76d4">{{ p.preferredPaymentMode === 'IN_APP' ? 'In-App Escrow' : 'On-Site' }}</div>
+        <div class="u-font-size-12px-color-var-text-hint">Configurable in Settings</div>
+      </div>
+      <div class="ns-card">
+        <div class="u-font-size-12px-color-var-text-secondar-1958">PROFILE COMPLETION</div>
+        <div class="u-font-size-28px-font-weight-800-margin-21a1">{{ completionPct() }}%</div>
+        <div class="u-font-size-12px-color-var-text-hint">Trust & discovery readiness</div>
+      </div>
+    </div>
+
+    <div class="ns-grid-3">
+      @if (p.userType === 'PROVIDER') {
+        <a routerLink="/edit-portfolio" class="ns-card ns-card-interactive">
+          <i class="fa-solid fa-images u-font-size-22px-color-var-secondary-mar-9edd"></i>
+          <h3>Bio & Portfolio Gallery</h3>
+          <p class="u-font-size-13px-color-var-text-secondar-0324">Showcase work photos, skills, years of experience & credentials.</p>
+        </a>
+        <a routerLink="/add-service-package" class="ns-card ns-card-interactive">
+          <i class="fa-solid fa-box-open u-font-size-22px-color-var-warning-margi-4efc"></i>
+          <h3>Service Packages</h3>
+          <p class="u-font-size-13px-color-var-text-secondar-0324">Manage fixed-price packages clients can book directly.</p>
+        </a>
+        <a routerLink="/pending-verification" class="ns-card ns-card-interactive">
+          <i class="fa-solid fa-shield-halved u-font-size-22px-color-var-success-margi-65da"></i>
+          <h3>Identity & Checkr Status</h3>
+          <p class="u-font-size-13px-color-var-text-secondar-0324">View background clearance & upload KYC credentials.</p>
+        </a>
+        <a routerLink="/wallet" class="ns-card ns-card-interactive">
+          <i class="fa-solid fa-wallet u-font-size-22px-color-var-info-margin-b-fac4"></i>
+          <h3>Wallet & Stripe Payouts</h3>
+          <p class="u-font-size-13px-color-var-text-secondar-0324">Track escrow earnings, transactions, and bank payouts.</p>
+        </a>
+        <a routerLink="/subscription" class="ns-card ns-card-interactive">
+          <i class="fa-solid fa-crown u-font-size-22px-color-a855f7-margin-bot-9aad"></i>
+          <h3>Subscription & Pro Trial</h3>
+          <p class="u-font-size-13px-color-var-text-secondar-0324">Manage your Pro tier & trade service allowance.</p>
+        </a>
+      }
+      <a routerLink="/audit-logs" class="ns-card ns-card-interactive">
+        <i class="fa-solid fa-clock-rotate-left u-font-size-22px-color-var-text-secondar-9958"></i>
+        <h3>Security Audit Logs</h3>
+        <p class="u-font-size-13px-color-var-text-secondar-0324">Inspect account sign-ins and sensitive actions.</p>
+      </a>
+    </div>
+  }
+</div>
+

@@ -1,0 +1,63 @@
+<div class="ns-auth-shell">
+  <div class="ns-auth-card">
+    <div class="u-text-align-center-margin-bottom-24px">
+      <img class="u-width-58px-height-58px-border-radius-1-1bd6" src="/images/logo2.png" alt="Neighbor Services" />
+      <h1 class="u-font-size-24px">Welcome Back</h1>
+      <p class="u-color-var-text-secondary-font-size-13-1b00">Sign in to your Neighbor Services account</p>
+    </div>
+
+    @if (errorMsg()) {
+      <div class="ns-card u-padding-12px-margin-bottom-16px-border-ba15">
+        <p class="u-color-var-danger-font-size-13px">{{ errorMsg() }}</p>
+        @if (unverifiedEmail()) {
+          <button type="button" class="ns-btn ns-btn-sm ns-btn-secondary u-margin-top-8px" (click)="goVerifyOtp()">
+            Verify Email OTP Now
+          </button>
+        }
+      </div>
+    }
+
+    <form (ngSubmit)="submitLogin()">
+      <div class="ns-field">
+        <label class="ns-label">Email Address</label>
+        <input type="email" class="ns-input" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required placeholder="you@example.com" />
+      </div>
+
+      <div class="ns-field">
+        <div class="u-display-flex-justify-content-space-bet-510e">
+          <label class="ns-label">Password</label>
+          <a class="u-font-size-12px-color-var-secondary-fon-f358" routerLink="/forgot-password">Forgot Password?</a>
+        </div>
+        <input [type]="showPw() ? 'text' : 'password'" class="ns-input" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required placeholder="Enter password" />
+      </div>
+
+      <label class="u-display-inline-flex-align-items-center-6a69">
+        <input type="checkbox" [checked]="showPw()" (change)="showPw.set(!showPw())" /> Show password
+      </label>
+
+      <button type="submit" class="ns-btn ns-btn-primary ns-btn-block" [disabled]="loading()">
+        @if (loading()) {
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Signing In...
+        } @else {
+          Sign In <i class="fa-solid fa-arrow-right"></i>
+        }
+      </button>
+    </form>
+
+    <div class="u-margin-18px-0-text-align-center-color-cb98">OR</div>
+
+    @if (googleEnabled()) {
+      <div class="google-slot" #googleBtn></div>
+    }
+
+    <button type="button" class="ns-btn ns-btn-secondary ns-btn-block u-margin-bottom-12px" (click)="continueAsGuest()">
+      <i class="fa-solid fa-compass"></i> Continue as Guest
+    </button>
+
+    <p class="u-text-align-center-font-size-13-5px-col-5a58">
+      Don't have an account?
+      <a class="u-color-var-secondary-font-weight-700" routerLink="/register">Create Account</a>
+    </p>
+  </div>
+</div>
+

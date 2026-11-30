@@ -1,0 +1,55 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Nearby Provider Radar Map</div>
+    <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="locateMe()">
+      <i class="fa-solid fa-location-crosshairs"></i> Center on Me
+    </button>
+  </div>
+
+  <div class="ns-card u-margin-bottom-18px">
+    <div class="u-display-flex-gap-12px-flex-wrap-wrap-a-e884">
+      <select class="ns-select u-max-width-260px" [ngModel]="selectedServiceId()" (ngModelChange)="selectedServiceId.set($event)" (change)="loadProviders()">
+        <option value="">All Trade Services</option>
+        @for (svc of session.catalogServices(); track svc.id) {
+          <option [value]="svc.id">{{ svc.name }}</option>
+        }
+      </select>
+      <div class="u-display-flex-align-items-center-gap-8p-fa2e">
+        <span class="u-font-size-12-5px-color-var-text-second-d522">Radius: <strong>{{ radiusMiles() }} mi</strong></span>
+        <input class="u-flex-1-accent-color-var-primary" type="range" min="5" max="100" step="5" [ngModel]="radiusMiles()" (ngModelChange)="radiusMiles.set($event)" (change)="loadProviders()" />
+      </div>
+    </div>
+
+    <ns-leaflet-map
+      [centerLat]="centerLat()"
+      [centerLng]="centerLng()"
+      [radiusMeters]="radiusMiles() * 1609.34"
+      [markers]="mapMarkers()"
+      [height]="430"
+      (markerClicked)="onMarkerSelected($event)" />
+  </div>
+
+  <div class="ns-grid-3">
+    @for (p of providers(); track p.id) {
+      <div class="ns-card ns-card-interactive" (click)="openProfile(p)">
+        <div class="u-display-flex-align-items-center-gap-12-9f0e">
+          <img [src]="p.profilePictureUrl || '/images/person.png'" alt="Pro" class="ns-avatar" />
+          <div class="u-flex-1-min-width-0">
+            <strong>{{ p.firstName }} {{ p.lastName }}</strong>
+            <div class="u-font-size-12-5px-color-var-text-second-20a1">{{ p.catalogServiceNames[0] || p.service }}</div>
+            <div class="u-font-size-12px-color-var-text-hint">
+              <i class="fa-solid fa-star u-color-fbbf24"></i> {{ p.averageRating || 'New' }} · {{ p.city || 'Nearby' }}
+            </div>
+          </div>
+          <a
+            [routerLink]="['/chat', p.userId || p.id]"
+            class="ns-btn ns-btn-secondary ns-btn-sm"
+            (click)="$event.stopPropagation()">
+            <i class="fa-solid fa-comment"></i>
+          </a>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+

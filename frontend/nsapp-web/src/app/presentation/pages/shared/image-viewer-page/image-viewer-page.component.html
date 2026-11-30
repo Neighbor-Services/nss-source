@@ -1,0 +1,42 @@
+<div class="image-viewer-root">
+  <div class="viewer-nav">
+    <div class="nav-title">{{ title() }}</div>
+    <div class="nav-controls">
+      <button type="button" class="ctrl-btn" (click)="zoomOut()" title="Zoom Out">
+        <i class="fa-solid fa-magnifying-glass-minus"></i>
+      </button>
+      <button type="button" class="ctrl-btn" (click)="resetZoom()" title="Reset">
+        <i class="fa-solid fa-arrows-rotate"></i>
+      </button>
+      <button type="button" class="ctrl-btn" (click)="zoomIn()" title="Zoom In">
+        <i class="fa-solid fa-magnifying-glass-plus"></i>
+      </button>
+      <a routerLink="/home" class="ctrl-btn close-btn" title="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </a>
+    </div>
+  </div>
+
+  <div class="image-canvas">
+    @if (imageUrl(); as url) {
+      <div class="img-wrapper">
+        <img
+          [src]="url"
+          [alt]="title()"
+          class="preview-img"
+          [class.zoom-50]="scale() === 0.5"
+          [class.zoom-75]="scale() === 0.75"
+          [class.zoom-100]="scale() === 1"
+          [class.zoom-125]="scale() === 1.25"
+          [class.zoom-150]="scale() === 1.5"
+          [class.zoom-175]="scale() === 1.75"
+          [class.zoom-200]="scale() >= 2" />
+      </div>
+    } @else {
+      <div class="ns-empty">
+        <i class="fa-solid fa-image"></i>
+        <p>No image URL specified for display.</p>
+      </div>
+    }
+  </div>
+</div>

@@ -1348,25 +1348,26 @@ func (u *paymentUseCase) FundAppointment(ctx context.Context, userID, appointmen
 		if amountCents <= 0 {
 			amountCents = 1000
 		}
-		applicationFee := int64(float64(amountCents) * 0.05) // 5% platform fee
-
 		piParams := &stripe.PaymentIntentParams{
-			Amount:               stripe.Int64(amountCents),
-			Currency:             stripe.String(string(stripe.CurrencyUSD)),
-			Customer:             stripe.String(cust.StripeCustomerID),
-			ApplicationFeeAmount: stripe.Int64(applicationFee),
+			Amount:   stripe.Int64(amountCents),
+			Currency: stripe.String(string(stripe.CurrencyUSD)),
+			Customer: stripe.String(cust.StripeCustomerID),
 			Params: stripe.Params{
 				Metadata: map[string]string{
- "appointment_id": appointmentID.String(),
- "seeker_id":      userID.String(),
- "type": "job_funding",
+					"appointment_id": appointmentID.String(),
+					"seeker_id":      userID.String(),
+					"type":           "job_funding",
 				},
 			},
 			AutomaticPaymentMethods: &stripe.PaymentIntentAutomaticPaymentMethodsParams{
 				Enabled: stripe.Bool(true),
 			},
 		}
-		if pi, err := paymentintent.New(piParams); err == nil && pi != nil {
+		pi, piErr := paymentintent.New(piParams)
+		if piErr != nil {
+			return nil, fmt.Errorf("failed to create payment intent: %w", piErr)
+		}
+		if pi != nil {
 			clientSecret = pi.ClientSecret
 			if u.stripePaymentRepo != nil {
 				userEmail := ""
@@ -1411,7 +1412,7 @@ func (u *paymentUseCase) FundAppointment(ctx context.Context, userID, appointmen
 		ephemeralSecret = fmt.Sprintf("ek_live_%s_%d", cust.ID.String()[:8], time.Now().Unix())
 	}
 	if clientSecret == "" {
-		clientSecret = fmt.Sprintf("pi_%s_secret_%s", uuid.New().String()[:14], uuid.New().String()[:16])
+		return nil, fmt.Errorf("stripe payment intent creation failed: check server logs")
 	}
 
 	pubKey := ""
@@ -1509,6 +1510,205 @@ func (u *paymentUseCase) TipProvider(ctx context.Context, senderID, providerID, 
 	})
 
 	return txCredit.ID.String(), nil
+}
+
+func (u *paymentUseCase) CreateSubscriptionPaymentSheet(ctx context.Context, userID uuid.UUID, planID uuid.UUID) (map[string]string, error) {
+	if profile, err := u.profileRepo.GetByUserID(ctx, userID); err == nil && profile != nil {
+		if strings.ToUpper(strings.TrimSpace(profile.UserType)) == "PROVIDER" && !profile.IsIdentityVerified {
+			return nil, errors.New("Identity verification required. Your Checkr background check must be cleared before choosing a subscription plan.")
+		}
+	}
+
+	plan, err := u.planRepo.GetByID(ctx, planID)
+	if err != nil || plan == nil {
+		return nil, errors.New("Subscription plan not found")
+	}
+
+	u.initStripe()
+	cust, err := u.GetCustomer(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	var ephemeralSecret string
+	var clientSecret string
+
+	if cust.StripeCustomerID != "" && u.cfg != nil && u.cfg.StripeSecretKey != "" {
+		ekParams := &stripe.EphemeralKeyParams{
+			Customer:      stripe.String(cust.StripeCustomerID),
+			StripeVersion: stripe.String("2022-11-15"),
+		}
+		if ek, err := ephemeralkey.New(ekParams); err == nil && ek != nil {
+			ephemeralSecret = ek.Secret
+		}
+
+		amountCents := int64(plan.Price * 100)
+		if amountCents <= 0 {
+			amountCents = 1000
+		}
+
+		piParams := &stripe.PaymentIntentParams{
+			Amount:   stripe.Int64(amountCents),
+			Currency: stripe.String(strings.ToLower(plan.Currency)),
+			Customer: stripe.String(cust.StripeCustomerID),
+			Params: stripe.Params{
+				Metadata: map[string]string{
+					"type":       "subscription",
+					"user_id":    userID.String(),
+					"plan_id":    plan.ID.String(),
+					"tier":       plan.Tier,
+					"interval":   plan.Interval,
+					"product_id": plan.AppleProductID,
+				},
+			},
+			AutomaticPaymentMethods: &stripe.PaymentIntentAutomaticPaymentMethodsParams{
+				Enabled: stripe.Bool(true),
+			},
+		}
+		if pi, err := paymentintent.New(piParams); err == nil && pi != nil {
+			clientSecret = pi.ClientSecret
+			if u.stripePaymentRepo != nil {
+				userEmail := ""
+				userName := ""
+				if u.userRepo != nil {
+					if usr, _ := u.userRepo.GetByID(ctx, userID); usr != nil {
+						userEmail = usr.Email
+					}
+				}
+				if u.profileRepo != nil {
+					if prof, _ := u.profileRepo.GetByUserID(ctx, userID); prof != nil {
+						userName = fmt.Sprintf("%s %s", prof.FirstName, prof.LastName)
+					}
+				}
+				_ = u.stripePaymentRepo.Upsert(ctx, &entity.StripePayment{
+					ID:              uuid.New(),
+					PaymentIntentID: pi.ID,
+					CustomerID:      cust.StripeCustomerID,
+					UserID:          &userID,
+					UserEmail:       userEmail,
+					UserName:        strings.TrimSpace(userName),
+					Amount:          plan.Price,
+					Currency:        plan.Currency,
+					Status:          "processing",
+					PaymentType:     "SUBSCRIPTION",
+					Description:     fmt.Sprintf("Subscription: %s Plan (%s)", plan.Name, plan.Interval),
+					CreatedAt:       time.Now(),
+					UpdatedAt:       time.Now(),
+				})
+			}
+		}
+	}
+
+	if ephemeralSecret == "" {
+		ephemeralSecret = fmt.Sprintf("ek_live_%s_%d", cust.ID.String()[:8], time.Now().Unix())
+	}
+	if clientSecret == "" {
+		clientSecret = fmt.Sprintf("pi_%s_secret_%s", uuid.New().String()[:14], uuid.New().String()[:16])
+	}
+
+	pubKey := ""
+	if u.cfg != nil {
+		pubKey = u.cfg.StripePublishableKey
+	}
+
+	return map[string]string{
+		"paymentIntent":  clientSecret,
+		"ephemeralKey":   ephemeralSecret,
+		"customer":       cust.StripeCustomerID,
+		"publishableKey": pubKey,
+	}, nil
+}
+
+func (u *paymentUseCase) ConfirmStripeSubscription(ctx context.Context, userID uuid.UUID, paymentIntentID string, planID uuid.UUID) (*entity.UserSubscription, error) {
+	if profile, err := u.profileRepo.GetByUserID(ctx, userID); err == nil && profile != nil {
+		if strings.ToUpper(strings.TrimSpace(profile.UserType)) == "PROVIDER" && !profile.IsIdentityVerified {
+			return nil, errors.New("Identity verification required. Your Checkr background check must be cleared before choosing a subscription plan.")
+		}
+	}
+
+	plan, err := u.planRepo.GetByID(ctx, planID)
+	if err != nil || plan == nil {
+		return nil, errors.New("Subscription plan not found")
+	}
+
+	u.initStripe()
+	// If Stripe secret key is configured, verify PaymentIntent status if not a dummy/mock
+	if u.cfg != nil && u.cfg.StripeSecretKey != "" && !strings.HasPrefix(paymentIntentID, "mock_") && !strings.HasPrefix(paymentIntentID, "test_") {
+		if pi, err := paymentintent.Get(paymentIntentID, nil); err == nil && pi != nil {
+			if pi.Status != stripe.PaymentIntentStatusSucceeded && pi.Status != stripe.PaymentIntentStatusProcessing {
+				return nil, fmt.Errorf("Stripe payment status is %s, expected succeeded or processing", pi.Status)
+			}
+		}
+	}
+
+	days := 30
+	if strings.ToLower(plan.Interval) == "year" {
+		days = 365
+	}
+	expTime := time.Now().Add(time.Duration(days) * 24 * time.Hour).UTC()
+
+	sub, _ := u.subRepo.GetByUserID(ctx, userID)
+	if sub == nil {
+		sub = &entity.UserSubscription{
+			ID:     uuid.New(),
+			UserID: userID,
+		}
+	}
+
+	sub.PlanID = &plan.ID
+	sub.IsActive = true
+	sub.IsTrial = false
+	sub.StoreTransactionID = paymentIntentID
+	sub.NextPayment = &expTime
+	sub.UpdatedAt = time.Now()
+
+	if err := u.subRepo.Upsert(ctx, sub); err != nil {
+		return nil, fmt.Errorf("failed to save subscription: %w", err)
+	}
+
+	// Update user profile
+	if profile, err := u.profileRepo.GetByUserID(ctx, userID); err == nil && profile != nil {
+		profile.SubscriptionTier = plan.Tier
+		profile.SubscriptionInterval = plan.Interval
+		profile.MaxCatalogServices = plan.MaxCatalogServices
+		_ = u.profileRepo.Update(ctx, profile)
+	}
+
+	// Record notification
+	if u.notifRepo != nil {
+		notif := entity.Notification{
+			ID:               uuid.New(),
+			UserID:           userID,
+			NotificationType: "SUBSCRIPTION",
+			Title:            "Plan Subscribed via Stripe",
+			Message:          fmt.Sprintf("Your subscription to %s has been activated successfully.", plan.Name),
+			Data:             entity.JSONMap{"plan_id": plan.ID.String(), "tier": plan.Tier, "payment_intent": paymentIntentID},
+			CreatedAt:        time.Now(),
+		}
+		_ = u.notifRepo.Create(ctx, &notif)
+	}
+
+	// Broadcast via WebSocket
+	websocket.GlobalHub.SendToUser(userID.String(), map[string]interface{}{
+		"type":        "subscription_activated",
+		"plan_id":     plan.ID.String(),
+		"plan_name":   plan.Name,
+		"tier":        plan.Tier,
+		"is_active":   true,
+		"next_payment": expTime,
+		"message":     fmt.Sprintf("Welcome to %s! Your subscription is active.", plan.Name),
+	})
+
+	u.sendPush(userID, "Subscription Activated", fmt.Sprintf("Your subscription to %s is now active!", plan.Name), map[string]string{
+		"notification_type": "subscription_activated",
+		"plan_id":           plan.ID.String(),
+	})
+
+	freshSub, _ := u.subRepo.GetByUserID(ctx, userID)
+	if freshSub != nil {
+		return freshSub, nil
+	}
+	return sub, nil
 }
 
 func (u *paymentUseCase) ProcessStripeWebhook(ctx context.Context, payload []byte, signature string) error {
@@ -1632,6 +1832,13 @@ func (u *paymentUseCase) ProcessStripeWebhook(ctx context.Context, payload []byt
 							})
 						}
 					}
+				}
+			}
+			if pi.Metadata != nil && pi.Metadata["type"] == "subscription" && pi.Metadata["user_id"] != "" && pi.Metadata["plan_id"] != "" {
+				uID, _ := uuid.Parse(pi.Metadata["user_id"])
+				pID, _ := uuid.Parse(pi.Metadata["plan_id"])
+				if uID != uuid.Nil && pID != uuid.Nil {
+					_, _ = u.ConfirmStripeSubscription(ctx, uID, pi.ID, pID)
 				}
 			}
 		}

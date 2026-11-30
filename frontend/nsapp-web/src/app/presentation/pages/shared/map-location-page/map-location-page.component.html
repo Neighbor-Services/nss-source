@@ -1,0 +1,47 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Pin Service Location</div>
+    <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="saveLocationToProfile()">
+      Save as My Location
+    </button>
+  </div>
+
+  <div class="ns-card u-margin-bottom-16px">
+    <div class="u-display-flex-gap-10px-margin-bottom-12-cf31">
+      <input class="ns-input" [ngModel]="query()" (ngModelChange)="query.set($event)" (keyup.enter)="search()" placeholder="Search street, neighborhood, or city..." />
+      <button type="button" class="ns-btn ns-btn-secondary" (click)="search()">Search</button>
+      <button type="button" class="ns-btn ns-btn-ghost" (click)="useGps()">
+        <i class="fa-solid fa-location-crosshairs"></i>
+      </button>
+    </div>
+
+    @if (results().length > 0) {
+      <div class="u-display-flex-flex-direction-column-gap-0949">
+        @for (r of results(); track r.displayName) {
+          <button
+            type="button"
+            class="ns-card ns-card-interactive u-padding-10px-14px-text-align-left"
+
+            (click)="selectResult(r)">
+            <i class="fa-solid fa-location-dot u-color-var-secondary-margin-right-8px"></i>
+            {{ r.displayName }}
+          </button>
+        }
+      </div>
+    }
+
+    <ns-leaflet-map
+      [centerLat]="lat()"
+      [centerLng]="lng()"
+      [selectable]="true"
+      [height]="420"
+      (locationPicked)="onPinPicked($event)" />
+
+    @if (selectedAddress()) {
+      <div class="u-margin-top-12px-font-size-13-5px-color-7d2c">
+        <strong>Selected Address:</strong> {{ selectedAddress() }}
+      </div>
+    }
+  </div>
+</div>
+

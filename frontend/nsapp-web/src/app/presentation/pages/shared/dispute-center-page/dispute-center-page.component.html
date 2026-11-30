@@ -1,0 +1,85 @@
+<div class="ns-narrow">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Dispute Center</div>
+    <a routerLink="/dispute" class="ns-btn ns-btn-ghost ns-btn-sm">
+      <i class="fa-solid fa-arrow-left"></i> Back
+    </a>
+  </div>
+
+  <div class="ns-card center-card">
+    <div class="center-intro">
+      <div class="center-icon-wrap">
+        <i class="fa-solid fa-scale-balanced center-icon"></i>
+      </div>
+      <div>
+        <h2 class="center-title">Mediation & Dispute Filing</h2>
+        <p class="center-subtitle">
+          Submit formal evidence and case documentation directly to the Neighbor Services resolution panel.
+        </p>
+      </div>
+    </div>
+
+    <div class="category-section">
+      <label class="category-label">Select Dispute Reason *</label>
+      <div class="reasons-grid">
+        @for (r of reasons(); track r.label) {
+          <button
+            type="button"
+            class="reason-btn"
+            [class.reason-active]="selectedReason() === r.label"
+            (click)="selectReason(r.label)">
+            <i class="fa-solid" [class]="r.icon"></i>
+            <span>{{ r.label }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <form (ngSubmit)="submitDispute()" class="dispute-form">
+      <div class="ns-grid-2">
+        <div class="ns-field">
+          <label class="ns-label">Appointment ID (Optional)</label>
+          <input
+            class="ns-input"
+            type="text"
+            [ngModel]="appointmentId()" (ngModelChange)="appointmentId.set($event)"
+            name="appointmentId"
+            placeholder="Booking reference UUID" />
+        </div>
+        <div class="ns-field">
+          <label class="ns-label">Counterparty User ID (Optional)</label>
+          <input
+            class="ns-input"
+            type="text"
+            [ngModel]="defendantId()" (ngModelChange)="defendantId.set($event)"
+            name="defendantId"
+            placeholder="Specialist or seeker UUID" />
+        </div>
+      </div>
+
+      <div class="ns-field">
+        <label class="ns-label">Incident Description *</label>
+        <textarea
+          class="ns-textarea description-area"
+          [ngModel]="description()" (ngModelChange)="description.set($event)"
+          name="description"
+          required
+          minlength="10"
+          placeholder="Describe the issue, timeline, agreement, and what resolution you request..."></textarea>
+      </div>
+
+      <div class="ns-field">
+        <label class="ns-label">Evidence / Photo / PDF (Optional)</label>
+        <input type="file" accept="image/*,.pdf" class="ns-input" (change)="onEvidence($event)" />
+      </div>
+
+      <button type="submit" class="ns-btn ns-btn-primary ns-btn-block" [disabled]="submitting()">
+        @if (submitting()) {
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Submitting to Mediation...
+        } @else {
+          <i class="fa-solid fa-paper-plane"></i> Submit Formal Dispute
+        }
+      </button>
+    </form>
+  </div>
+</div>

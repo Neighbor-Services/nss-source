@@ -1,0 +1,27 @@
+<div class="ns-auth-shell">
+  <div class="ns-auth-card deactivated-card">
+    <div class="deactivated-icon-wrap">
+      <i class="fa-solid fa-ban deactivated-icon"></i>
+    </div>
+
+    <h1 class="deactivated-title">Account Deactivated</h1>
+
+    @if (session.profile()?.firstName; as fn) {
+      <p class="greeting">Hi {{ fn }},</p>
+    }
+
+    <p class="deactivated-message">
+      Your Neighbor Services account has been deactivated by the system administrator.
+      Access to service bookings, chats, and payouts has been temporarily suspended.
+    </p>
+
+    <div class="actions">
+      <button type="button" class="ns-btn ns-btn-primary ns-btn-block" (click)="contactSupport()">
+        <i class="fa-solid fa-envelope"></i> Contact Support / Appeal
+      </button>
+      <button type="button" class="ns-btn ns-btn-ghost ns-btn-block" (click)="signOut()">
+        Sign Out
+      </button>
+    </div>
+  </div>
+</div>

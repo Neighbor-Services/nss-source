@@ -1,0 +1,43 @@
+<div class="ns-narrow">
+  <div class="ns-section-header">
+    <div class="ns-section-title">File a Formal Dispute</div>
+    <a routerLink="/dispute" class="ns-btn ns-btn-ghost ns-btn-sm">Cancel</a>
+  </div>
+
+  <form class="ns-card" (ngSubmit)="submit()">
+    <div class="ns-field">
+      <label class="ns-label">Dispute Category *</label>
+      <div class="ns-chips">
+        @for (r of reasons(); track r) {
+          <button type="button" class="ns-chip" [class.active]="reason() === r" (click)="reason.set(r)">{{ r }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="ns-grid-2">
+      <div class="ns-field">
+        <label class="ns-label">Appointment ID (Optional)</label>
+        <input class="ns-input" [ngModel]="appointmentId()" (ngModelChange)="appointmentId.set($event)" name="aptId" placeholder="UUID if linked to booking" />
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">Other Party User ID (Optional)</label>
+        <input class="ns-input" [ngModel]="defendantId()" (ngModelChange)="defendantId.set($event)" name="defId" placeholder="Counterparty UUID" />
+      </div>
+    </div>
+
+    <div class="ns-field">
+      <label class="ns-label">Detailed Explanation (min 10 characters) *</label>
+      <textarea class="ns-textarea" [ngModel]="description()" (ngModelChange)="description.set($event)" name="desc" required minlength="10" placeholder="Explain what happened, timeline, and desired resolution..."></textarea>
+    </div>
+
+    <div class="ns-field">
+      <label class="ns-label">Supporting Photo / PDF Evidence</label>
+      <input type="file" accept="image/*,.pdf" class="ns-input" (change)="onEvidence($event)" />
+    </div>
+
+    <button type="submit" class="ns-btn ns-btn-primary ns-btn-block" [disabled]="submitting()">
+      {{ submitting() ? 'Submitting Dispute...' : 'Submit Dispute Case' }}
+    </button>
+  </form>
+</div>
+

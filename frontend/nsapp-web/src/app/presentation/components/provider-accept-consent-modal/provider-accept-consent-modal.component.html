@@ -1,0 +1,92 @@
+@if (open()) {
+  <div class="modal-backdrop" (click)="onClose()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="handle-bar"></div>
+
+      <div class="modal-header">
+        <h3 class="modal-title">Accept Request & Schedule</h3>
+        <button type="button" class="close-btn" (click)="onClose()">✕</button>
+      </div>
+
+      <p class="subtitle">Set your arrival commitment for this customer</p>
+
+      @if (request(); as req) {
+        <div class="summary-card">
+          <div class="summary-row">
+            <span class="label">Job</span>
+            <span class="val highlight">{{ req.request.title }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Service Category</span>
+            <span class="val">{{ req.request.serviceName || req.request.service?.name || 'General Service' }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Customer Budget</span>
+            <span class="val price">
+              @if (req.request.price) {
+                ${{ req.request.price }}
+              } @else {
+                Open Proposal
+              }
+            </span>
+          </div>
+          <div class="summary-row">
+            <span class="label">Location</span>
+            <span class="val location">{{ req.request.address || req.request.serviceLocation || 'Local client area' }}</span>
+          </div>
+        </div>
+      }
+
+      <div class="picker-group">
+        <div class="picker-item">
+          <label for="appt-date" class="picker-label">Available Date</label>
+          <input
+            id="appt-date"
+            type="date"
+            class="picker-input"
+            [ngModel]="selectedDate()"
+            (ngModelChange)="selectedDate.set($event)" />
+        </div>
+        <div class="picker-item">
+          <label for="appt-time" class="picker-label">Start Time</label>
+          <input
+            id="appt-time"
+            type="time"
+            class="picker-input"
+            [ngModel]="selectedTime()"
+            (ngModelChange)="selectedTime.set($event)" />
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-banner">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <label class="terms-label">
+        <input
+          type="checkbox"
+          class="terms-checkbox"
+          [checked]="agreedToTerms()"
+          (change)="agreedToTerms.set(!agreedToTerms())" />
+        <span class="terms-text">
+          I confirm I will be available and punctual at the specified appointment date and time once agreed by the client.
+        </span>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="onClose()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-confirm"
+          [disabled]="!agreedToTerms()"
+          (click)="handleConfirm()">
+          Confirm & Accept
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,51 @@
+<div class="ns-narrow">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Messages</div>
+  </div>
+
+  <input
+    class="ns-input search-box"
+    type="search"
+    placeholder="Search conversations"
+    [ngModel]="query()"
+    (ngModelChange)="query.set($event)" />
+
+  @if (loading()) {
+    <div class="ns-skeleton thread-skeleton"></div>
+    <div class="ns-skeleton thread-skeleton"></div>
+    <div class="ns-skeleton thread-skeleton"></div>
+  } @else if (threads().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-comments"></i>
+      <p>No conversations yet. Start chatting from a professional's profile or an appointment.</p>
+    </div>
+  } @else {
+    <div class="thread-list">
+      @for (t of threads(); track t.id) {
+        <div class="ns-card ns-card-interactive thread" (click)="open(t)">
+          <div class="thread-avatar">
+            <img class="ns-avatar" [src]="t.other?.profilePictureUrl || 'images/person.png'" alt="" />
+            @if (isOnline(t)) {
+              <span class="online-dot"></span>
+            }
+          </div>
+          <div class="thread-body">
+            <div class="thread-top">
+              <strong class="thread-name">{{ nameOf(t) }}</strong>
+              <span class="thread-time">{{ (t.lastMessage?.createdAt || t.updatedAt) | date:'shortTime' }}</span>
+            </div>
+            <div class="thread-bottom">
+              <span class="thread-preview">{{ preview(t) }}</span>
+              @if (t.unreadCount > 0) {
+                <span class="ns-badge ns-badge-primary">{{ t.unreadCount }}</span>
+              }
+            </div>
+          </div>
+          <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="toggleBlock(t, $event)">
+            {{ t.isBlockedByMe ? 'Unblock' : 'Block' }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

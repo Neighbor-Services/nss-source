@@ -1,0 +1,68 @@
+<div class="ns-auth-shell">
+  <div class="ns-auth-card">
+    <div class="u-text-align-center-margin-bottom-22px">
+      <img class="u-width-54px-height-54px-border-radius-1-c47f" src="/images/logo2.png" alt="Logo" />
+      <h1 class="u-font-size-23px">Create Your Account</h1>
+      <p class="u-color-var-text-secondary-font-size-13-6de0">Join Neighbor Services as a Client or Specialist</p>
+    </div>
+
+    @if (errorMsg()) {
+      <div class="ns-card u-padding-12px-margin-bottom-14px-border-bdc3">
+        <p class="u-color-var-danger-font-size-13px">{{ errorMsg() }}</p>
+      </div>
+    }
+
+    <form (ngSubmit)="submitRegister()">
+      <div class="ns-field">
+        <label class="ns-label">Account Role</label>
+        <div class="ns-chips">
+          <button type="button" class="ns-chip" [class.active]="userType() === 'SEEKER'" (click)="userType.set('SEEKER')">
+            <i class="fa-solid fa-user"></i> Client / Seeker
+          </button>
+          <button type="button" class="ns-chip" [class.active]="userType() === 'PROVIDER'" (click)="userType.set('PROVIDER')">
+            <i class="fa-solid fa-briefcase"></i> Service Provider
+          </button>
+        </div>
+      </div>
+
+      <div class="ns-field">
+        <label class="ns-label">Email Address</label>
+        <input type="email" class="ns-input" [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" required placeholder="you@example.com" />
+      </div>
+
+      <div class="ns-field">
+        <label class="ns-label">Password (min 6 characters)</label>
+        <input type="password" class="ns-input" [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" required minlength="6" placeholder="Create strong password" />
+      </div>
+
+      <div class="ns-field">
+        <label class="ns-label">Confirm Password</label>
+        <input type="password" class="ns-input" [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)" name="confirmPassword" required placeholder="Repeat password" />
+      </div>
+
+      <label class="u-display-flex-align-items-flex-start-ga-452c">
+        <input class="u-margin-top-3px" type="checkbox" [ngModel]="acceptedTerms()" (ngModelChange)="acceptedTerms.set($event)" name="terms" />
+        <span>
+          I agree to the
+          <a class="u-color-var-secondary-font-weight-700" routerLink="/legal" [queryParams]="{ type: 'TERMS' }">Terms of Service</a>
+          and
+          <a class="u-color-var-secondary-font-weight-700" routerLink="/legal" [queryParams]="{ type: 'PRIVACY' }">Privacy Policy</a>.
+        </span>
+      </label>
+
+      <button type="submit" class="ns-btn ns-btn-primary ns-btn-block" [disabled]="loading()">
+        @if (loading()) {
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Creating Account...
+        } @else {
+          Register & Send OTP <i class="fa-solid fa-paper-plane"></i>
+        }
+      </button>
+    </form>
+
+    <p class="u-text-align-center-font-size-13-5px-col-e5b7">
+      Already have an account?
+      <a class="u-color-var-secondary-font-weight-700" routerLink="/login">Sign In</a>
+    </p>
+  </div>
+</div>
+

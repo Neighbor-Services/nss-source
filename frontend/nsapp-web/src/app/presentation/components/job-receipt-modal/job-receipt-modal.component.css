@@ -1,0 +1,142 @@
+.receipt-modal {
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.receipt-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  position: relative;
+}
+
+.receipt-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.receipt-icon {
+  font-size: 20px;
+  color: var(--secondary);
+}
+
+.receipt-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--secondary);
+}
+
+.receipt-title {
+  margin: 2px 0 0;
+  font-size: 18px;
+}
+
+.receipt-num {
+  font-size: 12px;
+  font-family: monospace;
+  color: var(--text-hint);
+  margin-top: 2px;
+}
+
+.close-btn {
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--text-hint);
+  cursor: pointer;
+}
+
+.receipt-amount-card {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--primary-soft);
+  border: 1px solid var(--secondary);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.amount-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.amount-value {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.payment-method-pill {
+  font-size: 12px;
+  color: var(--secondary);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.receipt-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.detail-label {
+  color: var(--text-secondary);
+}
+
+.detail-val {
+  font-weight: 600;
+  text-align: right;
+  color: var(--text-primary);
+}
+
+.receipt-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.verified-seal {
+  font-size: 12px;
+  color: #10b981;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.receipt-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}

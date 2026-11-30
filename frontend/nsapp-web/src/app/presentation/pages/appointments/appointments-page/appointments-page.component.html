@@ -1,0 +1,263 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div class="ns-section-title">{{ isProviderView() ? 'Provider Schedule & Arrival PIN' : 'My Bookings & Appointments' }}</div>
+    <div class="ns-chips">
+      <button type="button" class="ns-chip" [class.active]="viewMode() === 'list'" (click)="viewMode.set('list')">
+        <i class="fa-solid fa-list"></i> List
+      </button>
+      <button type="button" class="ns-chip" [class.active]="viewMode() === 'calendar'" (click)="viewMode.set('calendar')">
+        <i class="fa-solid fa-calendar-days"></i> Calendar
+      </button>
+    </div>
+  </div>
+
+  @if (viewMode() === 'calendar') {
+    <div class="ns-card u-margin-bottom-20px">
+      <div class="u-display-flex-justify-content-space-bet-57d6">
+        <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="shiftMonth(-1)">&larr; Prev</button>
+        <h3>{{ currentMonthLabel() }}</h3>
+        <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="shiftMonth(1)">Next &rarr;</button>
+      </div>
+      <div class="cal-grid">
+        @for (dow of ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; track dow) {
+          <div class="cal-head">{{ dow }}</div>
+        }
+        @for (cell of calendarCells(); track cell.key) {
+          <div
+            class="cal-cell"
+            [class.muted]="!cell.inMonth"
+            [class.selected]="selectedDayIso() === cell.iso"
+            (click)="selectedDayIso.set(cell.iso)">
+            <div class="cal-day">{{ cell.day }}</div>
+            @if (cell.count > 0) {
+              <span class="ns-badge ns-badge-primary u-font-size-10px-padding-2px-6px">{{ cell.count }} job(s)</span>
+            }
+          </div>
+        }
+      </div>
+      @if (selectedDayIso()) {
+        <div class="u-margin-top-12px-display-flex-justify-c-d862">
+          <span class="u-font-size-13px-color-var-text-secondar-1685">Showing bookings on <strong>{{ selectedDayIso() }}</strong></span>
+          <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="selectedDayIso.set('')">Clear Date Filter</button>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="ns-chips u-margin-bottom-18px">
+    @for (st of ['ALL', 'UPCOMING', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']; track st) {
+      <button type="button" class="ns-chip" [class.active]="statusFilter() === st" (click)="statusFilter.set(st)">{{ st }}</button>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="ns-skeleton u-height-190px"></div>
+  } @else if (filteredAppointments().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-calendar-xmark"></i>
+      <p>No appointments found for the selected filter.</p>
+      @if (!isProviderView()) {
+        <a routerLink="/provider-search" class="ns-btn ns-btn-primary ns-btn-sm u-margin-top-12px">Find a Specialist</a>
+      }
+    </div>
+  } @else {
+    <div class="u-display-flex-flex-direction-column-gap-f21b">
+      @for (item of filteredAppointments(); track item.appointment.id) {
+        <div class="ns-card">
+          <div class="u-display-flex-justify-content-space-bet-1369">
+            <div>
+              <div class="u-display-flex-gap-8px-align-items-cente-a8ed">
+                <span class="ns-badge" [class]="badgeClass(item.appointment.status)">{{ item.appointment.status }}</span>
+                <span class="ns-badge ns-badge-muted">{{ item.role === 'provider' ? 'Provider Role' : 'Client Role' }}</span>
+                @if (item.appointment.isFunded) {
+                  <span class="ns-badge ns-badge-success"><i class="fa-solid fa-lock"></i> Funded Escrow</span>
+                }
+              </div>
+              <h3 class="u-font-size-18px">{{ item.appointment.title }}</h3>
+              <p class="u-font-size-13-5px-color-var-text-second-3169">
+                With <strong>{{ item.counterpart?.firstName || 'Counterparty' }} {{ item.counterpart?.lastName || '' }}</strong>
+                · Scheduled: {{ item.appointment.appointmentDate | date:'medium' }}
+              </p>
+            </div>
+            <div class="u-text-align-right">
+              <div class="u-font-size-22px-font-weight-800-color-v-4b86">{{ item.appointment.totalPrice | currency:'USD' }}</div>
+              <div class="u-font-size-11-5px-color-var-text-hint">{{ item.appointment.paymentMode }}</div>
+            </div>
+          </div>
+
+          <!-- 4-Digit Arrival Verification PIN Card -->
+          @if (item.role === 'seeker' && item.appointment.secretCode && item.appointment.status !== 'COMPLETED' && item.appointment.status !== 'CANCELLED') {
+            <div class="ns-card u-padding-12px-16px-margin-bottom-12px-b-8273">
+              <div>
+                <div class="u-font-size-11-5px-font-weight-700-color-062f">4-DIGIT ARRIVAL SECURITY PIN</div>
+                <div class="u-font-size-12-5px-color-var-text-second-20a1">Share this code only when your specialist arrives in person.</div>
+              </div>
+              <div class="u-font-size-24px-font-weight-800-letter-ed17">
+                {{ item.appointment.secretCode }}
+              </div>
+            </div>
+          }
+
+          @if (item.role === 'provider' && (item.appointment.status === 'SCHEDULED' || item.appointment.status === 'ARRIVED')) {
+            <div class="ns-card u-padding-12px-16px-margin-bottom-12px-b-e191">
+              <span class="u-font-size-13px-font-weight-700">Verify Client 4-Digit Arrival PIN:</span>
+              <input
+                class="ns-input u-max-width-140px-padding-8px-12px-lette-bfd8"
+
+                maxlength="4"
+                [ngModel]="pinInputs()[item.appointment.id!] || ''" (ngModelChange)="onPinChange(item.appointment.id!, $event)"
+                placeholder="0000" />
+              <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="verifyPin(item.appointment.id!)">
+                Verify & Start Work
+              </button>
+            </div>
+          }
+
+          <!-- Action Toolbar -->
+          <div class="u-display-flex-gap-8px-flex-wrap-wrap-pa-9acf">
+            @if (item.counterpart?.userId || item.counterpart?.id) {
+              <a [routerLink]="['/chat', item.counterpart!.userId || item.counterpart!.id]" class="ns-btn ns-btn-secondary ns-btn-sm">
+                <i class="fa-solid fa-comments"></i> Chat
+              </a>
+            }
+
+            @if (item.role === 'seeker' && item.appointment.status !== 'COMPLETED' && item.appointment.status !== 'CANCELLED') {
+              @if (!item.appointment.isFunded && item.appointment.paymentMode === 'IN_APP' && item.appointment.totalPrice > 0) {
+                <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="openFundEscrow(item)">
+                  <i class="fa-solid fa-lock"></i> Fund Escrow
+                </button>
+              }
+              <a [routerLink]="['/live-tracking', item.appointment.id]" class="ns-btn ns-btn-secondary ns-btn-sm">
+                <i class="fa-solid fa-location-dot"></i> Track Live Arrival
+              </a>
+            }
+
+            @if (item.role === 'provider' && item.appointment.status !== 'COMPLETED' && item.appointment.status !== 'CANCELLED') {
+              <a [routerLink]="['/provider-on-the-way', item.appointment.id]" class="ns-btn ns-btn-primary ns-btn-sm">
+                <i class="fa-solid fa-route"></i> On The Way / GPS
+              </a>
+              <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="markArrived(item.appointment.id!)">
+                <i class="fa-solid fa-location-crosshairs"></i> Mark Arrived
+              </button>
+            }
+
+            @if (item.appointment.status === 'IN_PROGRESS' || item.appointment.status === 'ARRIVED' || item.appointment.status === 'SCHEDULED') {
+              <button type="button" class="ns-btn ns-btn-success ns-btn-sm" (click)="completeBooking(item)">
+                <i class="fa-solid fa-circle-check"></i> Complete & Release
+              </button>
+              <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="cancelBooking(item.appointment.id!)">
+                Cancel
+              </button>
+            }
+
+            @if (item.appointment.status === 'COMPLETED') {
+              <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="receiptItem.set(item)">
+                <i class="fa-solid fa-receipt"></i> Official Receipt
+              </button>
+              @if (item.role === 'seeker') {
+                <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="reviewTarget.set(item)">
+                  <i class="fa-solid fa-star"></i> Leave Review
+                </button>
+                <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="tipTarget.set(item)">
+                  <i class="fa-solid fa-hand-holding-dollar"></i> Send Tip
+                </button>
+                @if (item.appointment.isFunded) {
+                  <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="refundTarget.set(item)">
+                    Request Refund
+                  </button>
+                }
+              }
+            }
+
+            <a
+              routerLink="/create-dispute"
+              [queryParams]="{ appointmentId: item.appointment.id, userId: item.counterpart?.userId || item.counterpart?.id }"
+              class="ns-btn ns-btn-ghost ns-btn-sm">
+              <i class="fa-solid fa-scale-balanced"></i> Dispute
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Official Job Receipt Modal -->
+@if (receiptItem(); as rec) {
+  <ns-job-receipt-modal
+    [title]="rec.appointment.title"
+    [serviceCategory]="rec.appointment.serviceRequest?.serviceName || ''"
+    [requestId]="rec.appointment.serviceRequestId"
+    [appointmentId]="rec.appointment.id"
+    [providerName]="(rec.counterpart?.firstName || '') + ' ' + (rec.counterpart?.lastName || '')"
+    [seekerName]="(session.profile()?.firstName || '') + ' ' + (session.profile()?.lastName || '')"
+    [amount]="rec.appointment.totalPrice"
+    [currency]="'USD'"
+    [completedAt]="rec.appointment.updatedAt || rec.appointment.appointmentDate"
+    [paymentMode]="rec.appointment.paymentMode || 'IN_APP'"
+    [location]="rec.appointment.serviceRequest?.address || rec.counterpart?.city"
+    [notes]="rec.appointment.description"
+    (closed)="receiptItem.set(null)" />
+}
+
+<!-- Tip Provider Modal -->
+@if (tipTarget(); as tipItem) {
+  <div class="ns-modal-backdrop" (click)="tipTarget.set(null)">
+    <div class="ns-modal" (click)="$event.stopPropagation()">
+      <h3>Send a Tip to {{ tipItem.counterpart?.firstName || 'Specialist' }}</h3>
+      <p class="u-font-size-13px-color-var-text-secondar-79c0">100% of tips go directly to your service provider.</p>
+      <div class="ns-chips u-margin-bottom-12px">
+        @for (amt of [5, 10, 20, 35]; track amt) {
+          <button type="button" class="ns-chip" [class.active]="tipAmount() === amt" (click)="tipAmount.set(amt)">\${{ amt }}</button>
+        }
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">Custom Tip Amount (USD)</label>
+        <input type="number" class="ns-input" [ngModel]="tipAmount()" (ngModelChange)="tipAmount.set($event)" min="1" />
+      </div>
+      <div class="u-display-flex-gap-10px-justify-content-d012">
+        <button type="button" class="ns-btn ns-btn-ghost" (click)="tipTarget.set(null)">Cancel</button>
+        <button type="button" class="ns-btn ns-btn-primary" (click)="submitTip(tipItem)">Send Tip</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Refund Request Modal -->
+@if (refundTarget(); as refItem) {
+  <ns-refund-request-modal
+    [appointmentId]="refItem.appointment.id"
+    [paymentIntentId]="refItem.appointment.paymentIntentId"
+    [amount]="refItem.appointment.totalPrice"
+    [currency]="'USD'"
+    (submitted)="refundTarget.set(null); load()"
+    (cancelled)="refundTarget.set(null)" />
+}
+
+@if (escrowSheet(); as sheet) {
+  <ns-stripe-modal
+    [config]="sheet.config"
+    [amount]="sheet.amount"
+    title="Fund Protected Appointment Escrow"
+    (paid)="onEscrowPaid()"
+    (cancelled)="escrowSheet.set(null)" />
+}
+
+@if (proofTarget(); as proofItem) {
+  <ns-proof-of-work-modal
+    [open]="true"
+    [appointmentTitle]="proofItem.appointment.title"
+    (close)="proofTarget.set(null)"
+    (complete)="handleProofCompleted(proofItem, $event)" />
+}
+
+@if (reviewTarget(); as revItem) {
+  <ns-review-rating-modal
+    [open]="true"
+    [providerId]="revItem.counterpart?.userId || revItem.counterpart?.id || revItem.appointment.providerId || ''"
+    [providerName]="(revItem.counterpart?.firstName || 'Provider') + ' ' + (revItem.counterpart?.lastName || '')"
+    [appointmentId]="revItem.appointment.id"
+    (close)="reviewTarget.set(null)"
+    (reviewSubmitted)="reviewTarget.set(null); load()" />
+}
+

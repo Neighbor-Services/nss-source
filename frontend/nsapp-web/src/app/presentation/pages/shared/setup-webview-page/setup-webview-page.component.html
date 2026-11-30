@@ -1,0 +1,33 @@
+<div class="ns-container webview-container">
+  <div class="ns-section-header">
+    <div>
+      <div class="setup-badge">PORTAL SETUP &amp; VERIFICATION</div>
+      <div class="ns-section-title">{{ title() }}</div>
+    </div>
+    <div class="header-actions">
+      @if (url()) {
+        <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="openExternal()">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Window
+        </button>
+      }
+      <a routerLink="/home" class="ns-btn ns-btn-ghost ns-btn-sm">
+        <i class="fa-solid fa-xmark"></i> Done
+      </a>
+    </div>
+  </div>
+
+  @if (safeUrl(); as u) {
+    <div class="ns-card frame-card">
+      <iframe
+        [src]="u"
+        class="portal-frame"
+        title="Setup Portal"
+        allow="camera; microphone; payment"></iframe>
+    </div>
+  } @else {
+    <div class="ns-empty">
+      <i class="fa-solid fa-link-slash"></i>
+      <p>No setup URL specified to load.</p>
+    </div>
+  }
+</div>

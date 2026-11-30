@@ -1,0 +1,88 @@
+<div class="ns-modal-backdrop" (click)="closed.emit()">
+  <div class="ns-modal booking-modal" (click)="$event.stopPropagation()">
+    <div class="booking-header">
+      <div class="pro-preview">
+        <img [src]="providerAvatar() || '/images/person.png'" [alt]="providerName()" class="ns-avatar ns-avatar-lg" />
+        <div>
+          <div class="badge-tag">DIRECT SERVICE BOOKING</div>
+          <h2 class="service-name">{{ serviceName() }}</h2>
+          <div class="pro-name">with {{ providerName() }}</div>
+        </div>
+      </div>
+      <button type="button" class="close-btn" (click)="closed.emit()">&times;</button>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-left">
+        <span class="summary-label">Fixed Service Price</span>
+        <strong class="summary-price">{{ price() | currency:'USD' }}</strong>
+      </div>
+      <div class="summary-right">
+        <i class="fa-solid fa-clock"></i> Est. {{ durationDays() }} day(s) duration
+      </div>
+    </div>
+
+    <!-- Smart Slot Picker -->
+    <div class="slot-section">
+      <label class="section-label">Select Date &amp; Arrival Window</label>
+      <div class="days-scroll">
+        @for (d of availableDays(); track $index) {
+          <button
+            type="button"
+            class="day-pill"
+            [class.day-active]="selectedDayIdx() === $index"
+            (click)="selectedDayIdx.set($index)">
+            <span class="day-dow">{{ d | date:'EEE' }}</span>
+            <span class="day-num">{{ d | date:'d' }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="times-grid">
+        @for (t of timeSlots(); track t) {
+          <button
+            type="button"
+            class="time-pill"
+            [class.time-active]="selectedTime() === t"
+            (click)="selectedTime.set(t)">
+            {{ t }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="ns-field">
+      <label class="ns-label">Service Address *</label>
+      <input
+        type="text"
+        class="ns-input"
+        [ngModel]="serviceAddress()" (ngModelChange)="serviceAddress.set($event)"
+        placeholder="Where should the specialist arrive? (Street, Apt, City)" />
+    </div>
+
+    <div class="ns-field">
+      <label class="ns-label">Special Instructions (Optional)</label>
+      <textarea
+        class="ns-textarea notes-area"
+        [ngModel]="bookingNotes()" (ngModelChange)="bookingNotes.set($event)"
+        placeholder="Gate code, parking instructions, specific issues to inspect..."></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="ns-btn ns-btn-ghost" (click)="closed.emit()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="ns-btn ns-btn-primary"
+        [disabled]="isSubmitting() || !serviceAddress().trim()"
+        (click)="confirmBooking()">
+        @if (isSubmitting()) {
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Securing Booking...
+        } @else {
+          <i class="fa-solid fa-calendar-check"></i> Confirm &amp; Secure ({{ price() | currency:'USD' }})
+        }
+      </button>
+    </div>
+  </div>
+</div>

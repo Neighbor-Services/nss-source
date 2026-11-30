@@ -1,0 +1,77 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Provider Bio & Portfolio Manager</div>
+    <a routerLink="/profile" class="ns-btn ns-btn-ghost ns-btn-sm">Done</a>
+  </div>
+
+  <div class="ns-grid-2">
+    <form class="ns-card" (ngSubmit)="saveAboutDetails()">
+      <h3 class="u-margin-bottom-14px">Professional Credentials & Bio</h3>
+      <div class="ns-field">
+        <label class="ns-label">Headline / Trade Specification</label>
+        <input class="ns-input" [ngModel]="specification()" (ngModelChange)="specification.set($event)" name="spec" placeholder="e.g., Licensed Master Plumber & Drain Specialist" />
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">Detailed Overview</label>
+        <textarea class="ns-textarea" [ngModel]="description()" (ngModelChange)="description.set($event)" name="desc" placeholder="Describe your background, tools, guarantees..."></textarea>
+      </div>
+      <div class="ns-grid-2">
+        <div class="ns-field">
+          <label class="ns-label">Years of Experience</label>
+          <input type="number" class="ns-input" [ngModel]="experienceYears()" (ngModelChange)="experienceYears.set($event)" name="exp" min="0" />
+        </div>
+        <div class="ns-field">
+          <label class="ns-label">Certifications / Education</label>
+          <input class="ns-input" [ngModel]="education()" (ngModelChange)="education.set($event)" name="edu" placeholder="State License, EPA..." />
+        </div>
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">Skills (comma-separated)</label>
+        <input class="ns-input" [ngModel]="skillsCsv()" (ngModelChange)="skillsCsv.set($event)" name="skills" placeholder="Leak Repair, Water Heaters, Repiping" />
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">Languages Spoken (comma-separated)</label>
+        <input class="ns-input" [ngModel]="languagesCsv()" (ngModelChange)="languagesCsv.set($event)" name="langs" placeholder="English, Spanish" />
+      </div>
+      <button type="submit" class="ns-btn ns-btn-primary" [disabled]="savingBio()">
+        {{ savingBio() ? 'Saving...' : 'Save Credentials' }}
+      </button>
+    </form>
+
+    <div class="ns-card">
+      <h3 class="u-margin-bottom-14px">Work Sample Gallery ({{ items().length }}/10)</h3>
+      <div class="ns-field">
+        <label class="ns-label">Upload Work Photo</label>
+        <input type="file" accept="image/*" class="ns-input" (change)="onPhotoSelected($event)" />
+      </div>
+      <div class="ns-field">
+        <label class="ns-label">Photo Caption</label>
+        <input class="ns-input" [ngModel]="photoCaption()" (ngModelChange)="photoCaption.set($event)" placeholder="e.g., Full bathroom copper repipe completed" />
+      </div>
+      <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" [disabled]="uploadingPhoto() || !selectedPhoto" (click)="uploadPortfolioPhoto()">
+        @if (uploadingPhoto()) {
+          <i class="fa-solid fa-spinner fa-spin"></i> Uploading...
+        } @else {
+          <i class="fa-solid fa-upload"></i> Add to Portfolio
+        }
+      </button>
+
+      <div class="ns-grid-2 u-margin-top-18px">
+        @for (it of items(); track it.id) {
+          <div class="u-border-1px-solid-var-glass-border-bord-3ee9">
+            <img class="u-width-100-height-130px-object-fit-cove-c001" [src]="it.imageUrl" alt="Sample" />
+            <p class="u-font-size-12px-color-var-text-secondar-3421">{{ it.description }}</p>
+            <button
+              type="button"
+              class="ns-btn ns-btn-danger ns-btn-sm u-position-absolute-top-14px-right-14px-4ff7"
+
+              (click)="removePhoto(it.id)">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+

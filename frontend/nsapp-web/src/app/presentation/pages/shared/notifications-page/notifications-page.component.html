@@ -1,0 +1,43 @@
+<div class="ns-narrow">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Notifications</div>
+    @if (visibleNotifications().length > 0) {
+      <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="markAllRead()">
+        <i class="fa-solid fa-check-double"></i> Mark All Read
+      </button>
+    }
+  </div>
+
+  @if (visibleNotifications().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-bell-slash"></i>
+      <p>You're all caught up! No notifications yet.</p>
+    </div>
+  } @else {
+    <div class="u-display-flex-flex-direction-column-gap-459f">
+      @for (n of visibleNotifications(); track n.id) {
+        <div
+          class="ns-card ns-card-interactive"
+          [class.sd-2-on]="!n.isRead" [class.sd-2-off]="!(!n.isRead)"
+          (click)="openNotification(n)">
+          <div class="u-display-flex-justify-content-space-bet-be11">
+            <div class="u-display-flex-gap-12px-align-items-flex-e940">
+              <div class="u-width-38px-height-38px-border-radius-1-6a1a">
+                <i class="fa-solid fa-bell"></i>
+              </div>
+              <div>
+                <div class="u-font-weight-700-font-size-14-5px">{{ n.title }}</div>
+                <p class="u-font-size-13-5px-color-var-text-second-8ef0">{{ n.message }}</p>
+                <div class="u-font-size-11-5px-color-var-text-hint-m-1c75">{{ n.createdAt | date:'medium' }}</div>
+              </div>
+            </div>
+            @if (!n.isRead) {
+              <span class="ns-badge ns-badge-primary">New</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+

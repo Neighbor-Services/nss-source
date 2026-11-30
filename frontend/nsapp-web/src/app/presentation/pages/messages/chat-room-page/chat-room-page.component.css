@@ -1,0 +1,155 @@
+.chat-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: calc(100vh - 140px);
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.chat-header,
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.chat-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-status {
+  font-size: 12px;
+  color: var(--text-hint);
+}
+
+.chat-status.online {
+  color: #22c55e;
+}
+
+.live-card {
+  padding: 10px;
+}
+
+.live-label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.chat-scroll {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 4px;
+}
+
+.bubble-skeleton {
+  width: 55%;
+  height: 44px;
+}
+
+.bubble-skeleton-right {
+  align-self: flex-end;
+}
+
+.bubble-row {
+  display: flex;
+}
+
+.bubble-row.mine {
+  justify-content: flex-end;
+}
+
+.bubble {
+  max-width: 72%;
+  padding: 9px 12px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  word-break: break-word;
+}
+
+.bubble-mine {
+  background: var(--secondary);
+  color: #fff;
+  border-color: transparent;
+}
+
+.bubble-text {
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.bubble-image {
+  max-width: 260px;
+  border-radius: 12px;
+  display: block;
+}
+
+.bubble-audio {
+  max-width: 240px;
+}
+
+.bubble-file {
+  color: inherit;
+  font-size: 13.5px;
+  text-decoration: underline;
+}
+
+.bubble-meta {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  font-size: 11px;
+}
+
+.composer-input {
+  flex: 1;
+}
+
+.is-active {
+  color: var(--danger);
+}
+
+.visually-hidden {
+  display: none;
+}
+
+.edit-banner {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  padding: 0 6px;
+}
+
+.blocked-note {
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}

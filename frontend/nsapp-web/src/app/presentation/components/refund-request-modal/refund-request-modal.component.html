@@ -1,0 +1,67 @@
+<div class="ns-modal-backdrop" (click)="cancelled.emit()">
+  <div class="ns-modal refund-modal" (click)="$event.stopPropagation()">
+    <div class="refund-header">
+      <div class="refund-icon-wrap">
+        <i class="fa-solid fa-arrow-rotate-left refund-icon"></i>
+      </div>
+      <div>
+        <h2 class="refund-title">Request Payment Refund</h2>
+        <p class="refund-subtitle">Submit a dispute claim for administrator review and refund processing.</p>
+      </div>
+      <button type="button" class="close-btn" (click)="cancelled.emit()">&times;</button>
+    </div>
+
+    @if (amount() > 0) {
+      <div class="amount-banner">
+        <span>Refund Request Amount</span>
+        <strong>{{ amount() | currency: currency() }}</strong>
+      </div>
+    }
+
+    <div class="reasons-list">
+      <label class="section-title">Select Reason *</label>
+      @for (r of reasons(); track r) {
+        <button
+          type="button"
+          class="reason-option"
+          [class.reason-active]="selectedReason() === r"
+          (click)="selectedReason.set(r)">
+          <i class="fa-solid" [class]="selectedReason() === r ? 'fa-circle-dot' : 'fa-circle'"></i>
+          <span>{{ r }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="ns-field">
+      <label class="ns-label">Additional Context (Optional)</label>
+      <textarea
+        class="ns-textarea details-textarea"
+        [ngModel]="additionalDetails()" (ngModelChange)="additionalDetails.set($event)"
+        placeholder="Provide any additional notes to assist administrator investigation..."></textarea>
+    </div>
+
+    <div class="disclaimer-box">
+      <i class="fa-solid fa-circle-info disclaimer-icon"></i>
+      <span>
+        Once approved by an administrator, funds are credited back via Stripe to your original payment method in 5-10 business days.
+      </span>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="ns-btn ns-btn-ghost" (click)="cancelled.emit()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="ns-btn ns-btn-primary"
+        [disabled]="isSubmitting()"
+        (click)="submit()">
+        @if (isSubmitting()) {
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Submitting...
+        } @else {
+          <i class="fa-solid fa-paper-plane"></i> Submit Refund Request
+        }
+      </button>
+    </div>
+  </div>
+</div>

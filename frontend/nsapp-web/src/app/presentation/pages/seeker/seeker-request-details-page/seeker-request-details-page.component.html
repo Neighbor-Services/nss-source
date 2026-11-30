@@ -1,0 +1,134 @@
+<div class="ns-container">
+  @if (loading()) {
+    <div class="ns-skeleton u-height-240px"></div>
+  } @else if (detail(); as d) {
+    <div class="ns-card u-margin-bottom-22px">
+      <div class="u-display-flex-justify-content-space-bet-28d5">
+        <div>
+          <div class="u-display-flex-gap-8px-align-items-cente-a30d">
+            <span class="ns-badge ns-badge-primary">{{ d.request.status }}</span>
+            @if (d.request.serviceName) {
+              <span class="ns-badge ns-badge-info">{{ d.request.serviceName }}</span>
+            }
+            @if (d.request.isFunded) {
+              <span class="ns-badge ns-badge-success"><i class="fa-solid fa-lock"></i> Escrow Funded</span>
+            }
+          </div>
+          <h1 class="u-font-size-24px">{{ d.request.title }}</h1>
+        </div>
+        @if (d.request.price) {
+          <div class="u-font-size-26px-font-weight-800-color-v-2639">{{ d.request.price | currency:'USD' }}</div>
+        }
+      </div>
+
+      <p class="u-color-var-text-secondary-white-space-p-66b1">{{ d.request.description }}</p>
+
+      @if (d.request.imageUrl) {
+        <img class="u-max-width-420px-width-100-border-radiu-42c6" [src]="d.request.imageUrl" alt="Request photo" />
+      }
+      @if (d.request.videoUrl) {
+        <div class="u-margin-top-10px">
+          <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="activeVideoUrl.set(d.request.videoUrl || null)">
+            <i class="fa-solid fa-play"></i> Watch Video Attachment
+          </button>
+        </div>
+      }
+
+      <div class="u-display-flex-gap-10px-flex-wrap-wrap-p-c603">
+        @if (d.request.appointmentId && !d.request.isFunded && d.request.paymentMode === 'IN_APP') {
+          <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="fundProjectEscrow()">
+            <i class="fa-solid fa-shield-halved"></i> Fund Project Escrow
+          </button>
+        }
+        @if (d.request.appointmentId) {
+          <a routerLink="/seeker-appointment-list" class="ns-btn ns-btn-secondary ns-btn-sm">
+            <i class="fa-solid fa-calendar-check"></i> View Linked Appointment
+          </a>
+        }
+        @if (d.request.approved && !d.request.done) {
+          <button type="button" class="ns-btn ns-btn-success ns-btn-sm" (click)="markCompleted()">
+            <i class="fa-solid fa-circle-check"></i> Mark Job Done
+          </button>
+          <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="cancelApproval()">
+            Cancel Specialist Approval
+          </button>
+        }
+        @if (!d.request.done) {
+          <a [routerLink]="['/edit-request', d.request.id]" class="ns-btn ns-btn-ghost ns-btn-sm">Edit Request</a>
+        }
+      </div>
+    </div>
+
+    <!-- Interested Specialists / Proposals -->
+    <div class="ns-section-header">
+      <div class="ns-section-title">Specialist Proposals ({{ proposals().length }})</div>
+    </div>
+
+    @if (proposals().length === 0) {
+      <div class="ns-empty">
+        <i class="fa-solid fa-hourglass-half"></i>
+        <p>Waiting for nearby verified specialists to submit proposals.</p>
+      </div>
+    } @else {
+      <div class="u-display-flex-flex-direction-column-gap-bbc0">
+        @for (prop of proposals(); track prop.id) {
+          <div class="ns-card u-display-flex-justify-content-space-bet-84bc">
+            <div class="u-display-flex-align-items-center-gap-12-9f0e">
+              <img [src]="prop.provider?.profilePictureUrl || '/images/person.png'" alt="Provider" class="ns-avatar" />
+              <div>
+                <div class="u-font-weight-800-font-size-16px">
+                  {{ prop.provider?.firstName || 'Specialist' }} {{ prop.provider?.lastName || '' }}
+                  @if (prop.isApproved) {
+                    <span class="ns-badge ns-badge-success u-margin-left-6px">Hired</span>
+                  }
+                </div>
+                <div class="u-font-size-12-5px-color-var-text-second-20a1">
+                  <i class="fa-solid fa-star u-color-fbbf24"></i> {{ prop.provider?.averageRating || 'New' }}
+                  @if (prop.scheduledTime) { · Proposed: {{ prop.scheduledTime | date:'medium' }} }
+                </div>
+              </div>
+            </div>
+
+            <div class="u-display-flex-gap-8px-flex-wrap-wrap">
+              <a [routerLink]="['/portfolio-view', prop.providerId]" class="ns-btn ns-btn-ghost ns-btn-sm">Profile</a>
+              <a [routerLink]="['/chat', prop.providerId]" class="ns-btn ns-btn-secondary ns-btn-sm">
+                <i class="fa-solid fa-comments"></i> Chat
+              </a>
+              @if (!d.request.approved && !prop.isApproved) {
+                <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="approveSpecialist(prop)">
+                  <i class="fa-solid fa-handshake"></i> Hire Specialist
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Post-Completion Rating Modal -->
+    <ns-review-rating-modal
+      [open]="reviewModalOpen()"
+      [providerId]="detail()?.request?.approvedUserId || ''"
+      [providerName]="detail()?.approvedProvider?.firstName || 'Specialist'"
+      [appointmentId]="detail()?.request?.appointmentId || undefined"
+      (close)="reviewModalOpen.set(false)"
+      (reviewSubmitted)="reviewModalOpen.set(false); reload()" />
+  }
+</div>
+
+@if (activeVideoUrl(); as vid) {
+  <ns-video-player-modal
+    [videoUrl]="vid"
+    [title]="detail()?.request?.title || 'Job Video Attachment'"
+    (closed)="activeVideoUrl.set(null)" />
+}
+
+@if (escrowSheet(); as sheet) {
+  <ns-stripe-modal
+    [config]="sheet"
+    [amount]="detail()?.request?.price || 0"
+    title="Fund Protected Appointment Escrow"
+    (paid)="onEscrowFunded()"
+    (cancelled)="escrowSheet.set(null)" />
+}
+

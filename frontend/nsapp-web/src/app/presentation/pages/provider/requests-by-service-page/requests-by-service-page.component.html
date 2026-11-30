@@ -1,0 +1,62 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div>
+      <div class="service-pill">SPECIALIST RADAR</div>
+      <h2 class="ns-section-title">Open Client Requests: {{ serviceName() }}</h2>
+    </div>
+    <a routerLink="/provider-more-requests" class="ns-btn ns-btn-ghost ns-btn-sm">
+      <i class="fa-solid fa-arrow-left"></i> All Requests
+    </a>
+  </div>
+
+  @if (loading()) {
+    <div class="ns-skeleton req-skeleton"></div>
+  } @else if (requests().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-clipboard-question"></i>
+      <p>No active client requests found for "{{ serviceName() }}" right now.</p>
+      <a routerLink="/provider-jobs" class="ns-btn ns-btn-secondary ns-btn-sm reload-btn">
+        View My Active Jobs
+      </a>
+    </div>
+  } @else {
+    <div class="requests-grid">
+      @for (item of requests(); track item.request.id) {
+        <div class="ns-card req-card">
+          <div class="req-head">
+            <div>
+              <span class="ns-badge ns-badge-primary">{{ item.request.serviceName || serviceName }}</span>
+              <h3 class="req-title">{{ item.request.title }}</h3>
+            </div>
+            @if (item.request.price) {
+              <div class="req-price">{{ item.request.price | currency:'USD' }}</div>
+            }
+          </div>
+
+          <p class="req-desc">{{ item.request.description }}</p>
+
+          <div class="req-meta">
+            <span><i class="fa-solid fa-clock"></i> {{ item.request.createdAt | date:'mediumDate' }}</span>
+            @if (item.request.address || item.seeker?.city) {
+              <span><i class="fa-solid fa-location-dot"></i> {{ item.request.address || item.seeker?.city }}</span>
+            }
+            @if (item.request.isFunded) {
+              <span class="funded-pill"><i class="fa-solid fa-shield-halved"></i> Escrow Funded</span>
+            }
+          </div>
+
+          <div class="req-actions">
+            <a [routerLink]="['/provider/requests', item.request.id]" class="ns-btn ns-btn-primary ns-btn-sm view-btn">
+              View &amp; Submit Proposal
+            </a>
+            @if (item.request.userId) {
+              <a [routerLink]="['/chat', item.request.userId]" class="ns-btn ns-btn-secondary ns-btn-sm">
+                <i class="fa-solid fa-comments"></i>
+              </a>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,300 @@
+<div class="ns-container">
+  @if (!session.isProviderMode()) {
+    <!-- ═══════════ SEEKER HOME DASHBOARD ═══════════ -->
+    <div class="u-display-flex-justify-content-space-bet-9670">
+      <div>
+        <div class="u-font-size-12px-color-var-text-secondar-5c1b">
+          <i class="fa-solid fa-location-dot u-color-var-secondary"></i>
+          {{ session.profile()?.city || geo.currentAddress() || 'Set your location' }}
+        </div>
+        <h1 class="u-font-size-24px-margin-top-2px">
+          Hello, {{ session.isGuest() ? 'Neighbor' : (session.profile()?.firstName || 'Neighbor') }}
+        </h1>
+      </div>
+      <a routerLink="/map-location" class="ns-btn ns-btn-secondary ns-btn-sm">
+        <i class="fa-solid fa-map-pin"></i> Pin Location
+      </a>
+    </div>
+
+    <!-- AI Magic Match Hero -->
+    <div class="ns-hero u-margin-bottom-18px">
+      <div class="u-display-flex-justify-content-space-bet-90c0">
+        <span class="ns-badge u-background-rgba-255-255-255-0-2-color-5dae">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> AI-Powered Match
+        </span>
+        <span class="ns-badge u-background-rgba-16-185-129-0-28-color-a7be">
+          <i class="fa-solid fa-shield-halved"></i> Verified Pros
+        </span>
+      </div>
+      <h2 class="u-font-size-26px-max-width-560px">Find the Best Local Help in Seconds</h2>
+      <p class="u-opacity-0-9-font-size-14px-margin-6px-e5b4">
+        Compare quotes, hire Checkr-screened specialists, and track live GPS arrivals seamlessly.
+      </p>
+
+      <div class="u-display-flex-gap-10px-flex-wrap-wrap">
+        <a routerLink="/provider-search" class="ns-btn u-background-var-bg-card-color-var-text-2212">
+          <i class="fa-solid fa-magnifying-glass u-color-var-secondary"></i>
+          <span class="u-color-var-text-secondary">Search trades, services, or pros...</span>
+        </a>
+        <a routerLink="/ai-search" class="ns-btn ns-btn-secondary u-background-rgba-255-255-255-0-18-color-3d6a">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> AI Match
+        </a>
+        <a routerLink="/map-discovery" class="ns-btn ns-btn-secondary u-background-rgba-255-255-255-0-18-color-3d6a">
+          <i class="fa-solid fa-map-location-dot"></i> Map Radar
+        </a>
+      </div>
+    </div>
+
+    <!-- Emergency SOS Flash Dispatch Banner -->
+    <div class="ns-card u-margin-bottom-24px-border-color-rgba-2-89b3">
+      <div class="u-display-flex-align-items-center-gap-14-6008">
+        <div class="u-width-46px-height-46px-border-radius-1-879d">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <div>
+          <h3 class="u-font-size-16px">Need Emergency Urgent Help?</h3>
+          <p class="u-font-size-13px-color-var-text-secondar-1685">Broadcast an instant 5-minute SOS alert to nearby available specialists.</p>
+        </div>
+      </div>
+      <button type="button" class="ns-btn ns-btn-danger ns-btn-sm" (click)="sosOpen.set(true)">
+        Launch SOS Dispatch
+      </button>
+    </div>
+
+    <!-- Active Requests Strip (Authenticated Seekers) -->
+    @if (session.isAuthenticated() && myRequests().length > 0) {
+      <div class="ns-section-header">
+        <div class="ns-section-title">Your Active Service Requests</div>
+        <a routerLink="/seeker-requests" class="ns-btn ns-btn-ghost ns-btn-sm">View All</a>
+      </div>
+      <div class="ns-grid-2 u-margin-bottom-28px">
+        @for (item of myRequests().slice(0, 4); track item.request.id) {
+          <a [routerLink]="['/requests', item.request.id]" class="ns-card ns-card-interactive">
+            <div class="u-display-flex-justify-content-space-bet-fbf9">
+              <span class="ns-badge ns-badge-primary">{{ item.request.status }}</span>
+              <span class="u-font-size-12px-color-var-text-hint">{{ item.request.proposalsCount }} proposal(s)</span>
+            </div>
+            <h3 class="u-font-size-16px">{{ item.request.title }}</h3>
+            <p class="u-font-size-13px-color-var-text-secondar-0ec5">
+              {{ item.request.description }}
+            </p>
+          </a>
+        }
+      </div>
+    }
+
+    <!-- Top Rated Nearby Professionals -->
+    <div class="ns-section-header">
+      <div class="ns-section-title">Top Rated Professionals</div>
+      <a routerLink="/provider-search" class="ns-btn ns-btn-ghost ns-btn-sm">Explore All</a>
+    </div>
+    @if (loadingSeeker()) {
+      <div class="ns-grid-3 u-margin-bottom-28px">
+        <div class="ns-skeleton u-height-190px"></div>
+        <div class="ns-skeleton u-height-190px"></div>
+        <div class="ns-skeleton u-height-190px"></div>
+      </div>
+    } @else if (popularProviders().length === 0) {
+      <div class="ns-empty u-margin-bottom-28px">
+        <i class="fa-solid fa-users-viewfinder"></i>
+        <p>No nearby verified providers matched yet. Post a service request to notify specialists!</p>
+        <a routerLink="/new-request" class="ns-btn ns-btn-primary ns-btn-sm u-margin-top-12px">Post a Request</a>
+      </div>
+    } @else {
+      <div class="ns-grid-3 u-margin-bottom-28px">
+        @for (pro of popularProviders().slice(0, 6); track pro.id) {
+          <div class="ns-card ns-card-interactive" (click)="openProvider(pro)">
+            <div class="u-display-flex-align-items-center-gap-12-1874">
+              <img [src]="pro.profilePictureUrl || '/images/person.png'" alt="Pro" class="ns-avatar" />
+              <div class="u-min-width-0-flex-1">
+                <div class="u-font-weight-800-white-space-nowrap-ove-3ae7">
+                  {{ pro.firstName }} {{ pro.lastName }}
+                  @if (pro.isIdentityVerified) {
+                    <i class="fa-solid fa-circle-check u-color-3b82f6-font-size-12px"></i>
+                  }
+                </div>
+                <div class="u-font-size-12-5px-color-var-text-second-26b3">
+                  {{ pro.catalogServiceNames[0] || pro.service || 'Specialist' }}
+                </div>
+              </div>
+              <button
+                type="button"
+                class="ns-btn ns-btn-ghost ns-btn-sm"
+                (click)="$event.stopPropagation(); session.toggleFavorite(pro)">
+                <i class="fa-solid fa-heart" [class.sd-3-on]="session.isFavorite(pro.userId || pro.id)" [class.sd-3-off]="!(session.isFavorite(pro.userId || pro.id))"></i>
+              </button>
+            </div>
+            <div class="u-display-flex-justify-content-space-bet-47f5">
+              <span><i class="fa-solid fa-star u-color-fbbf24"></i> <strong>{{ pro.averageRating || 'New' }}</strong> ({{ pro.totalReviews }})</span>
+              <span class="u-color-var-text-hint">{{ pro.city || 'Local' }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Explore Service Categories -->
+    <div class="ns-section-header">
+      <div class="ns-section-title">Explore Categories</div>
+      <a routerLink="/all-services" class="ns-btn ns-btn-ghost ns-btn-sm">View All</a>
+    </div>
+    @if (session.catalogServices().length === 0) {
+      <div class="ns-empty">
+        <i class="fa-solid fa-briefcase"></i>
+        <p>Catalog services are loading or empty on the backend.</p>
+      </div>
+    } @else {
+      <div class="ns-grid-4">
+        @for (svc of session.catalogServices().slice(0, 8); track svc.id) {
+          <a
+            routerLink="/providers-by-service"
+            [queryParams]="{ serviceId: svc.id, serviceName: svc.name }"
+            class="ns-card ns-card-interactive">
+            <div class="u-width-42px-height-42px-border-radius-1-04b9">
+              <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+            <h4 class="u-font-size-14-5px">{{ svc.name }}</h4>
+            @if (svc.categoryName) {
+              <div class="u-font-size-12px-color-var-text-hint-mar-3992">{{ svc.categoryName }}</div>
+            }
+          </a>
+        }
+      </div>
+    }
+  } @else {
+    <!-- ═══════════ PROVIDER HOME RADAR DASHBOARD ═══════════ -->
+    <div class="u-display-flex-justify-content-space-bet-b932">
+      <div>
+        <span class="ns-badge ns-badge-success"><i class="fa-solid fa-satellite-dish"></i> Live Provider Radar</span>
+        <h1 class="u-font-size-25px-margin-top-6px">
+          Welcome, {{ session.profile()?.firstName || 'Specialist' }}
+        </h1>
+      </div>
+      <div class="u-display-flex-gap-8px">
+        <a routerLink="/choose-services" class="ns-btn ns-btn-secondary ns-btn-sm">
+          <i class="fa-solid fa-screwdriver-wrench"></i> My Services
+        </a>
+        <a routerLink="/provider-more-requests" class="ns-btn ns-btn-primary ns-btn-sm">
+          <i class="fa-solid fa-compass"></i> Explore All Leads
+        </a>
+      </div>
+    </div>
+
+    <!-- Explore Mode / Trial Banner -->
+    @if (!session.profile()?.isIdentityVerified) {
+      <div class="ns-card u-margin-bottom-18px-border-color-var-wa-076c">
+        <div>
+          <span class="ns-badge ns-badge-warning">Explore Mode Active</span>
+          <h3 class="u-font-size-16px-margin-top-6px">Complete Checkr Clearance & Unlock 30 Days Free Pro</h3>
+          <p class="u-font-size-13px-color-var-text-secondar-1685">Verify your identity to message clients, submit job proposals, and receive $0-fee leads.</p>
+        </div>
+        <a routerLink="/pending-verification" class="ns-btn ns-btn-primary ns-btn-sm">
+          Verify & Unlock Trial
+        </a>
+      </div>
+    } @else if (session.checkrStatus()?.isInTrial && !session.subscription()?.isActive) {
+      <div class="ns-card u-margin-bottom-18px-border-color-var-su-383c">
+        <div>
+          <span class="ns-badge ns-badge-success">30-Day Free Pro Trial</span>
+          <h3 class="u-font-size-16px-margin-top-6px">{{ session.checkrStatus()?.trialDaysLeft }} Days Remaining · 0% Commission</h3>
+          <p class="u-font-size-13px-color-var-text-secondar-1685">Enjoy complimentary Pro access—submit unlimited proposals and keep 100% of quote earnings.</p>
+        </div>
+        <a routerLink="/subscription" class="ns-btn ns-btn-secondary ns-btn-sm">View Plans</a>
+      </div>
+    }
+
+    <!-- Provider Executive KPIs -->
+    <div class="ns-grid-4 u-margin-bottom-24px">
+      <a routerLink="/wallet" class="ns-card ns-card-interactive">
+        <div class="u-font-size-11-5px-color-var-text-second-80b2">AVAILABLE WALLET</div>
+        <div class="u-font-size-28px-font-weight-800-margin-21a1">
+          {{ (providerWallet()?.balance || 0) | currency:'USD' }}
+        </div>
+        <div class="u-font-size-12px-color-var-text-hint">Tap for payouts & ledger</div>
+      </a>
+      <a routerLink="/provider-jobs" class="ns-card ns-card-interactive">
+        <div class="u-font-size-11-5px-color-var-text-second-80b2">SUBMITTED PROPOSALS</div>
+        <div class="u-font-size-28px-font-weight-800-margin-73ae">{{ myProposals().length }}</div>
+        <div class="u-font-size-12px-color-var-text-hint">Active quotes & hired jobs</div>
+      </a>
+      <a routerLink="/provider-more-requests" class="ns-card ns-card-interactive">
+        <div class="u-font-size-11-5px-color-var-text-second-80b2">OPEN LEADS NEARBY</div>
+        <div class="u-font-size-28px-font-weight-800-margin-c090">{{ radarRequests().length }}</div>
+        <div class="u-font-size-12px-color-var-text-hint">Within {{ session.profile()?.searchRadiusKm || 25 }} {{ session.profile()?.distanceUnit === 'KM' ? 'km' : 'mi' }}</div>
+      </a>
+      <div class="ns-card">
+        <div class="u-font-size-11-5px-color-var-text-second-80b2">REPUTATION</div>
+        <div class="u-font-size-28px-font-weight-800-margin-73ae">
+          <i class="fa-solid fa-star u-color-fbbf24-font-size-20px"></i>
+          {{ session.profile()?.averageRating || 'New' }}
+        </div>
+        <div class="u-font-size-12px-color-var-text-hint">{{ session.profile()?.totalReviews || 0 }} verified reviews</div>
+      </div>
+    </div>
+
+    <!-- Live Request Radar -->
+    <div class="ns-section-header">
+      <div class="ns-section-title">Live Request Radar</div>
+      <a routerLink="/provider-more-requests" class="ns-btn ns-btn-ghost ns-btn-sm">Browse All</a>
+    </div>
+    @if (loadingProvider()) {
+      <div class="ns-grid-2 u-margin-bottom-26px">
+        <div class="ns-skeleton u-height-170px"></div>
+        <div class="ns-skeleton u-height-170px"></div>
+      </div>
+    } @else if (radarRequests().length === 0) {
+      <div class="ns-empty u-margin-bottom-26px">
+        <i class="fa-solid fa-satellite-dish"></i>
+        <p>No open client requests within your current discovery radius right now.</p>
+      </div>
+    } @else {
+      <div class="ns-grid-2 u-margin-bottom-26px">
+        @for (item of radarRequests().slice(0, 6); track item.request.id) {
+          <a [routerLink]="['/provider/requests', item.request.id]" class="ns-card ns-card-interactive">
+            <div class="u-display-flex-justify-content-space-bet-fbf9">
+              <span class="ns-badge ns-badge-primary">{{ item.request.serviceName || 'General Service' }}</span>
+              @if (item.request.price) {
+                <strong class="u-color-var-success">{{ item.request.price | currency:'USD' }}</strong>
+              }
+            </div>
+            <h3 class="u-font-size-16-5px">{{ item.request.title }}</h3>
+            <p class="u-font-size-13px-color-var-text-secondar-d065">
+              {{ item.request.description }}
+            </p>
+            <div class="u-display-flex-justify-content-space-bet-01e8">
+              <span><i class="fa-solid fa-clock"></i> {{ item.request.createdAt | date:'short' }}</span>
+              <span>{{ item.request.proposalsCount }} quote(s)</span>
+            </div>
+          </a>
+        }
+      </div>
+    }
+
+    <!-- Provider Business Bento Hub -->
+    <div class="ns-section-header">
+      <div class="ns-section-title">Provider Business Hub</div>
+    </div>
+    <div class="ns-grid-3">
+      <a routerLink="/provider-targeted-requests" class="ns-card ns-card-interactive">
+        <i class="fa-solid fa-bullseye u-font-size-22px-color-var-danger-margin-deaa"></i>
+        <h4>Direct Client Inquiries</h4>
+        <p class="u-font-size-13px-color-var-text-secondar-0324">Requests sent specifically to your storefront.</p>
+      </a>
+      <a routerLink="/provider-tasks" class="ns-card ns-card-interactive">
+        <i class="fa-solid fa-briefcase u-font-size-22px-color-var-success-margi-2546"></i>
+        <h4>Active Hired Tasks</h4>
+        <p class="u-font-size-13px-color-var-text-secondar-0324">Manage ongoing jobs, navigation & arrival PINs.</p>
+      </a>
+      <a routerLink="/add-service-package" class="ns-card ns-card-interactive">
+        <i class="fa-solid fa-box-open u-font-size-22px-color-var-warning-margi-e8ed"></i>
+        <h4>Service Packages</h4>
+        <p class="u-font-size-13px-color-var-text-secondar-0324">Publish fixed-rate offerings for instant booking.</p>
+      </a>
+    </div>
+  }
+</div>
+
+@if (sosOpen()) {
+  <ns-flash-dispatch-modal (closed)="sosOpen.set(false)" />
+}
+

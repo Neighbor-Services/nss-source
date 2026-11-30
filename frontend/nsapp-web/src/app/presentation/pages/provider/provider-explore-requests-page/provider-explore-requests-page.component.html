@@ -1,0 +1,83 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div class="ns-section-title">{{ isTargeted() ? 'Direct Client Inquiries' : 'Explore Open Client Requests' }}</div>
+  </div>
+
+  @if (!session.profile()?.isIdentityVerified && !isTargeted()) {
+    <div class="ns-card u-border-color-var-warning-background-va-9d43">
+      <i class="fa-solid fa-shield-halved u-font-size-36px-color-var-warning-margi-9c39"></i>
+      <h3>Checkr Verification Required</h3>
+      <p class="u-color-var-text-secondary-max-width-480-5af0">
+        To protect homeowner privacy and unlock full marketplace request search, complete your Checkr background check.
+      </p>
+      <a routerLink="/pending-verification" class="ns-btn ns-btn-primary">Verify & Unlock 30 Days Free</a>
+    </div>
+  } @else {
+    <div class="ns-card u-margin-bottom-18px">
+      <div class="ns-grid-4">
+        <div class="ns-field u-margin-bottom-0">
+          <label class="ns-label">Search Keyword</label>
+          <input class="ns-input" [ngModel]="query()" (ngModelChange)="query.set($event)" (keyup.enter)="load()" placeholder="Search job scope..." />
+        </div>
+        <div class="ns-field u-margin-bottom-0">
+          <label class="ns-label">Service Category</label>
+          <select class="ns-select" [ngModel]="catalogServiceId()" (ngModelChange)="catalogServiceId.set($event)" (change)="load()">
+            <option value="">All Trades</option>
+            @for (s of session.catalogServices(); track s.id) {
+              <option [value]="s.id">{{ s.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="ns-field u-margin-bottom-0">
+          <label class="ns-label">Radius ({{ radius() }} mi)</label>
+          <input class="u-margin-top-12px-width-100-accent-color-38f6" type="range" min="5" max="150" step="5" [ngModel]="radius()" (ngModelChange)="radius.set($event)" (change)="load()" />
+        </div>
+        <div class="ns-field u-margin-bottom-0">
+          <label class="ns-label">Sort Order</label>
+          <select class="ns-select" [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
+            <option value="NEWEST">Newest First</option>
+            <option value="BUDGET">Highest Budget</option>
+            <option value="NEAREST">Nearest Distance</option>
+          </select>
+        </div>
+      </div>
+      <div class="u-display-flex-justify-content-space-bet-5155">
+        <label class="u-display-inline-flex-align-items-center-ed40">
+          <input type="checkbox" [ngModel]="fundedOnly()" (ngModelChange)="fundedOnly.set($event)" /> Funded Escrow Jobs Only
+        </label>
+        <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="load()">Refresh Leads</button>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="ns-skeleton u-height-180px"></div>
+    } @else if (sortedRequests().length === 0) {
+      <div class="ns-empty">
+        <i class="fa-solid fa-inbox"></i>
+        <p>No open requests matched your filters.</p>
+      </div>
+    } @else {
+      <div class="ns-grid-2">
+        @for (item of sortedRequests(); track item.request.id) {
+          <a [routerLink]="['/provider/requests', item.request.id]" class="ns-card ns-card-interactive">
+            <div class="u-display-flex-justify-content-space-bet-fbf9">
+              <span class="ns-badge ns-badge-primary">{{ item.request.serviceName || 'Service Request' }}</span>
+              @if (item.request.price) {
+                <strong class="u-color-var-success-font-size-18px">{{ item.request.price | currency:'USD' }}</strong>
+              }
+            </div>
+            <h3 class="u-font-size-17px">{{ item.request.title }}</h3>
+            <p class="u-font-size-13-5px-color-var-text-second-8353">
+              {{ item.request.description }}
+            </p>
+            <div class="u-display-flex-justify-content-space-bet-ff3e">
+              <span>{{ item.seeker?.firstName || 'Client' }} · {{ item.request.createdAt | date:'short' }}</span>
+              <span>{{ item.request.proposalsCount }} quote(s)</span>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  }
+</div>
+

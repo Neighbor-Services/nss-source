@@ -1,0 +1,84 @@
+<div class="ns-auth-shell">
+  <div class="ns-auth-card u-max-width-680px">
+    <div class="u-display-flex-justify-content-space-bet-002b">
+      <div class="u-display-flex-align-items-center-gap-10-c367">
+        <img class="u-width-38px-height-38px-border-radius-1-fe58" src="/images/logo2.png" alt="Logo" />
+        <strong>NEIGHBOR SERVICES</strong>
+      </div>
+      <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="browseAsGuest()">
+        Browse as Guest
+      </button>
+    </div>
+
+    <div class="ns-chips u-margin-bottom-22px">
+      <button type="button" class="ns-chip" [class.active]="roleTab() === 'SEEKER'" (click)="roleTab.set('SEEKER')">
+        <i class="fa-solid fa-magnifying-glass"></i> For Clients / Seekers
+      </button>
+      <button type="button" class="ns-chip" [class.active]="roleTab() === 'PROVIDER'" (click)="roleTab.set('PROVIDER')">
+        <i class="fa-solid fa-briefcase"></i> For Service Providers
+      </button>
+    </div>
+
+    @if (roleTab() === 'SEEKER') {
+      <div class="ns-hero u-margin-bottom-20px">
+        <span class="ns-badge u-background-rgba-255-255-255-0-2-color-5dae">100% Free for Clients</span>
+        <h2 class="u-font-size-26px-margin-12px-0-8px">Hire Verified Local Experts in Minutes</h2>
+        <p class="u-opacity-0-9-font-size-14-5px">
+          Use AI Magic Match, compare specialist proposals, fund protected escrow or pay on-site, and track live GPS arrival with 4-digit PIN security.
+        </p>
+      </div>
+      <div class="ns-grid-3 u-margin-bottom-24px">
+        <div class="ns-card u-padding-16px">
+          <i class="fa-solid fa-wand-magic-sparkles u-color-var-secondary-font-size-20px-mar-caed"></i>
+          <h4 class="u-font-size-14px">AI & Voice Match</h4>
+          <p class="u-font-size-12-5px-color-var-text-second-3d40">Describe your issue naturally to match top-rated nearby pros.</p>
+        </div>
+        <div class="ns-card u-padding-16px">
+          <i class="fa-solid fa-shield-halved u-color-var-success-font-size-20px-margi-835a"></i>
+          <h4 class="u-font-size-14px">Checkr Verified</h4>
+          <p class="u-font-size-12-5px-color-var-text-second-3d40">Every active specialist clears identity & background screening.</p>
+        </div>
+        <div class="ns-card u-padding-16px">
+          <i class="fa-solid fa-bolt u-color-var-danger-font-size-20px-margin-2d35"></i>
+          <h4 class="u-font-size-14px">Flash Dispatch SOS</h4>
+          <p class="u-font-size-12-5px-color-var-text-second-3d40">Broadcast urgent emergencies to nearby pros in real time.</p>
+        </div>
+      </div>
+    } @else {
+      <div class="ns-hero u-margin-bottom-20px">
+        <span class="ns-badge u-background-rgba-16-185-129-0-25-color-44e1">30-Day Free Pro Trial</span>
+        <h2 class="u-font-size-26px-margin-12px-0-8px">Grow Your Local Service Business</h2>
+        <p class="u-opacity-0-9-font-size-14-5px">
+          Receive real-time job leads, direct bookings, custom service packages, instant Stripe Connect payouts, and 0% commission during your 30-day Checkr trial.
+        </p>
+      </div>
+      <div class="ns-grid-3 u-margin-bottom-24px">
+        <div class="ns-card u-padding-16px">
+          <i class="fa-solid fa-satellite-dish u-color-var-secondary-font-size-20px-mar-caed"></i>
+          <h4 class="u-font-size-14px">Live Request Radar</h4>
+          <p class="u-font-size-12-5px-color-var-text-second-3d40">Browse open client jobs within your custom mile/km radius.</p>
+        </div>
+        <div class="ns-card u-padding-16px">
+          <i class="fa-solid fa-box-open u-color-var-warning-font-size-20px-margi-8097"></i>
+          <h4 class="u-font-size-14px">Custom Packages</h4>
+          <p class="u-font-size-12-5px-color-var-text-second-3d40">Publish fixed-price packages and showcase your portfolio.</p>
+        </div>
+        <div class="ns-card u-padding-16px">
+          <i class="fa-solid fa-wallet u-color-var-success-font-size-20px-margi-835a"></i>
+          <h4 class="u-font-size-14px">Fast Stripe Payouts</h4>
+          <p class="u-font-size-12-5px-color-var-text-second-3d40">Get paid via protected escrow or direct on-site settlement.</p>
+        </div>
+      </div>
+    }
+
+    <div class="u-display-flex-gap-12px-flex-wrap-wrap">
+      <button type="button" class="ns-btn ns-btn-primary u-flex-1" (click)="completeOnboarding('/register')">
+        Create Account <i class="fa-solid fa-arrow-right"></i>
+      </button>
+      <a routerLink="/login" class="ns-btn ns-btn-secondary u-flex-1" (click)="markSeen()">
+        Sign In
+      </a>
+    </div>
+  </div>
+</div>
+

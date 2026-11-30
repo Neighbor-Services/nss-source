@@ -1,0 +1,57 @@
+@if (open()) {
+  <div class="modal-backdrop" (click)="onClose()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="handle-bar"></div>
+
+      <div class="modal-header">
+        <h3 class="modal-title">Voice Search & AI SOS</h3>
+        <button type="button" class="close-btn" (click)="onClose()">✕</button>
+      </div>
+
+      <p class="status-msg">{{ statusMessage() }}</p>
+
+      <div class="mic-container">
+        <button
+          type="button"
+          class="mic-btn"
+          [class.active]="isListening()"
+          [class.emergency]="isEmergency()"
+          (click)="toggleListening()"
+          [disabled]="!speechAvailable()">
+          <span class="mic-icon">🎙️</span>
+        </button>
+      </div>
+
+      @if (wordsSpoken()) {
+        <div class="transcript-box" [class.emergency]="isEmergency()">
+          <p class="transcript-text">"{{ wordsSpoken() }}"</p>
+        </div>
+      }
+
+      @if (isEmergency()) {
+        <div class="emergency-badge">
+          <span class="alert-icon">⚠️</span>
+          <span class="alert-text">High Urgency Detected • Flash Dispatch Available</span>
+        </div>
+      }
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="onClose()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-submit"
+          [class.emergency]="isEmergency()"
+          [disabled]="!wordsSpoken()"
+          (click)="submit()">
+          @if (isEmergency()) {
+            ⚡ FLASH DISPATCH SOS
+          } @else {
+            🔍 SEARCH AI MATCH
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,33 @@
+<div class="ns-container viewer-container">
+  <div class="ns-section-header">
+    <div>
+      <div class="doc-badge">DOCUMENT / PDF VIEWER</div>
+      <div class="ns-section-title">{{ title() }}</div>
+    </div>
+    <div class="header-actions">
+      @if (rawUrl()) {
+        <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="openExternal()">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Open External
+        </button>
+      }
+      <a routerLink="/home" class="ns-btn ns-btn-ghost ns-btn-sm">
+        <i class="fa-solid fa-xmark"></i> Close
+      </a>
+    </div>
+  </div>
+
+  @if (safeViewerUrl(); as vUrl) {
+    <div class="ns-card frame-card">
+      <iframe
+        [src]="vUrl"
+        class="viewer-frame"
+        title="Document View"
+        allowfullscreen></iframe>
+    </div>
+  } @else {
+    <div class="ns-empty">
+      <i class="fa-solid fa-file-circle-exclamation"></i>
+      <p>No document URL provided to display.</p>
+    </div>
+  }
+</div>

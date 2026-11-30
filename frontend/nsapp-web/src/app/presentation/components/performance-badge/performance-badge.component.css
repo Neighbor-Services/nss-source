@@ -1,0 +1,32 @@
+.badge-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  border: 1px solid var(--glass-border);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.badge-bolt {
+  color: #facc15;
+}
+
+.badge-star {
+  color: #fbbf24;
+}
+
+.badge-shield {
+  color: #10b981;
+}
+
+.badge-crown {
+  color: #38bdf8;
+}
+
+.badge-medal {
+  color: #a855f7;
+}

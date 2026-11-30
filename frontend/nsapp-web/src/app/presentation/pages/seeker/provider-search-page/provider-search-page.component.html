@@ -1,0 +1,105 @@
+<div class="ns-container">
+  <div class="ns-section-header">
+    <div class="ns-section-title">{{ serviceTitle() || 'Search Verified Professionals' }}</div>
+    <div class="u-display-flex-gap-8px">
+      <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="voiceModalOpen.set(true)">
+        🎙️ Voice Search
+      </button>
+      <a [routerLink]="['/new-request']" [queryParams]="{ serviceId: serviceId() }" class="ns-btn ns-btn-primary ns-btn-sm">
+        <i class="fa-solid fa-plus"></i> Post Request Instead
+      </a>
+    </div>
+  </div>
+
+  <div class="ns-card u-margin-bottom-20px">
+    <div class="ns-grid-4">
+      <div class="ns-field u-margin-bottom-0">
+        <label class="ns-label">Keyword / Name</label>
+        <input class="ns-input" [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="fetchProviders()" placeholder="Name or trade..." />
+      </div>
+      <div class="ns-field u-margin-bottom-0">
+        <label class="ns-label">Trade Service</label>
+        <select class="ns-select" [ngModel]="serviceId()" (ngModelChange)="serviceId.set($event)" (change)="fetchProviders()">
+          <option value="">All Services</option>
+          @for (s of session.catalogServices(); track s.id) {
+            <option [value]="s.id">{{ s.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="ns-field u-margin-bottom-0">
+        <label class="ns-label">City</label>
+        <input class="ns-input" [ngModel]="city()" (ngModelChange)="city.set($event)" (keyup.enter)="fetchProviders()" placeholder="Any city" />
+      </div>
+      <div class="ns-field u-margin-bottom-0">
+        <label class="ns-label">Min Rating</label>
+        <select class="ns-select" [ngModel]="ratingMin()" (ngModelChange)="ratingMin.set($event)" (change)="fetchProviders()">
+          <option [ngValue]="0">Any Rating</option>
+          <option [ngValue]="4">4.0+ Stars</option>
+          <option [ngValue]="4.5">4.5+ Stars</option>
+        </select>
+      </div>
+    </div>
+    <div class="u-display-flex-justify-content-space-bet-1355">
+      <div class="ns-chips">
+        <button type="button" class="ns-chip" [class.active]="quickTab() === 'ALL'" (click)="quickTab.set('ALL')">All</button>
+        <button type="button" class="ns-chip" [class.active]="quickTab() === 'VERIFIED'" (click)="quickTab.set('VERIFIED')">Checkr Verified</button>
+        <button type="button" class="ns-chip" [class.active]="quickTab() === 'TOP'" (click)="quickTab.set('TOP')">Top Rated</button>
+      </div>
+      <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="fetchProviders()">
+        <i class="fa-solid fa-filter"></i> Apply Filters
+      </button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="ns-grid-2">
+      <div class="ns-skeleton u-height-150px"></div>
+      <div class="ns-skeleton u-height-150px"></div>
+    </div>
+  } @else if (displayedProviders().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-user-magnifying-glass"></i>
+      <p>No professionals matched those filters.</p>
+    </div>
+  } @else {
+    <div class="ns-grid-2">
+      @for (pro of displayedProviders(); track pro.id) {
+        <div class="ns-card ns-card-interactive" (click)="openStorefront(pro)">
+          <div class="u-display-flex-gap-14px-align-items-cent-029c">
+            <img [src]="pro.profilePictureUrl || '/images/person.png'" alt="Avatar" class="ns-avatar ns-avatar-lg" />
+            <div class="u-flex-1-min-width-0">
+              <div class="u-display-flex-align-items-center-gap-6p-c59a">
+                <h3 class="u-font-size-17px">{{ pro.firstName }} {{ pro.lastName }}</h3>
+                @if (pro.isIdentityVerified) {
+                  <i class="fa-solid fa-circle-check u-color-3b82f6-font-size-13px"></i>
+                }
+              </div>
+              <div class="u-font-size-13px-color-var-text-secondar-5e2b">
+                {{ pro.catalogServiceNames.join(' · ') || pro.service || 'Local Specialist' }}
+              </div>
+              <div class="u-font-size-12-5px-color-var-text-hint-m-bffb">
+                <i class="fa-solid fa-star u-color-fbbf24"></i>
+                <strong>{{ pro.averageRating || 'New' }}</strong> ({{ pro.totalReviews }})
+                @if (pro.city) { · {{ pro.city }} }
+              </div>
+            </div>
+            <div class="u-display-flex-flex-direction-column-gap-3503" (click)="$event.stopPropagation()">
+              <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="session.toggleFavorite(pro)">
+                <i class="fa-solid fa-heart" [class.sd-5-on]="session.isFavorite(pro.userId || pro.id)" [class.sd-5-off]="!(session.isFavorite(pro.userId || pro.id))"></i>
+              </button>
+              <a [routerLink]="['/chat', pro.userId || pro.id]" class="ns-btn ns-btn-secondary ns-btn-sm">
+                <i class="fa-solid fa-comment"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <ns-voice-search-modal
+    [open]="voiceModalOpen()"
+    (close)="voiceModalOpen.set(false)"
+    (result)="handleVoiceResult($event)" />
+</div>
+

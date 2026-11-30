@@ -543,6 +543,73 @@ func (h *PaymentHandler) PaymentSheet(c *gin.Context) {
 	response.JSON(c, http.StatusOK, res)
 }
 
+func (h *PaymentHandler) CreateSubscriptionPaymentSheet(c *gin.Context) {
+	userIDStr := c.GetString("userID")
+	userUUID, err := uuid.Parse(userIDStr)
+	if err != nil {
+		response.Unauthorized(c, "Authentication required")
+		return
+	}
+
+	var body struct {
+		PlanID string `json:"plan_id" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		response.BadRequest(c, "plan_id is required")
+		return
+	}
+
+	planUUID, err := uuid.Parse(body.PlanID)
+	if err != nil {
+		response.BadRequest(c, "invalid plan_id format")
+		return
+	}
+
+	res, err := h.paymentUC.CreateSubscriptionPaymentSheet(c.Request.Context(), userUUID, planUUID)
+	if err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+
+	response.JSON(c, http.StatusOK, res)
+}
+
+func (h *PaymentHandler) ConfirmStripeSubscription(c *gin.Context) {
+	userIDStr := c.GetString("userID")
+	userUUID, err := uuid.Parse(userIDStr)
+	if err != nil {
+		response.Unauthorized(c, "Authentication required")
+		return
+	}
+
+	var body struct {
+		PaymentIntentID string `json:"payment_intent_id" binding:"required"`
+		PlanID          string `json:"plan_id" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		response.BadRequest(c, "payment_intent_id and plan_id are required")
+		return
+	}
+
+	planUUID, err := uuid.Parse(body.PlanID)
+	if err != nil {
+		response.BadRequest(c, "invalid plan_id format")
+		return
+	}
+
+	sub, err := h.paymentUC.ConfirmStripeSubscription(c.Request.Context(), userUUID, body.PaymentIntentID, planUUID)
+	if err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+
+	response.JSON(c, http.StatusOK, gin.H{
+		"status":       "active",
+		"is_active":    sub.IsActive,
+		"subscription": sub,
+	})
+}
+
 func (h *PaymentHandler) TipProvider(c *gin.Context) {
 	userIDStr := c.GetString("userID")
 	userUUID, err := uuid.Parse(userIDStr)

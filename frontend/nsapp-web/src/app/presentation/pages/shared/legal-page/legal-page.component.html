@@ -1,0 +1,26 @@
+<div class="ns-narrow">
+  <div class="ns-chips u-margin-bottom-18px">
+    <button type="button" class="ns-chip" [class.active]="docType() === 'TERMS'" (click)="load('TERMS')">Terms of Service</button>
+    <button type="button" class="ns-chip" [class.active]="docType() === 'PRIVACY'" (click)="load('PRIVACY')">Privacy Policy</button>
+  </div>
+
+  @if (loading()) {
+    <div class="ns-skeleton u-height-260px"></div>
+  } @else if (docs().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-file-contract"></i>
+      <p>No published {{ docType() }} document found on the server.</p>
+    </div>
+  } @else {
+    @for (doc of docs(); track doc.id) {
+      <div class="ns-card u-margin-bottom-16px">
+        <div class="u-display-flex-justify-content-space-bet-546e">
+          <h2>{{ doc.title }}</h2>
+          <span class="ns-badge ns-badge-muted">v{{ doc.version }}</span>
+        </div>
+        <div class="u-color-var-text-secondary-white-space-p-7c29">{{ doc.content }}</div>
+      </div>
+    }
+  }
+</div>
+

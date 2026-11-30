@@ -1,0 +1,115 @@
+<div class="ns-container">
+  <div class="ns-hero u-margin-bottom-20px">
+    <div class="u-display-flex-justify-content-space-bet-4ad7">
+      <div>
+        <span class="ns-badge u-background-rgba-255-255-255-0-2-color-5dae">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> AI Vector & Voice Match
+        </span>
+        <h1 class="u-font-size-26px-margin-top-8px">AI Magic Match</h1>
+        <p class="u-opacity-0-9-font-size-14px">Describe your task naturally—our backend semantic engine ranks nearby verified specialists.</p>
+      </div>
+      <button type="button" class="ns-btn ns-btn-danger ns-btn-sm" (click)="sosOpen.set(true)">
+        <i class="fa-solid fa-bolt"></i> Emergency SOS
+      </button>
+    </div>
+  </div>
+
+  <div class="ns-card u-margin-bottom-22px">
+    <div class="ns-field">
+      <div class="u-display-flex-justify-content-space-bet-510e">
+        <label class="ns-label">Service Requirements</label>
+        <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="toggleVoice()">
+          <i class="fa-solid" [class]="listening() ? 'fa-stop' : 'fa-microphone'" [class.sd-4-on]="listening()" [class.sd-4-off]="!(listening())"></i>
+          {{ listening() ? 'Listening...' : 'Voice Input' }}
+        </button>
+      </div>
+      <textarea
+        class="ns-textarea"
+        [ngModel]="query()" (ngModelChange)="query.set($event)"
+        placeholder="e.g., My bathroom pipe under the vanity is leaking water and needs immediate repair..."></textarea>
+    </div>
+
+    @if (suggestions().length > 0) {
+      <div class="u-margin-bottom-14px">
+        <div class="ns-label u-margin-bottom-8px">Live AI Catalog Suggestions</div>
+        <div class="ns-chips">
+          @for (s of suggestions(); track s.title) {
+            <button type="button" class="ns-chip" (click)="applySuggestion(s.title)">
+              <i class="fa-solid fa-sparkles"></i> {{ s.title }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="u-display-flex-gap-10px-flex-wrap-wrap">
+      <button type="button" class="ns-btn ns-btn-primary" [disabled]="searching() || !query().trim()" (click)="runMatch()">
+        @if (searching()) {
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Matching Specialists...
+        } @else {
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Find Best Matches
+        }
+      </button>
+      @if (query().trim()) {
+        <a [routerLink]="['/new-request']" [queryParams]="{ description: query }" class="ns-btn ns-btn-secondary">
+          <i class="fa-solid fa-paper-plane"></i> Post as Service Request
+        </a>
+      }
+    </div>
+  </div>
+
+  @if (hasSearched()) {
+    <div class="ns-chips u-margin-bottom-16px">
+      <button type="button" class="ns-chip" [class.active]="activeFilter() === 'all'" (click)="activeFilter.set('all')">All Matches ({{ matches().length }})</button>
+      <button type="button" class="ns-chip" [class.active]="activeFilter() === 'high'" (click)="activeFilter.set('high')">High Match (70%+)</button>
+      <button type="button" class="ns-chip" [class.active]="activeFilter() === 'top'" (click)="activeFilter.set('top')">Top Rated (4.5+)</button>
+      <button type="button" class="ns-chip" [class.active]="activeFilter() === 'verified'" (click)="activeFilter.set('verified')">Verified Identity</button>
+    </div>
+
+    @if (filteredMatches().length === 0) {
+      <div class="ns-empty">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <p>No specialists matched your criteria. Post a broadcast request so nearby pros can send quotes!</p>
+        <a [routerLink]="['/new-request']" [queryParams]="{ description: query }" class="ns-btn ns-btn-primary ns-btn-sm u-margin-top-12px">
+          Post Broadcast Request
+        </a>
+      </div>
+    } @else {
+      <div class="ns-grid-2">
+        @for (pro of filteredMatches(); track pro.id) {
+          <div class="ns-card ns-card-interactive" (click)="openStorefront(pro)">
+            <div class="u-display-flex-align-items-center-gap-14-6008">
+              <img [src]="pro.profilePictureUrl || '/images/person.png'" alt="Pro" class="ns-avatar" />
+              <div class="u-flex-1-min-width-0">
+                <div class="u-display-flex-align-items-center-gap-6p-33c8">
+                  <strong>{{ pro.firstName }} {{ pro.lastName }}</strong>
+                  @if (pro.isIdentityVerified) {
+                    <i class="fa-solid fa-circle-check u-color-3b82f6-font-size-12px"></i>
+                  }
+                  @if (pro.matchPercentage) {
+                    <span class="ns-badge ns-badge-success">{{ pro.matchPercentage }}% Match</span>
+                  }
+                </div>
+                <div class="u-font-size-13px-color-var-text-secondar-5e2b">
+                  {{ pro.catalogServiceNames.join(', ') || pro.service }}
+                </div>
+                @if (pro.matchReason) {
+                  <div class="u-font-size-12px-color-var-secondary-mar-70d3">{{ pro.matchReason }}</div>
+                }
+              </div>
+              <div class="u-text-align-right">
+                <div><i class="fa-solid fa-star u-color-fbbf24"></i> <strong>{{ pro.averageRating || 'New' }}</strong></div>
+                <div class="u-font-size-11-5px-color-var-text-hint">{{ pro.city || 'Nearby' }}</div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+@if (sosOpen()) {
+  <ns-flash-dispatch-modal [initialTrade]="query()" (closed)="sosOpen.set(false)" />
+}
+

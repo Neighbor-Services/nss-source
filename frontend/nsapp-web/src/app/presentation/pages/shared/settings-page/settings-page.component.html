@@ -1,0 +1,136 @@
+<div class="ns-narrow">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Preferences & Account Control</div>
+  </div>
+
+  <!-- Display & Theme -->
+  <div class="ns-card u-margin-bottom-18px-display-flex-justif-ce89">
+    <div>
+      <h3>Theme Appearance</h3>
+      <p class="u-font-size-13px-color-var-text-secondar-1685">Currently using {{ themeService.theme() === 'dark' ? 'Dark Mode' : 'Light Mode' }}</p>
+    </div>
+
+  <!-- Language & Localization -->
+  <div class="ns-card u-margin-bottom-18px-display-flex-justif-ce89">
+    <div>
+      <h3>Language / Idioma / Langue</h3>
+      <p class="u-font-size-13px-color-var-text-secondar-1685">App interface localization (English, Español &amp; Français)</p>
+    </div>
+    <div class="ns-chips">
+      <button type="button" class="ns-chip" [class.active]="loc.currentLanguage() === 'en'" (click)="setLanguage('en')">English</button>
+      <button type="button" class="ns-chip" [class.active]="loc.currentLanguage() === 'es'" (click)="setLanguage('es')">Español</button>
+      <button type="button" class="ns-chip" [class.active]="loc.currentLanguage() === 'fr'" (click)="setLanguage('fr')">Français</button>
+    </div>
+  </div>
+    <button type="button" class="ns-btn ns-btn-secondary" (click)="themeService.toggle()">
+      <i class="fa-solid" [class]="themeService.theme() === 'dark' ? 'fa-sun' : 'fa-moon'"></i>
+      Switch to {{ themeService.theme() === 'dark' ? 'Light' : 'Dark' }}
+    </button>
+  </div>
+
+  @if (session.isAuthenticated()) {
+    <!-- Discovery Radius & Distance Unit -->
+    <div class="ns-card u-margin-bottom-18px">
+      <div class="u-display-flex-justify-content-space-bet-546e">
+        <div>
+          <h3>Discovery Radius & Units</h3>
+          <p class="u-font-size-13px-color-var-text-secondar-1685">Search range: <strong>{{ radius() }} {{ distanceUnit() === 'KM' ? 'km' : 'mi' }}</strong></p>
+        </div>
+        <div class="ns-chips">
+          <button type="button" class="ns-chip" [class.active]="distanceUnit() === 'MILES'" (click)="distanceUnit.set('MILES'); saveDiscovery()">MILES</button>
+          <button type="button" class="ns-chip" [class.active]="distanceUnit() === 'KM'" (click)="distanceUnit.set('KM'); saveDiscovery()">KM</button>
+        </div>
+      </div>
+      <input class="u-width-100-accent-color-var-primary" type="range" min="5" max="150" step="5" [ngModel]="radius()" (ngModelChange)="radius.set($event)" (change)="saveDiscovery()" />
+    </div>
+
+    <!-- Payment Preferences -->
+    <div class="ns-card u-margin-bottom-18px">
+      <h3 class="u-margin-bottom-10px">Payments & Payouts</h3>
+      <div class="ns-field">
+        <label class="ns-label">Preferred Payment Mode</label>
+        <div class="ns-chips">
+          <button type="button" class="ns-chip" [class.active]="paymentMode() === 'IN_APP'" (click)="setPaymentMode('IN_APP')">
+            <i class="fa-solid fa-shield-halved"></i> In-App Protected Escrow
+          </button>
+          <button type="button" class="ns-chip" [class.active]="paymentMode() === 'ON_SITE'" (click)="setPaymentMode('ON_SITE')">
+            <i class="fa-solid fa-handshake"></i> On-Site Direct Payment
+          </button>
+        </div>
+      </div>
+      @if (session.isProviderMode()) {
+        <div class="u-display-flex-gap-10px-flex-wrap-wrap-m-6aae">
+          <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="connectStripe()">
+            <i class="fa-solid fa-building-columns"></i> Setup Stripe Connect Payouts
+          </button>
+          <a routerLink="/wallet" class="ns-btn ns-btn-ghost ns-btn-sm">Open Wallet</a>
+        </div>
+      }
+    </div>
+
+    <!-- Notification Preferences -->
+    <div class="ns-card u-margin-bottom-18px">
+      <h3 class="u-margin-bottom-12px">Notification Channels</h3>
+      <label class="u-display-flex-justify-content-space-bet-2f12">
+        <span>Email Notifications</span>
+        <input type="checkbox" [ngModel]="emailNotifs()" (ngModelChange)="emailNotifs.set($event)" (change)="saveNotifPrefs()" />
+      </label>
+      <label class="u-display-flex-justify-content-space-bet-2f12">
+        <span>Push / Real-Time Alerts</span>
+        <input type="checkbox" [ngModel]="pushNotifs()" (ngModelChange)="pushNotifs.set($event)" (change)="saveNotifPrefs()" />
+      </label>
+    </div>
+
+    <!-- Security, Export & Legal -->
+    <div class="ns-card u-margin-bottom-18px-display-flex-flex-w-b0e3">
+      <a routerLink="/change-password" class="ns-btn ns-btn-secondary ns-btn-sm">
+        <i class="fa-solid fa-lock"></i> Change Password
+      </a>
+      <a routerLink="/audit-logs" class="ns-btn ns-btn-secondary ns-btn-sm">
+        <i class="fa-solid fa-clock-rotate-left"></i> Audit Logs
+      </a>
+      <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="exportGdpr()">
+        <i class="fa-solid fa-download"></i> Export My Data (JSON)
+      </button>
+      <a routerLink="/onboarding" class="ns-btn ns-btn-ghost ns-btn-sm">App Tour</a>
+      <a routerLink="/about-app" class="ns-btn ns-btn-ghost ns-btn-sm">About</a>
+      <a routerLink="/legal" [queryParams]="{ type: 'TERMS' }" class="ns-btn ns-btn-ghost ns-btn-sm">Terms</a>
+      <a routerLink="/legal" [queryParams]="{ type: 'PRIVACY' }" class="ns-btn ns-btn-ghost ns-btn-sm">Privacy</a>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="ns-card u-border-color-rgba-239-68-68-0-4">
+      <h3 class="u-color-var-danger-margin-bottom-6px">Danger Zone</h3>
+      <p class="u-font-size-13px-color-var-text-secondar-0f5c">
+        Permanently delete your Neighbor Services account and personal profile data.
+      </p>
+      <div class="u-display-flex-gap-10px">
+        <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="session.signOut()">Sign Out</button>
+        <button type="button" class="ns-btn ns-btn-danger ns-btn-sm" (click)="confirmDelete.set(true)">
+          <i class="fa-solid fa-trash-can"></i> Delete Account
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="ns-card">
+      <p class="u-color-var-text-secondary-margin-bottom-6926">You are browsing in Guest Mode.</p>
+      <a routerLink="/login" class="ns-btn ns-btn-primary">Sign In or Register</a>
+    </div>
+  }
+</div>
+
+@if (confirmDelete()) {
+  <div class="ns-modal-backdrop" (click)="confirmDelete.set(false)">
+    <div class="ns-modal" (click)="$event.stopPropagation()">
+      <h3 class="u-color-var-danger">Permanently Delete Account?</h3>
+      <p class="u-color-var-text-secondary-font-size-13-9d3c">
+        This action cannot be undone and erases your profile, history, and preferences.
+      </p>
+      <div class="u-display-flex-gap-10px-justify-content-d012">
+        <button type="button" class="ns-btn ns-btn-ghost" (click)="confirmDelete.set(false)">Cancel</button>
+        <button type="button" class="ns-btn ns-btn-danger" (click)="deleteMyAccount()">Yes, Erase My Account</button>
+      </div>
+    </div>
+  </div>
+}
+

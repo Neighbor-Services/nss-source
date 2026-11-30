@@ -1,0 +1,104 @@
+<div class="ns-narrow">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Subscription & Membership</div>
+  </div>
+
+  @if (sub()?.isActive) {
+    <div class="ns-card status-card">
+      <span class="ns-badge ns-badge-success">{{ sub()?.isTrial ? 'Free Trial' : 'Active' }}</span>
+      <strong>{{ sub()?.planDetails?.name || 'Pro Plan' }}</strong>
+      @if (sub()?.nextPayment) {
+        <span class="muted">Renews / ends {{ sub()?.nextPayment | date:'mediumDate' }}</span>
+      }
+      <button type="button" class="ns-btn ns-btn-danger ns-btn-sm" [disabled]="busy()" (click)="cancel()">Cancel Subscription</button>
+    </div>
+  } @else if (trial()?.isInTrial) {
+    <div class="ns-card status-card">
+      <span class="ns-badge ns-badge-info">Free Pro Trial</span>
+      <strong>{{ trial()?.trialDaysLeft }} days left</strong>
+      @if (trial()?.trialEndsAt) {
+        <span class="muted">Ends {{ trial()?.trialEndsAt | date:'mediumDate' }}</span>
+      }
+    </div>
+  } @else if (canStartTrial()) {
+    <div class="ns-card status-card">
+      <strong>Try Pro free for 30 days</strong>
+      <span class="muted">Unlock unlimited services and priority placement. No payment needed.</span>
+      <button type="button" class="ns-btn ns-btn-primary" [disabled]="busy()" (click)="startTrial()">
+        <i class="fa-solid fa-gift"></i> Start Free Trial
+      </button>
+    </div>
+  }
+
+  <div class="interval-toggle">
+    <button type="button" class="ns-chip" [class.active]="interval() === 'month'" (click)="interval.set('month')">Monthly</button>
+    <button type="button" class="ns-chip" [class.active]="interval() === 'year'" (click)="interval.set('year')">Yearly</button>
+  </div>
+
+  @if (loading()) {
+    <div class="ns-skeleton plan-skeleton"></div>
+  } @else if (visiblePlans().length === 0) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-crown"></i>
+      <p>No {{ interval() === 'month' ? 'monthly' : 'yearly' }} plans available right now.</p>
+    </div>
+  } @else {
+    <div class="ns-grid-2">
+      @for (plan of visiblePlans(); track plan.id) {
+        <div class="ns-card plan-card" [class.plan-current]="isCurrent(plan)">
+          <div class="plan-head">
+            <div class="plan-title-group">
+              <strong>{{ plan.name }}</strong>
+              @if (plan.tier) {
+                <span class="tier-pill">{{ plan.tier }}</span>
+              }
+            </div>
+            @if (isCurrent(plan)) {
+              <span class="ns-badge ns-badge-success">Current Plan</span>
+            }
+          </div>
+          <div class="plan-price">
+            {{ plan.formattedPrice || (plan.price | currency: plan.currency) }}
+            <span class="muted">/ {{ plan.interval }}</span>
+          </div>
+          @if (plan.description) {
+            <p class="muted">{{ plan.description }}</p>
+          }
+          <ul class="plan-features">
+            @for (f of plan.features; track f) {
+              <li><i class="fa-solid fa-check"></i> {{ f }}</li>
+            }
+          </ul>
+          <div class="plan-actions">
+            @if (isCurrent(plan)) {
+              <button type="button" class="ns-btn ns-btn-secondary" disabled>Active Plan</button>
+            } @else {
+              <button
+                type="button"
+                class="ns-btn ns-btn-primary subscribe-btn"
+                [disabled]="busy()"
+                (click)="subscribeWithStripe(plan)"
+              >
+                <i class="fa-solid fa-credit-card"></i> Subscribe with Stripe
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+    <div class="stripe-guarantee-card">
+      <i class="fa-brands fa-stripe stripe-brand-icon"></i>
+      <span>Secure 256-bit SSL encrypted payment processing powered by Stripe. Cancel anytime in 1 click.</span>
+    </div>
+  }
+
+  @if (checkoutSheet() && selectedPlan(); as p) {
+    <ns-stripe-modal
+      [config]="checkoutSheet()!"
+      [title]="'Subscribe to ' + p.name"
+      [amount]="p.price"
+      (paid)="onStripePaid($event)"
+      (cancelled)="onStripeCancelled()"
+    />
+  }
+</div>

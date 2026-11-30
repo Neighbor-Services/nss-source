@@ -1,0 +1,75 @@
+<div class="ns-modal-backdrop" (click)="closed.emit()">
+  <div class="ns-modal receipt-modal" (click)="$event.stopPropagation()">
+    <div class="receipt-header">
+      <div class="receipt-icon-wrap">
+        <i class="fa-solid fa-receipt receipt-icon"></i>
+      </div>
+      <div>
+        <div class="receipt-tag">OFFICIAL RECEIPT</div>
+        <h2 class="receipt-title">{{ title() }}</h2>
+        <div class="receipt-num">Ref # {{ receiptNumber() }}</div>
+      </div>
+      <button type="button" class="close-btn" (click)="closed.emit()">&times;</button>
+    </div>
+
+    <div class="receipt-amount-card">
+      <div class="amount-label">Total Amount Paid</div>
+      <div class="amount-value">{{ amount() | currency: currency() }}</div>
+      <div class="payment-method-pill">
+        <i class="fa-solid" [class]="paymentMode() === 'IN_APP' ? 'fa-shield-halved' : 'fa-handshake'"></i>
+        {{ paymentMode() === 'IN_APP' ? 'In-App Protected Escrow' : 'On-Site Direct' }}
+      </div>
+    </div>
+
+    <div class="receipt-details-list">
+      @if (serviceCategory()) {
+        <div class="detail-row">
+          <span class="detail-label">Service Category</span>
+          <span class="detail-val">{{ serviceCategory() }}</span>
+        </div>
+      }
+      @if (providerName()) {
+        <div class="detail-row">
+          <span class="detail-label">Specialist</span>
+          <span class="detail-val">{{ providerName() }}</span>
+        </div>
+      }
+      @if (seekerName()) {
+        <div class="detail-row">
+          <span class="detail-label">Client</span>
+          <span class="detail-val">{{ seekerName() }}</span>
+        </div>
+      }
+      <div class="detail-row">
+        <span class="detail-label">Date Completed</span>
+        <span class="detail-val">{{ (completedAt() || 'today') | date:'medium' }}</span>
+      </div>
+      @if (location()) {
+        <div class="detail-row">
+          <span class="detail-label">Location</span>
+          <span class="detail-val">{{ location() }}</span>
+        </div>
+      }
+      @if (notes()) {
+        <div class="detail-row">
+          <span class="detail-label">Notes</span>
+          <span class="detail-val">{{ notes() }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="receipt-footer">
+      <div class="verified-seal">
+        <i class="fa-solid fa-circle-check"></i> Verified by Neighbor Services Resolution Guarantee
+      </div>
+      <div class="receipt-actions">
+        <button type="button" class="ns-btn ns-btn-secondary" (click)="printReceipt()">
+          <i class="fa-solid fa-print"></i> Print / Save PDF
+        </button>
+        <button type="button" class="ns-btn ns-btn-primary" (click)="closed.emit()">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

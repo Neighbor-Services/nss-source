@@ -1,0 +1,58 @@
+<div class="biometric-container">
+  <div class="biometric-card">
+    <div class="badge-header">
+      <span class="shield-icon">🛡️</span>
+      <span class="badge-text">BIOMETRIC AUTHENTICATION</span>
+    </div>
+
+    <h2 class="title">Secure Quick Access</h2>
+    <p class="subtitle">
+      Scan your fingerprint, Touch ID, or Face ID to quickly access your Neighbor Services account
+    </p>
+
+    <div class="sensor-wrapper">
+      <button
+        type="button"
+        class="sensor-btn"
+        [class.scanning]="authenticating()"
+        (click)="authenticate()">
+        <span class="fingerprint-icon">🪪</span>
+      </button>
+    </div>
+
+    @if (userEmail()) {
+      <div class="user-chip">
+        <span class="chip-label">Account:</span>
+        <span class="chip-email">{{ userEmail() }}</span>
+      </div>
+    }
+
+    @if (authError()) {
+      <div class="error-box">
+        <span class="error-text">{{ authError() }}</span>
+      </div>
+    }
+
+    <div class="actions">
+      <button
+        type="button"
+        class="btn-primary"
+        [disabled]="authenticating()"
+        (click)="authenticate()">
+        {{ authenticating() ? 'Verifying...' : 'VERIFY BIOMETRICS' }}
+      </button>
+
+      <button
+        type="button"
+        class="btn-secondary"
+        (click)="usePasswordInstead()">
+        🔑 USE PASSWORD INSTEAD
+      </button>
+    </div>
+
+    <div class="footer-note">
+      <span class="lock-icon">🔒</span>
+      <span>Encrypted with device-level secure enclave & WebAuthn</span>
+    </div>
+  </div>
+</div>

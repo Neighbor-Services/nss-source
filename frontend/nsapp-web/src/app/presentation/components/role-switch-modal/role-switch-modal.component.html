@@ -1,0 +1,37 @@
+<div class="ns-modal-backdrop" (click)="cancelled.emit()">
+  <div class="ns-modal switch-modal" (click)="$event.stopPropagation()">
+    <div class="switch-icon-wrap" [class.warning-wrap]="targetRole() === 'SEEKER'">
+      <i class="fa-solid" [class]="targetRole() === 'SEEKER' ? 'fa-triangle-exclamation' : 'fa-briefcase'"></i>
+    </div>
+
+    <h2 class="switch-title">
+      {{ targetRole() === 'SEEKER' ? 'Switch to Client Mode?' : 'Switch to Specialist Mode?' }}
+    </h2>
+
+    <p class="switch-desc">
+      @if (targetRole() === 'SEEKER') {
+        Switching to Client mode pauses your active specialist radar. You will be able to search professionals, book services, and submit quotes.
+      } @else {
+        Switching to Specialist mode allows you to receive nearby emergency dispatch requests, submit job proposals, and manage your service catalog.
+      }
+    </p>
+
+    <div class="actions">
+      <button type="button" class="ns-btn ns-btn-ghost" (click)="cancelled.emit()">
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="ns-btn"
+        [class]="targetRole() === 'SEEKER' ? 'ns-btn-secondary' : 'ns-btn-primary'"
+        [disabled]="isSwitching()"
+        (click)="onConfirm()">
+        @if (isSwitching()) {
+          <i class="fa-solid fa-circle-notch fa-spin"></i> Switching...
+        } @else {
+          Yes, Switch Mode
+        }
+      </button>
+    </div>
+  </div>
+</div>

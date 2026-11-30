@@ -1,0 +1,58 @@
+@if (open()) {
+  <div class="modal-backdrop" (click)="onClose()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="video-container">
+        <video #remoteVideo autoplay playsinline class="remote-video"></video>
+
+        <div class="call-overlay">
+          <div class="participant-info">
+            <span class="pulse-indicator"></span>
+            <span class="participant-name">{{ participantName() }}</span>
+            <span class="call-timer">{{ formatDuration(callDuration()) }}</span>
+          </div>
+
+          <div class="local-pip">
+            <video #localVideo autoplay playsinline muted class="local-video"></video>
+            @if (isCameraOff()) {
+              <div class="camera-off-overlay">
+                <span>📷 Off</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (connecting()) {
+          <div class="connecting-screen">
+            <div class="spinner"></div>
+            <p class="connecting-text">Connecting consultation channel...</p>
+          </div>
+        }
+      </div>
+
+      <div class="controls-bar">
+        <button
+          type="button"
+          class="ctrl-btn"
+          [class.active]="isMuted()"
+          (click)="toggleMute()">
+          {{ isMuted() ? '🔇 Unmute' : '🎙️ Mute' }}
+        </button>
+
+        <button
+          type="button"
+          class="ctrl-btn"
+          [class.active]="isCameraOff()"
+          (click)="toggleCamera()">
+          {{ isCameraOff() ? '📷 Start Cam' : '🛑 Stop Cam' }}
+        </button>
+
+        <button
+          type="button"
+          class="ctrl-btn end-btn"
+          (click)="endCall()">
+          End Call
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,143 @@
+<div class="ns-narrow">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Wallet</div>
+  </div>
+
+  <div class="ns-card balance-card">
+    <span class="balance-label">Available balance</span>
+    @if (loading()) {
+      <div class="ns-skeleton balance-skeleton"></div>
+    } @else {
+      <strong class="balance-value">{{ balance() | currency: currency() }}</strong>
+    }
+    <div class="balance-actions">
+      <button type="button" class="ns-btn ns-btn-primary" (click)="showTopUp.set(true)">
+        <i class="fa-solid fa-plus"></i> Top Up
+      </button>
+      @if (session.isProviderMode()) {
+        <button type="button" class="ns-btn ns-btn-secondary" (click)="showPayout.set(true)">
+          <i class="fa-solid fa-money-bill-transfer"></i> Request Payout
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (session.isProviderMode()) {
+    <div class="ns-card section-card">
+      <h4>Stripe Connect</h4>
+      @if (connectReady()) {
+        <p class="muted">Your payout account is connected.</p>
+        <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="openStripeDashboard()">
+          <i class="fa-brands fa-stripe"></i> Open Stripe Dashboard
+        </button>
+      } @else {
+        <p class="muted">Connect a Stripe account to receive payouts.</p>
+        <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" [disabled]="busy()" (click)="connectOnboard()">
+          <i class="fa-brands fa-stripe"></i> Set Up Payouts
+        </button>
+      }
+    </div>
+  }
+
+  <div class="ns-section-header section-gap">
+    <div class="ns-section-title">Transactions</div>
+  </div>
+  @if (transactions().length === 0 && !loading()) {
+    <div class="ns-empty">
+      <i class="fa-solid fa-receipt"></i>
+      <p>No transactions yet.</p>
+    </div>
+  }
+  <div class="list">
+    @for (t of transactions(); track t.id) {
+      <div class="ns-card row">
+        <div class="row-body">
+          <strong>{{ t.description || t.transactionType }}</strong>
+          <span class="muted">{{ t.createdAt | date:'medium' }} · {{ t.status }}</span>
+        </div>
+        <strong [class.credit]="isCredit(t)" [class.debit]="!isCredit(t)">
+          {{ isCredit(t) ? '+' : '-' }}{{ (t.amount < 0 ? -t.amount : t.amount) | currency: currency() }}
+        </strong>
+      </div>
+    }
+  </div>
+
+  @if ((wallet()?.payoutRequests || []).length > 0) {
+    <div class="ns-section-header section-gap">
+      <div class="ns-section-title">Payout Requests</div>
+    </div>
+    <div class="list">
+      @for (p of wallet()!.payoutRequests; track p.id) {
+        <div class="ns-card row">
+          <div class="row-body">
+            <strong>{{ p.amount | currency: currency() }}</strong>
+            <span class="muted">{{ p.createdAt | date:'medium' }}</span>
+          </div>
+          <span class="ns-badge ns-badge-info">{{ p.status }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  @if (refunds().length > 0) {
+    <div class="ns-section-header section-gap">
+      <div class="ns-section-title">Refund Requests</div>
+    </div>
+    <div class="list">
+      @for (r of refunds(); track r.id) {
+        <div class="ns-card row">
+          <div class="row-body">
+            <strong>{{ r.amount | currency: r.currency }}</strong>
+            <span class="muted">{{ r.reason }}</span>
+            @if (r.adminNotes) {
+              <span class="muted">Admin: {{ r.adminNotes }}</span>
+            }
+          </div>
+          <span class="ns-badge ns-badge-warning">{{ r.status }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (showPayout()) {
+  <div class="ns-modal-backdrop" (click)="showPayout.set(false)">
+    <div class="ns-modal" (click)="$event.stopPropagation()">
+      <h3>Request Payout</h3>
+      <p class="muted">Available: {{ balance() | currency: currency() }}</p>
+      <div class="ns-field">
+        <label class="ns-label">Amount</label>
+        <input class="ns-input" type="number" min="1" step="0.01" [ngModel]="payoutAmount()" (ngModelChange)="payoutAmount.set($event)" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="ns-btn ns-btn-ghost" (click)="showPayout.set(false)">Cancel</button>
+        <button type="button" class="ns-btn ns-btn-primary" [disabled]="busy()" (click)="requestPayout()">Submit</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (showTopUp()) {
+  <div class="ns-modal-backdrop" (click)="showTopUp.set(false)">
+    <div class="ns-modal" (click)="$event.stopPropagation()">
+      <h3>Top Up Wallet</h3>
+      <div class="ns-field">
+        <label class="ns-label">Amount</label>
+        <input class="ns-input" type="number" min="1" step="0.01" [ngModel]="topUpAmount()" (ngModelChange)="topUpAmount.set($event)" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="ns-btn ns-btn-ghost" (click)="showTopUp.set(false)">Cancel</button>
+        <button type="button" class="ns-btn ns-btn-primary" [disabled]="busy()" (click)="startTopUp()">Continue</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (paymentConfig(); as cfg) {
+  <ns-stripe-modal
+    title="Top Up Wallet"
+    [config]="cfg"
+    [amount]="paymentAmount()"
+    (paid)="onPaid()"
+    (cancelled)="paymentConfig.set(null)" />
+}

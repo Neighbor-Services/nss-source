@@ -1,0 +1,102 @@
+.center-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.center-intro {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.center-icon-wrap {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--primary-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.center-icon {
+  font-size: 26px;
+  color: var(--secondary);
+}
+
+.center-title {
+  margin: 0 0 4px;
+  font-size: 19px;
+}
+
+.center-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.category-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.category-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.reasons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.reason-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reason-btn:hover {
+  border-color: var(--secondary);
+}
+
+.reason-btn i {
+  font-size: 20px;
+  color: var(--secondary);
+}
+
+.reason-active {
+  background: var(--primary-soft);
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.reason-active i {
+  color: var(--secondary);
+}
+
+.dispute-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.description-area {
+  min-height: 110px;
+}

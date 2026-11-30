@@ -1,0 +1,66 @@
+<div class="ns-narrow">
+  <div class="ns-section-header">
+    <div class="ns-section-title">Dispute Details</div>
+    <a routerLink="/dispute" class="ns-btn ns-btn-ghost ns-btn-sm">
+      <i class="fa-solid fa-arrow-left"></i> Back to Disputes
+    </a>
+  </div>
+
+  @if (loading()) {
+    <div class="ns-skeleton detail-skeleton"></div>
+  } @else if (dispute(); as d) {
+    <div class="ns-card dispute-card">
+      <div class="dispute-top">
+        <div>
+          <span class="ns-badge" [class]="statusBadgeClass(d.status)">{{ d.status }}</span>
+          <h2 class="dispute-title">{{ d.reason }}</h2>
+          <div class="dispute-date">Opened on {{ d.createdAt | date:'medium' }}</div>
+        </div>
+        <div class="dispute-icon-wrap">
+          <i class="fa-solid fa-scale-balanced dispute-icon"></i>
+        </div>
+      </div>
+
+      <div class="dispute-section">
+        <label class="section-label">Case Description & Claims</label>
+        <p class="section-content">{{ d.description }}</p>
+      </div>
+
+      @if (d.appointment) {
+        <div class="dispute-meta-item">
+          <span class="meta-label">Associated Appointment:</span>
+          <span class="meta-value">{{ d.appointment }}</span>
+        </div>
+      }
+
+      @if (d.defendant) {
+        <div class="dispute-meta-item">
+          <span class="meta-label">Counterparty ID:</span>
+          <span class="meta-value">{{ d.defendant }}</span>
+        </div>
+      }
+
+      @if (d.resolutionNotes) {
+        <div class="ns-card resolution-card">
+          <div class="resolution-title">
+            <i class="fa-solid fa-gavel"></i> Mediator Resolution Notes
+          </div>
+          <p class="resolution-text">{{ d.resolutionNotes }}</p>
+        </div>
+      }
+
+      @if (d.evidenceUrl) {
+        <div class="evidence-box">
+          <a [href]="d.evidenceUrl" target="_blank" rel="noopener" class="ns-btn ns-btn-secondary ns-btn-sm">
+            <i class="fa-solid fa-paperclip"></i> View Attached Evidence Document
+          </a>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="ns-empty">
+      <i class="fa-solid fa-scale-unbalanced"></i>
+      <p>Dispute record not found or inaccessible.</p>
+    </div>
+  }
+</div>
