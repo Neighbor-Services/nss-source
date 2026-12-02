@@ -5,6 +5,7 @@
 #   1. Backend Go Cluster (Multi-Instance Systemd & Nginx Load Balancer)
 #   2. Public Website SPA (Angular Build & Nginx Hosting)
 #   3. Admin Operations Portal SPA (Angular Build & Nginx Hosting)
+#   4. Web App PWA (nsapp-web Angular Build & Nginx Hosting)
 #
 # Usage: sudo bash deploy-all.sh
 # ==============================================================================
@@ -35,10 +36,11 @@ echo -e "${BLUE}================================================================
 echo -e "${CYAN}${BOLD}   NEIGHBOR SERVICE (NSA) - FULL-STACK PRODUCTION DEPLOYMENT   ${NC}"
 echo -e "${BLUE}================================================================${NC}"
 echo ""
-echo -e "${YELLOW}This master orchestrator will deploy all 3 production components:${NC}"
+echo -e "${YELLOW}This master orchestrator will deploy all 4 production components:${NC}"
 echo -e "   1. ${BOLD}Backend Go Cluster${NC}      (Multi-Instance API on https://api.neighborservice.com)"
 echo -e "   2. ${BOLD}Public Website SPA${NC}      (Landing & Web App on https://neighborservice.com)"
 echo -e "   3. ${BOLD}Admin Operations Portal${NC} (Command Center on https://admin.neighborservice.com)"
+echo -e "   4. ${BOLD}Web App PWA (nsapp-web)${NC} (Client & Pro App on https://app.neighborservice.com)"
 echo ""
 read -p "Do you want to proceed with full-stack production deployment? (y/n) [default: y]: " CONFIRM_DEPLOY
 CONFIRM_DEPLOY=${CONFIRM_DEPLOY:-y}
@@ -52,21 +54,27 @@ START_TIME=$(date +%s)
 
 echo ""
 echo -e "${BLUE}================================================================${NC}"
-echo -e "${CYAN}${BOLD}>>> STEP 1 / 3: Deploying Production Backend Cluster...${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 1 / 4: Deploying Production Backend Cluster...${NC}"
 echo -e "${BLUE}================================================================${NC}"
 bash "$SCRIPT_DIR/deploy-backend.sh"
 
 echo ""
 echo -e "${BLUE}================================================================${NC}"
-echo -e "${CYAN}${BOLD}>>> STEP 2 / 3: Deploying Production Public Website...${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 2 / 4: Deploying Production Public Website...${NC}"
 echo -e "${BLUE}================================================================${NC}"
 bash "$SCRIPT_DIR/deploy-frontend.sh"
 
 echo ""
 echo -e "${BLUE}================================================================${NC}"
-echo -e "${CYAN}${BOLD}>>> STEP 3 / 3: Deploying Production Admin Portal...${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 3 / 4: Deploying Production Admin Portal...${NC}"
 echo -e "${BLUE}================================================================${NC}"
 bash "$SCRIPT_DIR/deploy-admin-frontend.sh"
+
+echo ""
+echo -e "${BLUE}================================================================${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 4 / 4: Deploying Production Web App (nsapp-web)...${NC}"
+echo -e "${BLUE}================================================================${NC}"
+bash "$SCRIPT_DIR/deploy-nsapp-web.sh"
 
 END_TIME=$(date +%s)
 DURATION=$((END_TIME - START_TIME))
@@ -84,6 +92,7 @@ echo ""
 echo -e "${BOLD}Production Service Summary:${NC}"
 echo -e "  🌐 ${CYAN}Public Website:${NC}      https://neighborservice.com"
 echo -e "  🛡️ ${CYAN}Admin Portal:${NC}        https://admin.neighborservice.com"
+echo -e "  📱 ${CYAN}Web App (PWA):${NC}       https://app.neighborservice.com"
 echo -e "  ⚡ ${CYAN}API Gateway:${NC}         https://api.neighborservice.com"
 echo ""
 echo -e "${BOLD}Management Commands:${NC}"

@@ -1,59 +1,61 @@
 <div class="ns-container">
-  <div class="ns-hero" style="margin-bottom: 18px;">
-    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
-      <i class="fa-solid fa-list-check"></i> My Projects
-    </span>
-    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">My Service Requests</h1>
-    <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Manage your open, active, and completed service requests.</p>
-  </div>
-  <div class="ns-section-header">
-    <div class="ns-section-title">My Service Requests</div>
-    <a routerLink="/new-request" class="ns-btn ns-btn-primary ns-btn-sm">
-      <i class="fa-solid fa-plus"></i> New Request
-    </a>
+  <div class="ns-hero" style="margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+      <div>
+        <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+          <i class="fa-solid fa-list-check"></i> My Projects ({{ filtered().length }})
+        </span>
+        <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px; color: #fff;">My Service Requests</h1>
+        <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Manage your open, active, and completed service requests.</p>
+      </div>
+      <a routerLink="/new-request" class="ns-btn ns-btn-sm" style="background: #fff; color: #5E17EB; font-weight: 800;">
+        <i class="fa-solid fa-plus"></i> New Request
+      </a>
+    </div>
   </div>
 
-  <div class="ns-chips u-margin-bottom-18px">
+  <div class="ns-chips" style="margin-bottom: 18px;">
     @for (t of ['ALL', 'OPEN', 'ACTIVE', 'COMPLETED']; track t) {
       <button type="button" class="ns-chip" [class.active]="tab() === t" (click)="tab.set(t)">{{ t }}</button>
     }
   </div>
 
   @if (loading()) {
-    <div class="ns-skeleton u-height-180px"></div>
+    <div class="ns-skeleton" style="height: 180px;"></div>
   } @else if (filtered().length === 0) {
     <div class="ns-empty">
       <i class="fa-solid fa-clipboard-list"></i>
       <p>No service requests under {{ tab() }}.</p>
-      <a routerLink="/new-request" class="ns-btn ns-btn-primary ns-btn-sm u-margin-top-12px">Create Request</a>
+      <a routerLink="/new-request" class="ns-btn ns-btn-primary ns-btn-sm" style="margin-top: 12px;">Create Request</a>
     </div>
   } @else {
     <div class="ns-grid-2">
       @for (item of filtered(); track item.request.id) {
-        <div class="ns-card">
-          <div class="u-display-flex-justify-content-space-bet-fbf9">
-            <span class="ns-badge" [class]="item.request.done ? 'ns-badge-success' : (item.request.approved ? 'ns-badge-info' : 'ns-badge-primary')">
-              {{ item.request.status }}
-            </span>
-            @if (item.request.price) {
-              <strong>{{ item.request.price | currency:'USD' }}</strong>
-            }
+        <div class="ns-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+          <div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
+              <span class="ns-badge" [class]="item.request.done ? 'ns-badge-success' : (item.request.approved ? 'ns-badge-info' : 'ns-badge-primary')">
+                {{ item.request.status }}
+              </span>
+              <span style="font-size: 12px; color: var(--text-hint);">{{ item.request.createdAt | date:'mediumDate' }}</span>
+            </div>
+            <h3 style="font-size: 17px; margin: 0 0 6px;">{{ item.request.title }}</h3>
+            <p style="font-size: 13.5px; color: var(--text-secondary); margin: 0 0 10px; line-height: 1.5;">
+              {{ item.request.description }}
+            </p>
+            <div style="font-size: 12px; color: var(--text-hint);">
+              <i class="fa-solid fa-users"></i> {{ item.request.proposalsCount }} specialist proposal(s)
+            </div>
           </div>
-          <h3 class="u-font-size-17px">{{ item.request.title }}</h3>
-          <p class="u-font-size-13-5px-color-var-text-second-8353">
-            {{ item.request.description }}
-          </p>
-          <div class="u-font-size-12px-color-var-text-hint-mar-4176">
-            {{ item.request.proposalsCount }} specialist proposal(s) · {{ item.request.createdAt | date:'mediumDate' }}
-          </div>
-          <div class="u-display-flex-gap-8px-flex-wrap-wrap">
+
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--glass-border);">
             <a [routerLink]="['/requests', item.request.id]" class="ns-btn ns-btn-primary ns-btn-sm">
-              View Details & Quotes
+              View Details &amp; Quotes
             </a>
             @if (!item.request.done) {
               <a [routerLink]="['/edit-request', item.request.id]" class="ns-btn ns-btn-secondary ns-btn-sm">Edit</a>
               <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="remove(item.request.id!)">
-                <i class="fa-solid fa-trash u-color-var-danger"></i>
+                <i class="fa-solid fa-trash" style="color: var(--danger);"></i>
               </button>
             }
           </div>
@@ -62,4 +64,3 @@
     </div>
   }
 </div>
-

@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { NotificationUseCases } from '../../../../core/usecases/domain.usecases';
@@ -17,11 +17,25 @@ export class NotificationsPageComponent implements OnInit {
   private readonly notifUC = inject(NotificationUseCases);
   private readonly router = inject(Router);
 
+  readonly activeTab = signal<'ALL' | 'UNREAD' | 'APPOINTMENT' | 'PAYMENT'>('ALL');
+  readonly selectedNotif = signal<AppNotification | null>(null);
+
   readonly visibleNotifications = computed(() => {
     const all = this.session.notifications();
-    if (this.session.isProviderMode()) return all;
-    return all.filter((n) => n.notificationType !== 'BROADCAST_REQUEST');
+    const base = this.session.isProviderMode()
+      ? all
+      : all.filter((n) => n.notificationType !== 'BROADCAST_REQUEST');
+
+    const tab = this.activeTab();
+    if (tab === 'UNREAD') return base.filter((n) => !n.isRead);
+    if (tab === 'APPOINTMENT') return base.filter((n) => (n.notificationType || '').toUpperCase().includes('APPOINTMENT') || (n.notificationType || '').toUpperCase().includes('REQUEST'));
+    if (tab === 'PAYMENT') return base.filter((n) => (n.notificationType || '').toUpperCase().includes('PAYMENT') || (n.notificationType || '').toUpperCase().includes('PAYOUT') || (n.notificationType || '').toUpperCase().includes('REFUND'));
+    return base;
   });
+
+  readonly unreadCount = computed(() =>
+    this.session.notifications().filter((n) => !n.isRead).length
+  );
 
   ngOnInit(): void {
     this.session.refreshNotifications();
@@ -39,6 +53,11 @@ export class NotificationsPageComponent implements OnInit {
         next: () => this.session.refreshNotifications()
       });
     }
+    this.selectedNotif.set(n);
+  }
+
+  navigateFromNotification(n: AppNotification): void {
+    this.selectedNotif.set(null);
     const d = n.data || {};
     if (d['appointment_id']) {
       this.router.navigate([this.session.isProviderMode() ? '/provider-appointments' : '/seeker-appointment-list']);

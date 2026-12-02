@@ -1,16 +1,15 @@
 <div class="ns-narrow">
   <div class="ns-hero" style="margin-bottom: 18px;">
-    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+      <div>
+        <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
       <i class="fa-solid fa-file-shield"></i> Case Details
     </span>
     <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Dispute Details</h1>
     <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Review timeline, evidence, and resolution updates.</p>
-  </div>
-  <div class="ns-section-header">
-    <div class="ns-section-title">Dispute Details</div>
-    <a routerLink="/dispute" class="ns-btn ns-btn-ghost ns-btn-sm">
-      <i class="fa-solid fa-arrow-left"></i> Back to Disputes
-    </a>
+      </div>
+      <a routerLink="/dispute" class="ns-btn ns-btn-sm" style="background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28);"><i class="fa-solid fa-arrow-left"></i> Back to Disputes</a>
+    </div>
   </div>
 
   @if (loading()) {

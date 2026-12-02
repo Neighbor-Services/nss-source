@@ -1,46 +1,61 @@
-<div class="ns-narrow">
-  <div class="ns-hero" style="margin-bottom: 18px;">
-    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
-      <i class="fa-solid fa-bell"></i> Alerts & Updates
-    </span>
-    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Notifications</h1>
-    <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Stay up to date on proposals, bookings, and payments.</p>
+<div class="ns-container">
+  <div class="ns-hero" style="margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+      <div>
+        <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+          <i class="fa-solid fa-bell"></i> Alerts &amp; Updates ({{ unreadCount() }} unread)
+        </span>
+        <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px; color: #fff;">Notifications</h1>
+        <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Stay up to date on proposals, bookings, and direct payments.</p>
+      </div>
+      @if (unreadCount() > 0) {
+        <button type="button" class="ns-btn ns-btn-sm" style="background: #fff; color: #5E17EB; font-weight: 800;" (click)="markAllRead()">
+          <i class="fa-solid fa-check-double"></i> Mark All Read
+        </button>
+      }
+    </div>
   </div>
-  <div class="ns-section-header">
-    <div class="ns-section-title">Notifications</div>
-    @if (visibleNotifications().length > 0) {
-      <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="markAllRead()">
-        <i class="fa-solid fa-check-double"></i> Mark All Read
-      </button>
-    }
+
+  <!-- Filter Tabs -->
+  <div class="ns-chips" style="margin-bottom: 18px;">
+    <button type="button" class="ns-chip" [class.active]="activeTab() === 'ALL'" (click)="activeTab.set('ALL')">All</button>
+    <button type="button" class="ns-chip" [class.active]="activeTab() === 'UNREAD'" (click)="activeTab.set('UNREAD')">Unread ({{ unreadCount() }})</button>
+    <button type="button" class="ns-chip" [class.active]="activeTab() === 'APPOINTMENT'" (click)="activeTab.set('APPOINTMENT')">Bookings &amp; Jobs</button>
+    <button type="button" class="ns-chip" [class.active]="activeTab() === 'PAYMENT'" (click)="activeTab.set('PAYMENT')">Payments</button>
   </div>
 
   @if (visibleNotifications().length === 0) {
     <div class="ns-empty">
       <i class="fa-solid fa-bell-slash"></i>
-      <p>You're all caught up! No notifications yet.</p>
+      <p>You're all caught up! No notifications in this view.</p>
     </div>
   } @else {
-    <div class="u-display-flex-flex-direction-column-gap-459f">
+    <div style="display: flex; flex-direction: column; gap: 12px;">
       @for (n of visibleNotifications(); track n.id) {
         <div
           class="ns-card ns-card-interactive"
-          [class.sd-2-on]="!n.isRead" [class.sd-2-off]="!(!n.isRead)"
-          (click)="openNotification(n)">
-          <div class="u-display-flex-justify-content-space-bet-be11">
-            <div class="u-display-flex-gap-12px-align-items-flex-e940">
-              <div class="u-width-38px-height-38px-border-radius-1-6a1a">
+          [style.border-color]="!n.isRead ? 'var(--secondary)' : ''"
+          (click)="openNotification(n)"
+        >
+          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;">
+            <div style="display: flex; gap: 12px; align-items: flex-start; flex: 1; min-width: 0;">
+              <div style="width: 40px; height: 40px; border-radius: 12px; background: var(--primary-soft); color: var(--secondary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
                 <i class="fa-solid fa-bell"></i>
               </div>
-              <div>
-                <div class="u-font-weight-700-font-size-14-5px">{{ n.title }}</div>
-                <p class="u-font-size-13-5px-color-var-text-second-8ef0">{{ n.message }}</p>
-                <div class="u-font-size-11-5px-color-var-text-hint-m-1c75">{{ n.createdAt | date:'medium' }}</div>
+              <div style="flex: 1; min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                  <span class="ns-badge ns-badge-primary" style="font-size: 10px;">{{ n.notificationType || 'SYSTEM' }}</span>
+                  @if (!n.isRead) {
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--secondary); display: inline-block;"></span>
+                  }
+                </div>
+                <strong style="display: block; font-size: 15px; margin-bottom: 2px;">{{ n.title }}</strong>
+                <p style="font-size: 13px; color: var(--text-secondary); margin: 0; line-height: 1.5;">{{ n.message }}</p>
               </div>
             </div>
-            @if (!n.isRead) {
-              <span class="ns-badge ns-badge-primary">New</span>
-            }
+            <span style="font-size: 11.5px; color: var(--text-hint); white-space: nowrap;">
+              {{ n.createdAt | date:'MMM dd, h:mm a' }}
+            </span>
           </div>
         </div>
       }
@@ -48,3 +63,23 @@
   }
 </div>
 
+@if (selectedNotif(); as detail) {
+  <div class="ns-modal-backdrop" (click)="selectedNotif.set(null)">
+    <div class="ns-modal" (click)="$event.stopPropagation()">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span class="ns-badge ns-badge-primary">{{ detail.notificationType || 'ALERT' }}</span>
+        <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="selectedNotif.set(null)">&times;</button>
+      </div>
+      <h3 style="margin: 0 0 8px;">{{ detail.title }}</h3>
+      <p style="color: var(--text-secondary); line-height: 1.6; margin: 0 0 18px;">{{ detail.message }}</p>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="ns-btn ns-btn-ghost" (click)="selectedNotif.set(null)">Close</button>
+        @if (detail.data && (detail.data['appointment_id'] || detail.data['request_id'] || detail.data['dispute_id'] || detail.data['sender_id'])) {
+          <button type="button" class="ns-btn ns-btn-primary" (click)="navigateFromNotification(detail)">
+            View Details &rarr;
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}

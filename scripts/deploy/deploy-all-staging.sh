@@ -5,6 +5,7 @@
 #   1. Staging Backend Go API Server (Port 8001 / Staging DB)
 #   2. Staging Public Website SPA (Angular Build & Nginx Hosting)
 #   3. Staging Admin Operations Portal SPA (Angular Build & Nginx Hosting)
+#   4. Staging Web App PWA (nsapp-web Angular Build & Nginx Hosting)
 #
 # Usage: sudo bash deploy-all-staging.sh
 # ==============================================================================
@@ -32,10 +33,11 @@ echo -e "${BLUE}================================================================
 echo -e "${CYAN}${BOLD}    NEIGHBOR SERVICE (NSA) - FULL-STACK STAGING DEPLOYMENT      ${NC}"
 echo -e "${BLUE}================================================================${NC}"
 echo ""
-echo -e "${YELLOW}This master orchestrator will deploy all 3 staging components:${NC}"
+echo -e "${YELLOW}This master orchestrator will deploy all 4 staging components:${NC}"
 echo -e "   1. ${BOLD}Staging Backend API${NC}     (https://staging-api.neighborservice.com on port 8001)"
 echo -e "   2. ${BOLD}Staging Public Website${NC}  (https://staging.neighborservice.com)"
 echo -e "   3. ${BOLD}Staging Admin Portal${NC}    (https://staging-admin.neighborservice.com)"
+echo -e "   4. ${BOLD}Staging Web App PWA${NC}     (https://staging-app.neighborservice.com)"
 echo ""
 read -p "Do you want to proceed with full-stack staging deployment? (y/n) [default: y]: " CONFIRM_DEPLOY
 CONFIRM_DEPLOY=${CONFIRM_DEPLOY:-y}
@@ -49,21 +51,27 @@ START_TIME=$(date +%s)
 
 echo ""
 echo -e "${BLUE}================================================================${NC}"
-echo -e "${CYAN}${BOLD}>>> STEP 1 / 3: Deploying Staging Backend API...${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 1 / 4: Deploying Staging Backend API...${NC}"
 echo -e "${BLUE}================================================================${NC}"
 bash "$SCRIPT_DIR/deploy-backend-staging.sh"
 
 echo ""
 echo -e "${BLUE}================================================================${NC}"
-echo -e "${CYAN}${BOLD}>>> STEP 2 / 3: Deploying Staging Public Website...${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 2 / 4: Deploying Staging Public Website...${NC}"
 echo -e "${BLUE}================================================================${NC}"
 bash "$SCRIPT_DIR/deploy-frontend-staging.sh"
 
 echo ""
 echo -e "${BLUE}================================================================${NC}"
-echo -e "${CYAN}${BOLD}>>> STEP 3 / 3: Deploying Staging Admin Portal...${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 3 / 4: Deploying Staging Admin Portal...${NC}"
 echo -e "${BLUE}================================================================${NC}"
 bash "$SCRIPT_DIR/deploy-admin-frontend-staging.sh"
+
+echo ""
+echo -e "${BLUE}================================================================${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 4 / 4: Deploying Staging Web App (nsapp-web)...${NC}"
+echo -e "${BLUE}================================================================${NC}"
+bash "$SCRIPT_DIR/deploy-nsapp-web-staging.sh"
 
 END_TIME=$(date +%s)
 DURATION=$((END_TIME - START_TIME))
@@ -81,6 +89,7 @@ echo ""
 echo -e "${BOLD}Staging Service Summary:${NC}"
 echo -e "  🌐 ${CYAN}Staging Website:${NC}     https://staging.neighborservice.com"
 echo -e "  🛡️ ${CYAN}Staging Admin:${NC}       https://staging-admin.neighborservice.com"
+echo -e "  📱 ${CYAN}Staging Web App:${NC}     https://staging-app.neighborservice.com"
 echo -e "  ⚡ ${CYAN}Staging API:${NC}         https://staging-api.neighborservice.com"
 echo ""
 echo -e "${BOLD}Management Commands:${NC}"

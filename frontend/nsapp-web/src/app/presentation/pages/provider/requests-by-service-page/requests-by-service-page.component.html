@@ -1,19 +1,15 @@
 <div class="ns-container">
   <div class="ns-hero" style="margin-bottom: 18px;">
-    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+      <div>
+        <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
       <i class="fa-solid fa-layer-group"></i> Filtered Leads
     </span>
     <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Requests by Service</h1>
     <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">View open client requests matching a specific trade.</p>
-  </div>
-  <div class="ns-section-header">
-    <div>
-      <div class="service-pill">SPECIALIST RADAR</div>
-      <h2 class="ns-section-title">Open Client Requests: {{ serviceName() }}</h2>
+      </div>
+      <a routerLink="/provider-more-requests" class="ns-btn ns-btn-sm" style="background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28);"><i class="fa-solid fa-arrow-left"></i> All Requests</a>
     </div>
-    <a routerLink="/provider-more-requests" class="ns-btn ns-btn-ghost ns-btn-sm">
-      <i class="fa-solid fa-arrow-left"></i> All Requests
-    </a>
   </div>
 
   @if (loading()) {
@@ -48,7 +44,7 @@
               <span><i class="fa-solid fa-location-dot"></i> {{ item.request.address || item.seeker?.city }}</span>
             }
             @if (item.request.isFunded) {
-              <span class="funded-pill"><i class="fa-solid fa-shield-halved"></i> Escrow Funded</span>
+              <span class="funded-pill"><i class="fa-solid fa-circle-check"></i> Paid</span>
             }
           </div>
 

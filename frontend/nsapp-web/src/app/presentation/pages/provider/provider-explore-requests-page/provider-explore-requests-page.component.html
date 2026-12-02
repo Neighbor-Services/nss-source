@@ -3,11 +3,8 @@
     <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
       <i class="fa-solid fa-compass"></i> Marketplace Leads
     </span>
-    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Explore Client Requests</h1>
+    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">{{ isTargeted() ? 'Direct Client Inquiries' : 'Explore Open Client Requests' }}</h1>
     <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Browse open local jobs and send tailored proposals.</p>
-  </div>
-  <div class="ns-section-header">
-    <div class="ns-section-title">{{ isTargeted() ? 'Direct Client Inquiries' : 'Explore Open Client Requests' }}</div>
   </div>
 
   @if (true) {
@@ -41,7 +38,7 @@
       </div>
       <div class="u-display-flex-justify-content-space-bet-5155">
         <label class="u-display-inline-flex-align-items-center-ed40">
-          <input type="checkbox" [ngModel]="fundedOnly()" (ngModelChange)="fundedOnly.set($event)" /> Funded Escrow Jobs Only
+          <input type="checkbox" [ngModel]="fundedOnly()" (ngModelChange)="fundedOnly.set($event)" /> Paid Jobs Only
         </label>
         <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="load()">Refresh Leads</button>
       </div>

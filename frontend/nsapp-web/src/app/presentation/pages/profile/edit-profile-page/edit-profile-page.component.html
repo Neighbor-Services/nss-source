@@ -1,83 +1,107 @@
-<div class="ns-narrow">
-  <div class="ns-hero" style="margin-bottom: 18px;">
-    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
-      <i class="fa-solid fa-user-pen"></i> Account Details
-    </span>
-    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Edit Profile</h1>
-    <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Update your personal info, bio, location, and contact details.</p>
-  </div>
-  <div class="ns-section-header">
-    <div class="ns-section-title">Edit Personal & Business Profile</div>
-    <a routerLink="/profile" class="ns-btn ns-btn-ghost ns-btn-sm">Back to Profile</a>
-  </div>
-
-  <form class="ns-card" (ngSubmit)="save()">
-    <div class="u-display-flex-align-items-center-gap-16-4434">
-      <img [src]="previewUrl() || session.profile()?.profilePictureUrl || '/images/person.png'" alt="Avatar" class="ns-avatar ns-avatar-lg" />
+<div class="ns-container">
+  <div class="ns-hero" style="margin-bottom: 22px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
       <div>
-        <label class="ns-label u-display-block-margin-bottom-6px">Update Avatar</label>
-        <input class="u-font-size-13px" type="file" accept="image/*" (change)="onFile($event)" />
+        <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+          <i class="fa-solid fa-user-pen"></i> Account Details
+        </span>
+        <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Edit Profile</h1>
+        <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Update your photo, personal details, bio, and service address.</p>
+      </div>
+      <a routerLink="/profile" class="ns-btn ns-btn-sm" style="background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28);">
+        <i class="fa-solid fa-arrow-left"></i> Back to Profile
+      </a>
+    </div>
+  </div>
+
+  <form (ngSubmit)="save()" style="display: flex; flex-direction: column; gap: 18px;">
+    <!-- Avatar Card (Matches Flutter EditProfilePage) -->
+    <div class="ns-card" style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+      <label style="position: relative; cursor: pointer; display: inline-block;">
+        <input type="file" accept="image/*" hidden (change)="onFile($event)" />
+        <img
+          [src]="previewUrl() || session.profile()?.profilePictureUrl || '/images/person.png'"
+          alt="Avatar"
+          style="width: 84px; height: 84px; border-radius: 24px; object-fit: cover; border: 2px solid var(--glass-border-strong);"
+        />
+        <span style="position: absolute; bottom: -4px; right: -4px; width: 28px; height: 28px; border-radius: 50%; background: var(--brand-gradient); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; border: 2px solid var(--bg-card);">
+          <i class="fa-solid fa-camera"></i>
+        </span>
+      </label>
+      <div>
+        <h3 style="margin: 0 0 4px; font-size: 16px;">Profile Photo</h3>
+        <p style="margin: 0 0 10px; font-size: 13px; color: var(--text-secondary);">Tap the avatar or choose an image file to update your photo.</p>
+        <input class="ns-input" type="file" accept="image/*" (change)="onFile($event)" />
       </div>
     </div>
 
-    <div class="ns-grid-2">
-      <div class="ns-field">
-        <label class="ns-label">First Name</label>
-        <input class="ns-input" [ngModel]="firstName()" (ngModelChange)="firstName.set($event)" name="firstName" required />
+    <!-- Personal Details Card -->
+    <div class="ns-card">
+      <h3 style="margin: 0 0 16px; font-size: 16px;">Personal Information</h3>
+      <div class="ns-grid-2">
+        <div class="ns-field">
+          <label class="ns-label">First Name *</label>
+          <input class="ns-input" [ngModel]="firstName()" (ngModelChange)="firstName.set($event)" name="firstName" required />
+        </div>
+        <div class="ns-field">
+          <label class="ns-label">Last Name *</label>
+          <input class="ns-input" [ngModel]="lastName()" (ngModelChange)="lastName.set($event)" name="lastName" required />
+        </div>
       </div>
-      <div class="ns-field">
-        <label class="ns-label">Last Name</label>
-        <input class="ns-input" [ngModel]="lastName()" (ngModelChange)="lastName.set($event)" name="lastName" required />
+
+      <div class="ns-grid-2">
+        <div class="ns-field">
+          <label class="ns-label">Phone Number</label>
+          <input class="ns-input" [ngModel]="phone()" (ngModelChange)="phone.set($event)" name="phone" placeholder="+1 (555) 000-0000" />
+        </div>
+        <div class="ns-field">
+          <label class="ns-label">Date of Birth</label>
+          <input type="date" class="ns-input" [ngModel]="dateOfBirth()" (ngModelChange)="dateOfBirth.set($event)" name="dob" />
+        </div>
+      </div>
+
+      <div class="ns-field" style="margin-bottom: 0;">
+        <label class="ns-label">Bio / Overview</label>
+        <textarea class="ns-textarea" rows="3" [ngModel]="bio()" (ngModelChange)="bio.set($event)" name="bio" placeholder="Tell clients or providers about yourself..."></textarea>
       </div>
     </div>
 
-    <div class="ns-grid-2">
-      <div class="ns-field">
-        <label class="ns-label">Phone</label>
-        <input class="ns-input" [ngModel]="phone()" (ngModelChange)="phone.set($event)" name="phone" />
-      </div>
-      <div class="ns-field">
-        <label class="ns-label">Date of Birth</label>
-        <input type="date" class="ns-input" [ngModel]="dateOfBirth()" (ngModelChange)="dateOfBirth.set($event)" name="dob" />
-      </div>
-    </div>
-
-    <div class="ns-field">
-      <label class="ns-label">Bio / Overview</label>
-      <textarea class="ns-textarea" [ngModel]="bio()" (ngModelChange)="bio.set($event)" name="bio" placeholder="Tell clients or providers about yourself..."></textarea>
-    </div>
-
-    <div class="ns-field">
-      <div class="u-display-flex-justify-content-space-bet-510e">
-        <label class="ns-label">Street Address</label>
-        <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="detectGps()">
+    <!-- Location Card -->
+    <div class="ns-card">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <h3 style="margin: 0; font-size: 16px;">Location &amp; Address</h3>
+        <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="detectGps()">
           <i class="fa-solid fa-location-crosshairs"></i> Use Current GPS
         </button>
       </div>
-      <input class="ns-input" [ngModel]="address()" (ngModelChange)="address.set($event)" name="address" />
+
+      <div class="ns-field">
+        <label class="ns-label">Street Address</label>
+        <input class="ns-input" [ngModel]="address()" (ngModelChange)="address.set($event)" name="address" placeholder="123 Main St" />
+      </div>
+
+      <div class="ns-grid-3">
+        <div class="ns-field" style="margin-bottom: 0;">
+          <label class="ns-label">City</label>
+          <input class="ns-input" [ngModel]="city()" (ngModelChange)="city.set($event)" name="city" />
+        </div>
+        <div class="ns-field" style="margin-bottom: 0;">
+          <label class="ns-label">State</label>
+          <input class="ns-input" [ngModel]="state()" (ngModelChange)="state.set($event)" name="state" />
+        </div>
+        <div class="ns-field" style="margin-bottom: 0;">
+          <label class="ns-label">ZIP Code</label>
+          <input class="ns-input" [ngModel]="zipCode()" (ngModelChange)="zipCode.set($event)" name="zip" />
+        </div>
+      </div>
     </div>
 
-    <div class="ns-grid-3">
-      <div class="ns-field">
-        <label class="ns-label">City</label>
-        <input class="ns-input" [ngModel]="city()" (ngModelChange)="city.set($event)" name="city" />
-      </div>
-      <div class="ns-field">
-        <label class="ns-label">State</label>
-        <input class="ns-input" [ngModel]="state()" (ngModelChange)="state.set($event)" name="state" />
-      </div>
-      <div class="ns-field">
-        <label class="ns-label">ZIP Code</label>
-        <input class="ns-input" [ngModel]="zipCode()" (ngModelChange)="zipCode.set($event)" name="zip" />
-      </div>
-    </div>
-
-    <div class="u-display-flex-gap-10px-justify-content-c8e8">
+    <!-- Actions -->
+    <div style="display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;">
       <a routerLink="/profile" class="ns-btn ns-btn-ghost">Cancel</a>
       <button type="submit" class="ns-btn ns-btn-primary" [disabled]="saving()">
-        {{ saving() ? 'Saving...' : 'Save Changes' }}
+        <i class="fa-solid fa-check"></i> {{ saving() ? 'Saving...' : 'Save Changes' }}
       </button>
     </div>
   </form>
 </div>
-

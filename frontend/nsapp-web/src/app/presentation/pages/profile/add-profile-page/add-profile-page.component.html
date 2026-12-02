@@ -65,7 +65,7 @@
         <div class="ns-field">
           <label class="ns-label">Preferred Payment Mode</label>
           <select class="ns-select" [ngModel]="paymentMode()" (ngModelChange)="paymentMode.set($event)" name="paymentMode">
-            <option value="IN_APP">In-App Escrow Protection</option>
+            <option value="IN_APP">In-App Stripe Payment</option>
             <option value="ON_SITE">On-Site Direct Payment</option>
           </select>
         </div>

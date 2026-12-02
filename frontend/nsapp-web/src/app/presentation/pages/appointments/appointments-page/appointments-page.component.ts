@@ -180,13 +180,13 @@ export class AppointmentsManagerPageComponent implements OnInit {
     const amount = item.appointment.totalPrice || 100;
     this.paymentUC.fundAppointment(id, amount).subscribe({
       next: (config) => this.escrowSheet.set({ config, amount }),
-      error: (err) => this.toast.error(err?.error?.message || 'Unable to initialize Stripe escrow.')
+      error: (err) => this.toast.error(err?.error?.message || err?.error?.error || 'Unable to initialize Stripe payment.')
     });
   }
 
   onEscrowPaid(): void {
     this.escrowSheet.set(null);
-    this.toast.success('Appointment escrow funded!');
+    this.toast.success('Payment confirmed! Funds transferred to provider.');
     this.load();
   }
 

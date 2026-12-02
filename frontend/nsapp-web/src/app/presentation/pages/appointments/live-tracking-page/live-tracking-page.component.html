@@ -1,19 +1,15 @@
 <div class="ns-container">
   <div class="ns-hero" style="margin-bottom: 18px;">
-    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+      <div>
+        <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
       <i class="fa-solid fa-location-dot"></i> Live GPS Tracking
     </span>
     <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Live Arrival Tracking</h1>
     <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Follow real-time specialist location and arrival updates.</p>
-  </div>
-  <div class="ns-section-header">
-    <div>
-      <span class="ns-badge ns-badge-success"><i class="fa-solid fa-satellite"></i> Live WebSocket Telemetry</span>
-      <h2 class="u-margin-top-6px">{{ isProviderEnRoute() ? 'En-Route Turn-by-Turn Telemetry' : 'Live Specialist Arrival Tracker' }}</h2>
+      </div>
+      <a [routerLink]="isProviderEnRoute() ? '/provider-appointments' : '/seeker-appointment-list'" class="ns-btn ns-btn-sm" style="background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.28);">Back to Appointments</a>
     </div>
-    <a [routerLink]="isProviderEnRoute() ? '/provider-appointments' : '/seeker-appointment-list'" class="ns-btn ns-btn-ghost ns-btn-sm">
-      Back to Appointments
-    </a>
   </div>
 
   <div class="ns-card u-margin-bottom-18px">

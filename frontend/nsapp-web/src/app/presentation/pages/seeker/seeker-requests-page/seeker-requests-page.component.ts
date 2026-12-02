@@ -1,5 +1,5 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MarketplaceUseCases } from '../../../../core/usecases/domain.usecases';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -8,7 +8,7 @@ import { ServiceRequestItem } from '../../../../core/domain/entities/models';
 @Component({
   selector: 'ns-seeker-requests-page',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink],
   templateUrl: './seeker-requests-page.component.html',
   styleUrl: './seeker-requests-page.component.css'
 })

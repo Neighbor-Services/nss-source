@@ -1,49 +1,50 @@
 <div class="ns-container">
-  <div class="ns-hero" style="margin-bottom: 18px;">
-    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
-      <i class="fa-solid fa-screwdriver-wrench"></i> Trade Specialties
-    </span>
-    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Choose Your Services</h1>
-    <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Select the trade categories you offer to receive matching leads.</p>
-  </div>
-  <div class="ns-section-header">
-    <div>
-      <div class="ns-section-title">Select Your Trade Services</div>
-      <p class="u-font-size-13px-color-var-text-secondar-0324">
-        Selected {{ selectedIds().length }} / {{ maxAllowed() }} service(s) allowed on your tier
-      </p>
+  <div class="ns-hero" style="margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+      <div>
+        <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+          <i class="fa-solid fa-screwdriver-wrench"></i> Selected {{ selectedIds().length }} / {{ maxAllowed() }}
+        </span>
+        <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px; color: #fff;">Choose Your Services</h1>
+        <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Select the trade categories you offer to receive matching client leads.</p>
+      </div>
+      <button type="button" class="ns-btn ns-btn-sm" style="background: #fff; color: #5E17EB; font-weight: 800;" [disabled]="saving()" (click)="saveServices()">
+        <i class="fa-solid fa-check"></i> {{ saving() ? 'Saving...' : 'Save My Services' }}
+      </button>
     </div>
-    <button type="button" class="ns-btn ns-btn-primary" [disabled]="saving()" (click)="saveServices()">
-      {{ saving() ? 'Saving...' : 'Save My Services' }}
-    </button>
   </div>
 
-  <div class="ns-card u-margin-bottom-18px">
-    <input class="ns-input" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Filter catalog services..." />
+  <div class="ns-card" style="margin-bottom: 18px;">
+    <input class="ns-input" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Search trade services (e.g. Plumbing, Electrical, Tutoring)..." />
   </div>
 
   <div class="ns-grid-3">
     @for (svc of filtered(); track svc.id) {
       <div
         class="ns-card ns-card-interactive"
-        [class.sd-6-on]="isSelected(svc.id)" [class.sd-6-off]="!(isSelected(svc.id))"
-        [class.sd-7-on]="isSelected(svc.id)" [class.sd-7-off]="!(isSelected(svc.id))"
-        (click)="toggleService(svc.id)">
-        <div class="u-display-flex-justify-content-space-bet-510e">
-          <strong>{{ svc.name }}</strong>
-          <i class="fa-solid" [class]="isSelected(svc.id) ? 'fa-circle-check' : 'fa-circle'" [class.sd-8-on]="isSelected(svc.id)" [class.sd-8-off]="!(isSelected(svc.id))"></i>
+        [style.border-color]="isSelected(svc.id) ? 'var(--secondary)' : ''"
+        [style.background]="isSelected(svc.id) ? 'var(--primary-soft)' : ''"
+        (click)="toggleService(svc.id)"
+      >
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+          <strong style="font-size: 15px;">{{ svc.name }}</strong>
+          <i
+            class="fa-solid"
+            [class]="isSelected(svc.id) ? 'fa-circle-check' : 'fa-circle'"
+            [style.color]="isSelected(svc.id) ? 'var(--secondary)' : 'var(--text-hint)'"
+            style="font-size: 18px;"
+          ></i>
         </div>
         @if (svc.categoryName) {
-          <div class="u-font-size-12px-color-var-text-hint-mar-6e5f">{{ svc.categoryName }}</div>
+          <div style="font-size: 12px; color: var(--text-hint); margin-top: 4px;">{{ svc.categoryName }}</div>
         }
       </div>
     }
   </div>
 
-  <div class="u-margin-top-18px-text-align-right">
-    <a class="u-font-size-13px-color-var-secondary-fon-150e" routerLink="/subscription">
+  <div style="margin-top: 18px; text-align: right;">
+    <a style="font-size: 13px; color: var(--secondary); font-weight: 700;" routerLink="/subscription">
       Need more trade slots? Upgrade Subscription Tier &rarr;
     </a>
   </div>
 </div>
-

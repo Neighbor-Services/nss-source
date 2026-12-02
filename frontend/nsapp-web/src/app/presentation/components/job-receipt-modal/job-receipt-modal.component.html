@@ -17,7 +17,7 @@
       <div class="amount-value">{{ amount() | currency: currency() }}</div>
       <div class="payment-method-pill">
         <i class="fa-solid" [class]="paymentMode() === 'IN_APP' ? 'fa-shield-halved' : 'fa-handshake'"></i>
-        {{ paymentMode() === 'IN_APP' ? 'In-App Protected Escrow' : 'On-Site Direct' }}
+        {{ paymentMode() === 'IN_APP' ? 'In-App Stripe Payment' : 'On-Site Direct' }}
       </div>
     </div>
 

@@ -230,10 +230,11 @@ input[type="file"].ns-input::file-selector-button:hover {
 }
 
 .ns-hero {
-  width: 100%;
+  width: calc(100% + 56px);
+  margin: -24px -28px 24px -28px;
   background: var(--hero-gradient);
-  border-radius: var(--radius-xl);
-  padding: 26px 24px;
+  border-radius: 0;
+  padding: 28px 32px;
   color: #ffffff;
   position: relative;
   overflow: hidden;

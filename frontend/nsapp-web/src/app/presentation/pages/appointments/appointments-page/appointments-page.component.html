@@ -1,20 +1,21 @@
 <div class="ns-container">
   <div class="ns-hero" style="margin-bottom: 18px;">
-    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
-      <i class="fa-solid fa-calendar-check"></i> Bookings & Schedule
-    </span>
-    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Appointments</h1>
-    <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Track upcoming bookings, arrival PINs, and calendar availability.</p>
-  </div>
-  <div class="ns-section-header">
-    <div class="ns-section-title">{{ isProviderView() ? 'Provider Schedule & Arrival PIN' : 'My Bookings & Appointments' }}</div>
-    <div class="ns-chips">
-      <button type="button" class="ns-chip" [class.active]="viewMode() === 'list'" (click)="viewMode.set('list')">
-        <i class="fa-solid fa-list"></i> List
-      </button>
-      <button type="button" class="ns-chip" [class.active]="viewMode() === 'calendar'" (click)="viewMode.set('calendar')">
-        <i class="fa-solid fa-calendar-days"></i> Calendar
-      </button>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+      <div>
+        <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+          <i class="fa-solid fa-calendar-check"></i> Bookings &amp; Schedule
+        </span>
+        <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">{{ isProviderView() ? 'Provider Schedule & Arrival PIN' : 'My Bookings & Appointments' }}</h1>
+        <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Track upcoming bookings, arrival PINs, and calendar availability.</p>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button type="button" class="ns-btn ns-btn-sm" [style.background]="viewMode() === 'list' ? '#fff' : 'rgba(255,255,255,0.18)'" [style.color]="viewMode() === 'list' ? '#5E17EB' : '#fff'" style="font-weight: 800;" (click)="viewMode.set('list')">
+          <i class="fa-solid fa-list"></i> List
+        </button>
+        <button type="button" class="ns-btn ns-btn-sm" [style.background]="viewMode() === 'calendar' ? '#fff' : 'rgba(255,255,255,0.18)'" [style.color]="viewMode() === 'calendar' ? '#5E17EB' : '#fff'" style="font-weight: 800;" (click)="viewMode.set('calendar')">
+          <i class="fa-solid fa-calendar-days"></i> Calendar
+        </button>
+      </div>
     </div>
   </div>
 
@@ -77,7 +78,7 @@
                 <span class="ns-badge" [class]="badgeClass(item.appointment.status)">{{ item.appointment.status }}</span>
                 <span class="ns-badge ns-badge-muted">{{ item.role === 'provider' ? 'Provider Role' : 'Client Role' }}</span>
                 @if (item.appointment.isFunded) {
-                  <span class="ns-badge ns-badge-success"><i class="fa-solid fa-lock"></i> Funded Escrow</span>
+                  <span class="ns-badge ns-badge-success"><i class="fa-solid fa-circle-check"></i> Paid</span>
                 }
               </div>
               <h3 class="u-font-size-18px">{{ item.appointment.title }}</h3>
@@ -131,7 +132,7 @@
             @if (item.role === 'seeker' && item.appointment.status !== 'COMPLETED' && item.appointment.status !== 'CANCELLED') {
               @if (!item.appointment.isFunded && item.appointment.paymentMode === 'IN_APP' && item.appointment.totalPrice > 0) {
                 <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="openFundEscrow(item)">
-                  <i class="fa-solid fa-lock"></i> Fund Escrow
+                  <i class="fa-solid fa-credit-card"></i> Pay Provider
                 </button>
               }
               <a [routerLink]="['/live-tracking', item.appointment.id]" class="ns-btn ns-btn-secondary ns-btn-sm">
@@ -245,7 +246,7 @@
   <ns-stripe-modal
     [config]="sheet.config"
     [amount]="sheet.amount"
-    title="Fund Protected Appointment Escrow"
+    title="Pay Provider via Stripe"
     (paid)="onEscrowPaid()"
     (cancelled)="escrowSheet.set(null)" />
 }

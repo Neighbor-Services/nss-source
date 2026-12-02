@@ -204,8 +204,12 @@
   .shell-sidebar.open { transform: translateX(0); }
   .mobile-menu-btn { display: inline-flex; }
   .shell-topbar { padding: 0 10px; gap: 6px; }
-  .mode-pill { padding: 5px 9px; font-size: 11px; gap: 4px; }
-  .icon-btn { width: 34px; height: 34px; border-radius: 10px; }
+  .mobile-hide-btn { display: none; }
+  .sos-pill { padding: 5px 9px; font-size: 11px; gap: 4px; }
+  .mode-pill { padding: 4px 8px; font-size: 11px; gap: 4px; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 10px; }
+  .u-display-flex-align-items-center-gap-12-9f0e { gap: 6px; }
+  .u-display-flex-align-items-center-gap-10-c367 { gap: 6px; }
   .shell-content { padding-bottom: 86px; }
   .mobile-bottom-nav {
     position: fixed;

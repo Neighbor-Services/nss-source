@@ -1,6 +1,7 @@
 import { Component, signal, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { getWebAppUrl } from '../../../data/datasources/api.config';
 
 @Component({
   selector: 'app-navbar',
@@ -10,6 +11,7 @@ import { RouterModule } from '@angular/router';
   styleUrl: './navbar.component.css'
 })
 export class NavbarComponent {
+  readonly webAppUrl = getWebAppUrl();
   isScrolled = signal(false);
   isMobileMenuOpen = signal(false);
 

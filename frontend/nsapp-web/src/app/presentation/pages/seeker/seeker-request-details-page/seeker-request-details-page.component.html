@@ -18,7 +18,7 @@
               <span class="ns-badge ns-badge-info">{{ d.request.serviceName }}</span>
             }
             @if (d.request.isFunded) {
-              <span class="ns-badge ns-badge-success"><i class="fa-solid fa-lock"></i> Escrow Funded</span>
+              <span class="ns-badge ns-badge-success"><i class="fa-solid fa-circle-check"></i> Paid</span>
             }
           </div>
           <h1 class="u-font-size-24px">{{ d.request.title }}</h1>
@@ -44,7 +44,7 @@
       <div class="u-display-flex-gap-10px-flex-wrap-wrap-p-c603">
         @if (d.request.appointmentId && !d.request.isFunded && d.request.paymentMode === 'IN_APP') {
           <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" (click)="fundProjectEscrow()">
-            <i class="fa-solid fa-shield-halved"></i> Fund Project Escrow
+            <i class="fa-solid fa-credit-card"></i> Pay Provider
           </button>
         }
         @if (d.request.appointmentId) {
@@ -134,7 +134,7 @@
   <ns-stripe-modal
     [config]="sheet"
     [amount]="detail()?.request?.price || 0"
-    title="Fund Protected Appointment Escrow"
+    title="Pay Provider via Stripe"
     (paid)="onEscrowFunded()"
     (cancelled)="escrowSheet.set(null)" />
 }

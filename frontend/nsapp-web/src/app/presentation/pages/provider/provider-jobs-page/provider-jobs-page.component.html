@@ -1,16 +1,17 @@
 <div class="ns-container">
   <div class="ns-hero" style="margin-bottom: 18px;">
-    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
-      <i class="fa-solid fa-briefcase"></i> Active Work
-    </span>
-    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Jobs & Accepted Requests</h1>
-    <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Manage your active jobs, accepted quotes, and tasks.</p>
-  </div>
-  <div class="ns-section-header">
-    <div class="ns-section-title">{{ tasksMode() ? 'Active Hired Tasks' : 'My Proposals & Jobs' }}</div>
-    <a routerLink="/provider-appointments" class="ns-btn ns-btn-secondary ns-btn-sm">
-      <i class="fa-solid fa-calendar-check"></i> Appointments & Arrival PIN
-    </a>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
+      <div>
+        <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+          <i class="fa-solid fa-briefcase"></i> Active Work
+        </span>
+        <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">{{ tasksMode() ? 'Active Hired Tasks' : 'My Proposals & Jobs' }}</h1>
+        <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Manage your active jobs, accepted quotes, and tasks.</p>
+      </div>
+      <a routerLink="/provider-appointments" class="ns-btn ns-btn-sm" style="background: #fff; color: #5E17EB; font-weight: 800;">
+        <i class="fa-solid fa-calendar-check"></i> Appointments &amp; Arrival PIN
+      </a>
+    </div>
   </div>
 
   <div class="ns-chips u-margin-bottom-18px">

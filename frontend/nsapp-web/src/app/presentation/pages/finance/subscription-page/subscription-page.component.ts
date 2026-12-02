@@ -34,7 +34,7 @@ export class SubscriptionPageComponent implements OnInit {
   );
   readonly sub = computed(() => this.session.subscription());
   readonly trial = computed(() => this.session.checkrStatus());
-  readonly canStartTrial = computed(() => !this.sub()?.isActive && !this.trial()?.isInTrial && !this.trial()?.hasCheck);
+  readonly canStartTrial = computed(() => !this.sub()?.isActive && !this.trial()?.isInTrial);
 
   ngOnInit(): void {
     this.session.refreshProviderEntitlements();

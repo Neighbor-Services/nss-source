@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { GetCMSContentUseCase } from '../../../core/usecases/get-cms-content.usecase';
 import { CMSContent } from '../../../core/domain/entities/cms.model';
+import { getWebAppUrl } from '../../../data/datasources/api.config';
 
 @Component({
   selector: 'app-home',
@@ -14,6 +15,7 @@ import { CMSContent } from '../../../core/domain/entities/cms.model';
   styleUrl: './home.component.css'
 })
 export class HomeComponent implements OnInit, AfterViewInit {
+  readonly webAppUrl = getWebAppUrl();
   cms = signal<CMSContent | null>(null);
   searchQuery = '';
   openFaqId = signal<string | null>(null);

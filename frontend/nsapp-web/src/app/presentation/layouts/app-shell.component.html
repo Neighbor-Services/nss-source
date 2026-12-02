@@ -112,6 +112,9 @@
         <a routerLink="/subscription" routerLinkActive="active" class="nav-item">
           <i class="fa-solid fa-crown"></i> <span>Pro Subscription</span>
         </a>
+        <a routerLink="/pending-verification" routerLinkActive="active" class="nav-item">
+          <i class="fa-solid fa-shield-halved"></i> <span>Checkr Background Check</span>
+        </a>
       }
 
       <div class="nav-group-label">COMMUNICATION & SAFETY</div>
@@ -195,7 +198,7 @@
             <span class="dot-badge">{{ session.unreadNotificationsCount() }}</span>
           }
         </a>
-        <a routerLink="/messages" class="icon-btn" title="Messages">
+        <a routerLink="/messages" class="icon-btn mobile-hide-btn" title="Messages">
           <i class="fa-solid fa-comment-dots"></i>
           @if (session.unreadMessagesCount() > 0) {
             <span class="dot-badge">{{ session.unreadMessagesCount() }}</span>
