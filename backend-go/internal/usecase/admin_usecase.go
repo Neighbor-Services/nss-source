@@ -23,6 +23,8 @@ import (
 	"backend-go/pkg/email"
 	"backend-go/internal/websocket"
 	"backend-go/pkg/fcm"
+	stripeprice "github.com/stripe/stripe-go/v74/price"
+	stripeproduct "github.com/stripe/stripe-go/v74/product"
 	"github.com/google/uuid"
 	"github.com/stripe/stripe-go/v74"
 	"github.com/stripe/stripe-go/v74/paymentintent"
@@ -1010,6 +1012,83 @@ func (u *adminUseCase) DeleteSubscriptionPlan(ctx context.Context, adminID, plan
 	}
 	u.logAudit(ctx, &adminID, "ADMIN_DELETE_SUBSCRIPTION_PLAN", "SubscriptionPlan", planID.String(), nil)
 	return nil
+}
+
+func (u *adminUseCase) SyncSubscriptionPlanToStripe(ctx context.Context, adminID, planID uuid.UUID) (*entity.SubscriptionPlan, error) {
+	if u.cfg == nil || u.cfg.StripeSecretKey == "" {
+		return nil, errors.New("stripe secret key is not configured")
+	}
+	stripe.Key = u.cfg.StripeSecretKey
+
+	plans, err := u.adminRepo.ListSubscriptionPlans(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var target *entity.SubscriptionPlan
+	for i := range plans {
+		if plans[i].ID == planID {
+			target = &plans[i]
+			break
+		}
+	}
+	if target == nil {
+		return nil, errors.New("subscription plan not found")
+	}
+
+	if target.StripeProductID == "" {
+		prodParams := &stripe.ProductParams{
+			Name:        stripe.String(target.Name),
+			Description: stripe.String(target.Description),
+			Active:      stripe.Bool(target.IsActive),
+		}
+		prod, err := stripeproduct.New(prodParams)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create Stripe product: %w", err)
+		}
+		target.StripeProductID = prod.ID
+	} else {
+		_, err := stripeproduct.Update(target.StripeProductID, &stripe.ProductParams{
+			Name:        stripe.String(target.Name),
+			Description: stripe.String(target.Description),
+			Active:      stripe.Bool(target.IsActive),
+		})
+		if err != nil {
+			return nil, fmt.Errorf("failed to update Stripe product: %w", err)
+		}
+	}
+
+	if target.StripePriceID == "" && target.Price > 0 {
+		interval := strings.ToLower(strings.TrimSpace(target.Interval))
+		if interval != "year" && interval != "week" && interval != "day" {
+			interval = "month"
+		}
+		currency := strings.ToLower(strings.TrimSpace(target.Currency))
+		if currency == "" {
+			currency = "usd"
+		}
+		priceParams := &stripe.PriceParams{
+			Product:    stripe.String(target.StripeProductID),
+			UnitAmount: stripe.Int64(int64(target.Price * 100)),
+			Currency:   stripe.String(currency),
+			Recurring: &stripe.PriceRecurringParams{
+				Interval: stripe.String(interval),
+			},
+		}
+		pr, err := stripeprice.New(priceParams)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create Stripe price: %w", err)
+		}
+		target.StripePriceID = pr.ID
+	}
+
+	if err := u.adminRepo.UpdateSubscriptionPlan(ctx, target); err != nil {
+		return nil, fmt.Errorf("failed to save Stripe IDs to plan: %w", err)
+	}
+	u.logAudit(ctx, &adminID, "ADMIN_SYNC_SUBSCRIPTION_PLAN_STRIPE", "SubscriptionPlan", planID.String(), map[string]interface{}{
+		"stripe_product_id": target.StripeProductID,
+		"stripe_price_id":   target.StripePriceID,
+	})
+	return target, nil
 }
 
 func (u *adminUseCase) invalidateCatalogCache(ctx context.Context) {

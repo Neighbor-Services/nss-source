@@ -28,6 +28,7 @@ import (
 	"github.com/stripe/stripe-go/v74/ephemeralkey"
 	"github.com/stripe/stripe-go/v74/loginlink"
 	"github.com/stripe/stripe-go/v74/paymentintent"
+	stripesub "github.com/stripe/stripe-go/v74/subscription"
 	"github.com/stripe/stripe-go/v74/transfer"
 	"github.com/stripe/stripe-go/v74/webhook"
 	"google.golang.org/api/androidpublisher/v3"
@@ -1344,19 +1345,37 @@ func (u *paymentUseCase) FundAppointment(ctx context.Context, userID, appointmen
 			ephemeralSecret = ek.Secret
 		}
 
+		if u.aptRepo == nil {
+			return nil, errors.New("appointment repository unavailable")
+		}
+		apt, aptErr := u.aptRepo.GetByID(ctx, appointmentID)
+		if aptErr != nil || apt == nil {
+			return nil, errors.New("appointment not found")
+		}
+		providerCust, pErr := u.customerRepo.GetByUserID(ctx, apt.ProviderID)
+		if pErr != nil || providerCust == nil || providerCust.StripeAccountID == "" {
+			return nil, errors.New("provider has not completed Stripe Connect onboarding to receive payments")
+		}
+
 		amountCents := int64(amount * 100)
 		if amountCents <= 0 {
 			amountCents = 1000
 		}
+		applicationFee := int64(float64(amountCents) * 0.05) // 5% platform fee
 		piParams := &stripe.PaymentIntentParams{
-			Amount:   stripe.Int64(amountCents),
-			Currency: stripe.String(string(stripe.CurrencyUSD)),
-			Customer: stripe.String(cust.StripeCustomerID),
+			Amount:               stripe.Int64(amountCents),
+			Currency:             stripe.String(string(stripe.CurrencyUSD)),
+			Customer:             stripe.String(cust.StripeCustomerID),
+			ApplicationFeeAmount: stripe.Int64(applicationFee),
+			TransferData: &stripe.PaymentIntentTransferDataParams{
+				Destination: stripe.String(providerCust.StripeAccountID),
+			},
 			Params: stripe.Params{
 				Metadata: map[string]string{
 					"appointment_id": appointmentID.String(),
 					"seeker_id":      userID.String(),
-					"type":           "job_funding",
+					"provider_id":    apt.ProviderID.String(),
+					"type":           "job_payment",
 				},
 			},
 			AutomaticPaymentMethods: &stripe.PaymentIntentAutomaticPaymentMethodsParams{
@@ -1400,7 +1419,7 @@ func (u *paymentUseCase) FundAppointment(ctx context.Context, userID, appointmen
 					Status:          "processing",
 					PaymentType:     "APPOINTMENT_ESCROW",
 					AppointmentID:   &appointmentID,
-					Description:     fmt.Sprintf("Escrow funding for appointment: %s", aptTitle),
+					Description:     fmt.Sprintf("Direct payment for appointment: %s", aptTitle),
 					CreatedAt:       time.Now(),
 					UpdatedAt:       time.Now(),
 				})
@@ -1547,25 +1566,58 @@ func (u *paymentUseCase) CreateSubscriptionPaymentSheet(ctx context.Context, use
 			amountCents = 1000
 		}
 
-		piParams := &stripe.PaymentIntentParams{
-			Amount:   stripe.Int64(amountCents),
-			Currency: stripe.String(strings.ToLower(plan.Currency)),
-			Customer: stripe.String(cust.StripeCustomerID),
-			Params: stripe.Params{
-				Metadata: map[string]string{
-					"type":       "subscription",
-					"user_id":    userID.String(),
-					"plan_id":    plan.ID.String(),
-					"tier":       plan.Tier,
-					"interval":   plan.Interval,
-					"product_id": plan.AppleProductID,
+		var createdPI *stripe.PaymentIntent
+		if plan.StripePriceID != "" {
+			subParams := &stripe.SubscriptionParams{
+				Customer: stripe.String(cust.StripeCustomerID),
+				Items: []*stripe.SubscriptionItemsParams{
+					{Price: stripe.String(plan.StripePriceID)},
 				},
-			},
-			AutomaticPaymentMethods: &stripe.PaymentIntentAutomaticPaymentMethodsParams{
-				Enabled: stripe.Bool(true),
-			},
+				PaymentBehavior: stripe.String("default_incomplete"),
+				PaymentSettings: &stripe.SubscriptionPaymentSettingsParams{
+					SaveDefaultPaymentMethod: stripe.String("on_subscription"),
+				},
+				Params: stripe.Params{
+					Metadata: map[string]string{
+						"type":              "subscription",
+						"user_id":           userID.String(),
+						"plan_id":           plan.ID.String(),
+						"tier":              plan.Tier,
+						"interval":          plan.Interval,
+						"stripe_product_id": plan.StripeProductID,
+						"stripe_price_id":   plan.StripePriceID,
+					},
+				},
+			}
+			subParams.AddExpand("latest_invoice.payment_intent")
+			if s, sErr := stripesub.New(subParams); sErr == nil && s != nil && s.LatestInvoice != nil && s.LatestInvoice.PaymentIntent != nil {
+				createdPI = s.LatestInvoice.PaymentIntent
+			}
 		}
-		if pi, err := paymentintent.New(piParams); err == nil && pi != nil {
+		if createdPI == nil {
+			piParams := &stripe.PaymentIntentParams{
+				Amount:   stripe.Int64(amountCents),
+				Currency: stripe.String(strings.ToLower(plan.Currency)),
+				Customer: stripe.String(cust.StripeCustomerID),
+				Params: stripe.Params{
+					Metadata: map[string]string{
+						"type":              "subscription",
+						"user_id":           userID.String(),
+						"plan_id":           plan.ID.String(),
+						"tier":              plan.Tier,
+						"interval":          plan.Interval,
+						"stripe_product_id": plan.StripeProductID,
+					},
+				},
+				AutomaticPaymentMethods: &stripe.PaymentIntentAutomaticPaymentMethodsParams{
+					Enabled: stripe.Bool(true),
+				},
+			}
+			if pi, err := paymentintent.New(piParams); err == nil && pi != nil {
+				createdPI = pi
+			}
+		}
+		if pi := createdPI; pi != nil {
 			clientSecret = pi.ClientSecret
 			if u.stripePaymentRepo != nil {
 				userEmail := ""
@@ -1797,8 +1849,8 @@ func (u *paymentUseCase) ProcessStripeWebhook(ctx context.Context, payload []byt
  "appointment_id": apt.ID.String(),
  "is_funded":      true,
  "total_price":    apt.TotalPrice,
- "title": "Escrow Secured!",
- "message":        fmt.Sprintf("Payment for '%s' is securely held in escrow.", apt.Title),
+ "title": "Payment Confirmed!",
+ "message":        fmt.Sprintf("Payment for '%s' has been processed.", apt.Title),
  "created_at":     time.Now().UTC(),
 							})
 							websocket.GlobalHub.SendToUser(apt.ProviderID.String(), map[string]interface{}{
@@ -1807,7 +1859,7 @@ func (u *paymentUseCase) ProcessStripeWebhook(ctx context.Context, payload []byt
  "is_funded":      true,
  "total_price":    apt.TotalPrice,
  "title": "Job Funded by Client!",
- "message":        fmt.Sprintf("Funds for '%s' are verified and held in escrow.", apt.Title),
+ "message":        fmt.Sprintf("Payment for '%s' has been transferred to your Stripe account.", apt.Title),
  "created_at":     time.Now().UTC(),
 							})
 
@@ -1818,18 +1870,67 @@ func (u *paymentUseCase) ProcessStripeWebhook(ctx context.Context, payload []byt
 									SenderID:         &seekerID,
 									NotificationType: "APPOINTMENT",
 									Title: "Job Funded by Client",
-									Message:          fmt.Sprintf("Funds for '%s' are verified and held in escrow.", apt.Title),
+									Message:          fmt.Sprintf("Payment for '%s' has been transferred to your Stripe account.", apt.Title),
 									Data:             entity.JSONMap{"appointment_id": apt.ID.String(), "is_funded": true},
 									CreatedAt:        time.Now(),
 								}
 								_ = u.notifRepo.Create(ctx, &notif)
 							}
 
-							u.sendPush(apt.ProviderID, "Job Funded by Client!", fmt.Sprintf("Funds for '%s' are verified and held in escrow.", apt.Title), map[string]string{
+							u.sendPush(apt.ProviderID, "Payment Received!", fmt.Sprintf("Payment for '%s' has been transferred to your Stripe account.", apt.Title), map[string]string{
  "notification_type": "appointment_funded",
  "appointment_id":    apt.ID.String(),
  "sender_id":         seekerID.String(),
 							})
+
+							// Record incoming payment transaction in provider wallet
+							netAmount := float64(pi.Amount-pi.ApplicationFeeAmount) / 100.0
+							if u.walletRepo != nil && u.txRepo != nil {
+								pw, pwErr := u.walletRepo.GetByUserID(ctx, apt.ProviderID)
+								if pwErr != nil || pw == nil {
+									pw = &entity.Wallet{
+										ID:        uuid.New(),
+										UserID:    apt.ProviderID,
+										Balance:   0,
+										Currency:  "USD",
+										CreatedAt: time.Now(),
+										UpdatedAt: time.Now(),
+									}
+									_ = u.walletRepo.Create(ctx, pw)
+								}
+								_ = u.txRepo.Create(ctx, &entity.WalletTransaction{
+									ID:              uuid.New(),
+									WalletID:        pw.ID,
+									Amount:          netAmount,
+									TransactionType: "CREDIT",
+									Description:     fmt.Sprintf("Payment received for '%s'", apt.Title),
+									CreatedAt:       time.Now(),
+								})
+							}
+
+							// Send email notification to provider
+							if u.userRepo != nil && u.cfg != nil {
+								go func(pID uuid.UUID, amt float64, aptTitle string) {
+									provUser, err := u.userRepo.GetByID(context.Background(), pID)
+									if err != nil || provUser == nil || provUser.Email == "" {
+										return
+									}
+									provName := provUser.Email
+									if u.profileRepo != nil {
+										if prof, _ := u.profileRepo.GetByUserID(context.Background(), pID); prof != nil && (prof.FirstName != "" || prof.LastName != "") {
+											provName = strings.TrimSpace(prof.FirstName + " " + prof.LastName)
+										}
+									}
+									emailCfg := &email.Config{
+										Host:     u.cfg.SMTPHost,
+										Port:     u.cfg.SMTPPort,
+										User:     u.cfg.SMTPUser,
+										Password: u.cfg.SMTPPassword,
+										From:     u.cfg.EmailFrom,
+									}
+									_ = email.SendPayoutStatusEmail(emailCfg, provUser.Email, provName, amt, "PAID", fmt.Sprintf("Payment for '%s' has been transferred to your Stripe account.", aptTitle))
+								}(apt.ProviderID, netAmount, apt.Title)
+							}
 						}
 					}
 				}

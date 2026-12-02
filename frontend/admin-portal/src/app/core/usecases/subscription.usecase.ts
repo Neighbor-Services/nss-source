@@ -44,4 +44,8 @@ export class SubscriptionUseCase {
   deletePlan(id: string): Observable<{ status: string }> {
     return this.subRepo.deletePlan(id);
   }
+
+  syncPlanToStripe(id: string): Observable<any> {
+    return this.subRepo.syncPlanToStripe(id);
+  }
 }

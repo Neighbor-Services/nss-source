@@ -647,6 +647,8 @@ func SetupRouter(deps RouterDependencies) *gin.Engine {
 			admin.PATCH("/subscription-plans/:id", deps.AdminHandler.UpdateSubscriptionPlan)
 			admin.PATCH("/subscription-plans/:id/", deps.AdminHandler.UpdateSubscriptionPlan)
 			admin.DELETE("/subscription-plans/:id", deps.AdminHandler.DeleteSubscriptionPlan)
+			admin.POST("/subscription-plans/:id/sync-stripe", deps.AdminHandler.SyncSubscriptionPlanToStripe)
+			admin.POST("/subscription-plans/:id/sync-stripe/", deps.AdminHandler.SyncSubscriptionPlanToStripe)
 			admin.DELETE("/subscription-plans/:id/", deps.AdminHandler.DeleteSubscriptionPlan)
 
 			// Categories & Catalog Services

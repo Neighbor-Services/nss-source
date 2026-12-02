@@ -181,18 +181,7 @@
     </div>
 
     <!-- Explore Mode / Trial Banner -->
-    @if (!session.profile()?.isIdentityVerified) {
-      <div class="ns-card u-margin-bottom-18px-border-color-var-wa-076c">
-        <div>
-          <span class="ns-badge ns-badge-warning">Explore Mode Active</span>
-          <h3 class="u-font-size-16px-margin-top-6px">Complete Checkr Clearance & Unlock 30 Days Free Pro</h3>
-          <p class="u-font-size-13px-color-var-text-secondar-1685">Verify your identity to message clients, submit job proposals, and receive $0-fee leads.</p>
-        </div>
-        <a routerLink="/pending-verification" class="ns-btn ns-btn-primary ns-btn-sm">
-          Verify & Unlock Trial
-        </a>
-      </div>
-    } @else if (session.checkrStatus()?.isInTrial && !session.subscription()?.isActive) {
+    @if (session.checkrStatus()?.isInTrial && !session.subscription()?.isActive) {
       <div class="ns-card u-margin-bottom-18px-border-color-var-su-383c">
         <div>
           <span class="ns-badge ns-badge-success">30-Day Free Pro Trial</span>

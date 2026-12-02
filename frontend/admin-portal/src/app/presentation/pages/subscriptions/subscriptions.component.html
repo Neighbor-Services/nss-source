@@ -338,6 +338,9 @@
                   </td>
                   <td class="text-right">
                     <div class="table-actions">
+                      <button class="btn btn-sm btn-outline-primary" (click)="syncPlanToStripe(plan)" [disabled]="isActioning()">
+                        Sync Stripe
+                      </button>
                       <button class="btn btn-sm btn-outline-primary" (click)="openEditPlanModal(plan)">
                         Edit
                       </button>

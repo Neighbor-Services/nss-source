@@ -124,14 +124,7 @@
   </div>
 
   <!-- 4. BOTTOM ACTION & PROPOSAL STATE -->
-  @if (!session.profile()?.isIdentityVerified) {
-  <div class="ns-card u-background-var-warning-soft-border-col-e869">
-    <strong>Identity Verification Required</strong>
-    <p class="u-font-size-13px-margin-4px-0-10px">Complete Checkr clearance to submit proposals or message this client.
-    </p>
-    <a routerLink="/pending-verification" class="ns-btn ns-btn-primary ns-btn-sm">Complete Verification</a>
-  </div>
-  } @else if (myProposal(); as existing) {
+  @if (myProposal(); as existing) {
   <div class="ns-card u-background-var-success-soft-border-col-0642">
     <div class="u-display-flex-justify-content-space-bet-4ad7">
       <div>

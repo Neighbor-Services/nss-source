@@ -663,6 +663,22 @@ func (h *AdminHandler) DeleteSubscriptionPlan(c *gin.Context) {
 	response.JSON(c, http.StatusOK, gin.H{"status": "subscription plan deleted"})
 }
 
+func (h *AdminHandler) SyncSubscriptionPlanToStripe(c *gin.Context) {
+	adminID := h.getAdminID(c)
+	id, err := uuid.Parse(c.Param("id"))
+	if err != nil {
+		response.BadRequest(c, "Invalid plan ID")
+		return
+	}
+
+	res, err := h.adminUC.SyncSubscriptionPlanToStripe(c.Request.Context(), adminID, id)
+	if err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+	response.JSON(c, http.StatusOK, res)
+}
+
 // ─── CATEGORIES & SERVICES ──────────────────────────────────────────────────
 
 type CreateCategoryRequest struct {

@@ -17,4 +17,5 @@ export abstract class SubscriptionRepository {
   abstract createPlan(plan: Partial<SubscriptionPlan>): Observable<SubscriptionPlan>;
   abstract updatePlan(id: string, plan: Partial<SubscriptionPlan>): Observable<SubscriptionPlan>;
   abstract deletePlan(id: string): Observable<{ status: string }>;
+  abstract syncPlanToStripe(id: string): Observable<any>;
 }

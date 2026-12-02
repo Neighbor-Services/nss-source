@@ -161,4 +161,8 @@ export class SubscriptionRepositoryImpl implements SubscriptionRepository {
   deletePlan(id: string): Observable<{ status: string }> {
     return this.http.delete<{ status: string }>(`${ADMIN_API_CONFIG.baseUrl}${ADMIN_API_CONFIG.endpoints.subscriptionPlans}/${id}`);
   }
+
+  syncPlanToStripe(id: string): Observable<any> {
+    return this.http.post<any>(`${ADMIN_API_CONFIG.baseUrl}${ADMIN_API_CONFIG.endpoints.subscriptionPlans}/${id}/sync-stripe`, {});
+  }
 }

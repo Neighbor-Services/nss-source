@@ -90,7 +90,6 @@ export const routes: Routes = [
       { path: 'add-service-package', loadComponent: () => import('./presentation/pages/provider/service-packages-page/service-packages-page.component').then((m) => m.ServicePackagesPageComponent), canActivate: [providerRouteGuard] },
       { path: 'edit-portfolio', loadComponent: () => import('./presentation/pages/profile/edit-portfolio-page/edit-portfolio-page.component').then((m) => m.EditPortfolioPageComponent), canActivate: [providerRouteGuard] },
       { path: 'pending-verification', loadComponent: () => import('./presentation/pages/profile/pending-verification-page/pending-verification-page.component').then((m) => m.PendingVerificationPageComponent), canActivate: [providerRouteGuard] },
-      { path: 'provider-verification', loadComponent: () => import('./presentation/pages/profile/provider-verification-page/provider-verification-page.component').then((m) => m.ProviderVerificationPageComponent), canActivate: [providerRouteGuard] },
       { path: 'subscription', loadComponent: () => import('./presentation/pages/finance/subscription-page/subscription-page.component').then((m) => m.SubscriptionPageComponent), canActivate: [providerRouteGuard] },
       { path: 'chat', pathMatch: 'full', redirectTo: 'messages' }
     ]

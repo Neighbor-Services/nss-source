@@ -104,6 +104,7 @@ type AdminUseCase interface {
 	CreateSubscriptionPlan(ctx context.Context, adminID uuid.UUID, plan *entity.SubscriptionPlan) (*entity.SubscriptionPlan, error)
 	UpdateSubscriptionPlan(ctx context.Context, adminID uuid.UUID, plan *entity.SubscriptionPlan) (*entity.SubscriptionPlan, error)
 	DeleteSubscriptionPlan(ctx context.Context, adminID, planID uuid.UUID) error
+	SyncSubscriptionPlanToStripe(ctx context.Context, adminID, planID uuid.UUID) (*entity.SubscriptionPlan, error)
 
 	// Categories & Services
 	CreateCategory(ctx context.Context, adminID uuid.UUID, cat *entity.Category) (*entity.Category, error)

@@ -112,9 +112,6 @@
         <a routerLink="/subscription" routerLinkActive="active" class="nav-item">
           <i class="fa-solid fa-crown"></i> <span>Pro Subscription</span>
         </a>
-        <a routerLink="/pending-verification" routerLinkActive="active" class="nav-item">
-          <i class="fa-solid fa-shield-halved"></i> <span>Background Check</span>
-        </a>
       }
 
       <div class="nav-group-label">COMMUNICATION & SAFETY</div>
@@ -214,26 +211,29 @@
       <router-outlet />
     </main>
 
-    <!-- Mobile Bottom Navigation Bar (Matches Seeker & Provider BottomNavBar in Flutter) -->
+    <!-- Mobile Bottom Navigation Bar (Matches Flutter nsapp BottomNavBar) -->
     <nav class="mobile-bottom-nav">
       <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="bnav-item">
         <i class="fa-solid fa-house"></i>
         <span>Home</span>
       </a>
-      <a [routerLink]="session.isProviderMode() ? '/provider-jobs' : '/favorites'" routerLinkActive="active" class="bnav-item">
-        <i class="fa-solid" [class]="session.isProviderMode() ? 'fa-briefcase' : 'fa-heart'"></i>
-        <span>{{ session.isProviderMode() ? 'Jobs' : 'Saved' }}</span>
+      <a routerLink="/notifications" routerLinkActive="active" class="bnav-item" style="position:relative;">
+        <i class="fa-solid fa-bell"></i>
+        @if (session.unreadNotificationsCount() > 0) {
+          <span style="position:absolute;top:-2px;right:6px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:10px;line-height:1.2;">{{ session.unreadNotificationsCount() }}</span>
+        }
+        <span>Alerts</span>
       </a>
       <a [routerLink]="session.isProviderMode() ? '/provider-more-requests' : '/new-request'" class="bnav-fab">
-        <i class="fa-solid" [class]="session.isProviderMode() ? 'fa-compass' : 'fa-plus'"></i>
+        <i class="fa-solid" [class]="session.isProviderMode() ? 'fa-briefcase' : 'fa-plus'"></i>
       </a>
       <a routerLink="/messages" routerLinkActive="active" class="bnav-item">
         <i class="fa-solid fa-comments"></i>
         <span>Chat</span>
       </a>
-      <a [routerLink]="session.isProviderMode() ? '/provider-calendar' : '/profile'" routerLinkActive="active" class="bnav-item">
-        <i class="fa-solid" [class]="session.isProviderMode() ? 'fa-calendar-days' : 'fa-user'"></i>
-        <span>{{ session.isProviderMode() ? 'Schedule' : 'Profile' }}</span>
+      <a [routerLink]="session.isProviderMode() ? '/provider-calendar' : '/appointments'" routerLinkActive="active" class="bnav-item">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>Calendar</span>
       </a>
     </nav>
   </div>

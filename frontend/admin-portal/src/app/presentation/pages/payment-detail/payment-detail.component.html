@@ -270,10 +270,10 @@
                   <div class="party-box">
                     <span class="party-role">CLIENT (SEEKER)</span>
                     <div class="party-name">
-                      {{ payment()?.appointment?.seeker?.profile?.first_name || 'Client' }}
-                      {{ payment()?.appointment?.seeker?.profile?.last_name || '' }}
+                      {{ (payment()?.appointment?.seeker_details || payment()?.appointment?.seeker)?.profile?.first_name || 'Client' }}
+                      {{ (payment()?.appointment?.seeker_details || payment()?.appointment?.seeker)?.profile?.last_name || '' }}
                     </div>
-                    <div class="party-email">{{ payment()?.appointment?.seeker?.email }}</div>
+                    <div class="party-email">{{ (payment()?.appointment?.seeker_details || payment()?.appointment?.seeker)?.email }}</div>
                     @if (payment()?.appointment?.seeker_id) {
                       <a [routerLink]="['/admin/users', payment()?.appointment?.seeker_id]" class="party-link">
                         View Client Profile →
@@ -284,10 +284,10 @@
                   <div class="party-box">
                     <span class="party-role">SERVICE PROVIDER</span>
                     <div class="party-name">
-                      {{ payment()?.appointment?.provider?.profile?.first_name || 'Provider' }}
-                      {{ payment()?.appointment?.provider?.profile?.last_name || '' }}
+                      {{ (payment()?.appointment?.provider_details || payment()?.appointment?.provider)?.profile?.first_name || 'Provider' }}
+                      {{ (payment()?.appointment?.provider_details || payment()?.appointment?.provider)?.profile?.last_name || '' }}
                     </div>
-                    <div class="party-email">{{ payment()?.appointment?.provider?.email }}</div>
+                    <div class="party-email">{{ (payment()?.appointment?.provider_details || payment()?.appointment?.provider)?.email }}</div>
                     @if (payment()?.appointment?.provider_id) {
                       <a [routerLink]="['/admin/users', payment()?.appointment?.provider_id]" class="party-link">
                         View Provider Profile →

@@ -270,6 +270,24 @@ export class SubscriptionsComponent implements OnInit {
     });
   }
 
+  syncPlanToStripe(plan: SubscriptionPlan): void {
+    if (!plan.id) return;
+    this.isActioning.set(true);
+    this.errorMessage.set(null);
+    this.subUC.syncPlanToStripe(plan.id).subscribe({
+      next: (res) => {
+        this.isActioning.set(false);
+        this.successMessage.set(`Synced "${plan.name}" to Stripe (Product: ${res?.stripe_product_id || 'OK'}).`);
+        this.loadPlans();
+        setTimeout(() => this.successMessage.set(null), 5000);
+      },
+      error: (err) => {
+        this.isActioning.set(false);
+        this.errorMessage.set(err?.error?.message || err?.error?.error || 'Failed to sync plan to Stripe.');
+      }
+    });
+  }
+
   async toggleActive(sub: SubscriptionItem): Promise<void> {
     const targetState = !sub.isActive;
     const actionName = targetState ? 'Activate' : 'Deactivate';

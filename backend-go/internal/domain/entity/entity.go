@@ -962,6 +962,8 @@ type SubscriptionPlan struct {
 	Features           JSONSlice `gorm:"type:text" json:"features"`
 	AppleProductID     string    `gorm:"size:255" json:"apple_product_id"`
 	GoogleProductID    string    `gorm:"size:255" json:"google_product_id"`
+	StripeProductID    string    `gorm:"size:255" json:"stripe_product_id"`
+	StripePriceID      string    `gorm:"size:255" json:"stripe_price_id"`
 	MaxCatalogServices int       `gorm:"default:1" json:"max_catalog_services"`
 	IsActive           bool      `gorm:"default:true" json:"is_active"`
 	DisplayOrder       int       `gorm:"default:0" json:"display_order"`

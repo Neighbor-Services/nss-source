@@ -90,13 +90,13 @@ export class SeekerRequestDetailsPageComponent implements OnInit {
     const amt = req.price && req.price > 0 ? req.price : 100;
     this.paymentUC.fundAppointment(req.appointmentId, amt).subscribe({
       next: (sheet) => this.escrowSheet.set(sheet),
-      error: (err) => this.toast.error(err?.error?.message || 'Failed to initialize escrow payment.')
+      error: (err) => this.toast.error(err?.error?.message || err?.error?.error || 'Failed to initialize payment.')
     });
   }
 
   onEscrowFunded(): void {
     this.escrowSheet.set(null);
-    this.toast.success('Escrow funded! Funds are protected until completion.');
+    this.toast.success('Payment confirmed! Funds have been transferred to the provider.');
     this.reload();
   }
 

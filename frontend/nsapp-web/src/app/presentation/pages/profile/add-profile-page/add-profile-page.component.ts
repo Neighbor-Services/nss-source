@@ -109,11 +109,7 @@ export class AddProfilePageComponent implements OnInit {
             this.session.profile.set(p);
             this.session.tokenStorage.setMode(this.userType());
             this.toast.success('Profile setup complete!');
-            if (this.userType() === 'PROVIDER') {
-              this.router.navigate(['/pending-verification']);
-            } else {
-              this.router.navigate(['/home']);
-            }
+            this.router.navigate(['/home']);
           };
 
           if (this.avatarFile()) {

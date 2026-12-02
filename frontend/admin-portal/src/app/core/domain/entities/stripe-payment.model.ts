@@ -53,6 +53,16 @@ export interface StripePayment {
       email: string;
       profile?: { first_name?: string; last_name?: string; phone?: string; profile_picture?: string };
     };
+    seeker_details?: {
+      id: string;
+      email: string;
+      profile?: { first_name?: string; last_name?: string; phone?: string; profile_picture?: string };
+    };
+    provider_details?: {
+      id: string;
+      email: string;
+      profile?: { first_name?: string; last_name?: string; phone?: string; profile_picture?: string };
+    };
   };
 }
 

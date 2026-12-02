@@ -314,6 +314,9 @@ func (m *mockAdminUseCase) UpdateSubscriptionPlan(ctx context.Context, adminID u
 func (m *mockAdminUseCase) DeleteSubscriptionPlan(ctx context.Context, adminID, planID uuid.UUID) error {
 	return m.err
 }
+func (m *mockAdminUseCase) SyncSubscriptionPlanToStripe(ctx context.Context, adminID, planID uuid.UUID) (*entity.SubscriptionPlan, error) {
+	return &entity.SubscriptionPlan{}, m.err
+}
 
 func (m *mockAdminUseCase) UpdateRole(ctx context.Context, adminID, roleID uuid.UUID, role *entity.AdminRole) (*entity.AdminRole, error) {
 	return role, m.err

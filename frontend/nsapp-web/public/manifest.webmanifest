@@ -1,0 +1,18 @@
+{
+  "name": "Neighbor Services",
+  "short_name": "NeighborSvc",
+  "description": "Connect with verified local service professionals, compare quotes, book appointments, and track live arrivals.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1016",
+  "theme_color": "#5E17EB",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

@@ -3,16 +3,7 @@
     <div class="ns-section-title">{{ isTargeted() ? 'Direct Client Inquiries' : 'Explore Open Client Requests' }}</div>
   </div>
 
-  @if (!session.profile()?.isIdentityVerified && !isTargeted()) {
-    <div class="ns-card u-border-color-var-warning-background-va-9d43">
-      <i class="fa-solid fa-shield-halved u-font-size-36px-color-var-warning-margi-9c39"></i>
-      <h3>Checkr Verification Required</h3>
-      <p class="u-color-var-text-secondary-max-width-480-5af0">
-        To protect homeowner privacy and unlock full marketplace request search, complete your Checkr background check.
-      </p>
-      <a routerLink="/pending-verification" class="ns-btn ns-btn-primary">Verify & Unlock 30 Days Free</a>
-    </div>
-  } @else {
+  @if (true) {
     <div class="ns-card u-margin-bottom-18px">
       <div class="ns-grid-4">
         <div class="ns-field u-margin-bottom-0">
