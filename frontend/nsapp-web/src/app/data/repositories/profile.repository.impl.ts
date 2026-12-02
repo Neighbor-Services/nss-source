@@ -14,6 +14,7 @@ import {
   VerificationSubmission
 } from '../../core/domain/entities/models';
 import { API_CONFIG } from '../datasources/api.config';
+import { ProleadMediaService } from '../../core/services/prolead-media.service';
 import {
   mapAboutDetail,
   mapAuditLog,
@@ -32,6 +33,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class ProfileRepositoryImpl extends ProfileRepository {
   private readonly http = inject(HttpClient);
+  private readonly prolead = inject(ProleadMediaService);
 
   getMyProfile(): Observable<Profile> {
     return this.http
@@ -68,12 +70,7 @@ export class ProfileRepositoryImpl extends ProfileRepository {
   }
 
   private uploadToProlead(file: File, subfolder: string): Observable<string> {
-    const fd = new FormData();
-    fd.append('file', file, file.name);
-    fd.append('subfolder', subfolder);
-    return this.http
-      .post<any>(`${API_CONFIG.baseUrl}/media/upload/`, fd)
-      .pipe(map((res) => String(res?.url || res?.data?.url || '')));
+    return this.prolead.uploadFile(file, subfolder);
   }
 
   uploadProfilePicture(fileOrUrl: File | string): Observable<Profile> {

@@ -19,6 +19,7 @@ import {
   ServiceRequestItem
 } from '../../core/domain/entities/models';
 import { API_CONFIG } from '../datasources/api.config';
+import { ProleadMediaService } from '../../core/services/prolead-media.service';
 import {
   mapAIParsedSpeech,
   mapAISuggestion,
@@ -38,6 +39,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class MarketplaceRepositoryImpl extends MarketplaceRepository {
   private readonly http = inject(HttpClient);
+  private readonly prolead = inject(ProleadMediaService);
 
   getCategories(): Observable<Category[]> {
     return this.http
@@ -114,12 +116,7 @@ export class MarketplaceRepositoryImpl extends MarketplaceRepository {
   }
 
   uploadMedia(file: File, subfolder: string): Observable<string> {
-    const fd = new FormData();
-    fd.append('file', file, file.name);
-    fd.append('subfolder', subfolder);
-    return this.http
-      .post<any>(`${API_CONFIG.baseUrl}/media/upload/`, fd)
-      .pipe(map((res) => String(res?.url || res?.path || '')));
+    return this.prolead.uploadFile(file, subfolder);
   }
 
   getRequests(filters?: RequestQueryFilters): Observable<ServiceRequestItem[]> {

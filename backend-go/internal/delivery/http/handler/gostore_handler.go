@@ -11,12 +11,12 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"backend-go/internal/config"
-	"backend-go/pkg/media"
 	"backend-go/pkg/response"
 )
 
@@ -244,6 +244,23 @@ func (h *GoStoreHandler) UploadMedia(c *gin.Context) {
 		return
 	}
 
+	const maxBytes int64 = 100 * 1024 * 1024
+	if fileHeader.Size > maxBytes {
+		response.BadRequest(c, "File size exceeds maximum allowed size (100MB)")
+		return
+	}
+
+	ext := strings.ToLower(filepath.Ext(fileHeader.Filename))
+	allowedExts := map[string]bool{
+		".jpg": true, ".jpeg": true, ".png": true, ".gif": true, ".webp": true,
+		".mp4": true, ".mov": true, ".webm": true, ".pdf": true, ".doc": true, ".docx": true,
+		".m4a": true, ".aac": true, ".mp3": true, ".wav": true,
+	}
+	if !allowedExts[ext] {
+		response.BadRequest(c, "Invalid file extension: "+ext)
+		return
+	}
+
 	subfolder := strings.TrimSpace(c.DefaultPostForm("subfolder", "uploads"))
 	if subfolder == "" {
 		subfolder = "uploads"
@@ -251,17 +268,31 @@ func (h *GoStoreHandler) UploadMedia(c *gin.Context) {
 	subfolder = strings.ReplaceAll(subfolder, "..", "")
 	subfolder = strings.Trim(subfolder, "/\\")
 
-	relPath, err := media.ValidateAndSaveUploadedFile(fileHeader, subfolder, 100*1024*1024)
-	if err != nil {
-		response.BadRequest(c, "File upload rejected: "+err.Error())
-		return
-	}
+	// Sanitize filename and construct object path
+	baseName := filepath.Base(fileHeader.Filename)
+	safeName := strings.Map(func(r rune) rune {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '.' || r == '_' || r == '-' {
+			return r
+		}
+		return '_'
+	}, baseName)
+	objectPath := fmt.Sprintf("%s/%d_%s", subfolder, time.Now().UnixMilli(), safeName)
 
-	gostoreURL := h.cfg.GoStoreURL
+	gostoreURL := ""
+	if h.cfg != nil {
+		gostoreURL = h.cfg.GoStoreURL
+	}
+	if gostoreURL == "" {
+		gostoreURL = os.Getenv("GOSTORE_URL")
+	}
 	if gostoreURL == "" {
 		gostoreURL = "https://file.proleadsolutions.co"
 	}
-	bucket := h.cfg.GoStoreBucket
+
+	bucket := ""
+	if h.cfg != nil {
+		bucket = h.cfg.GoStoreBucket
+	}
 	if bucket == "" {
 		bucket = os.Getenv("GOSTORE_BUCKET")
 	}
@@ -269,16 +300,77 @@ func (h *GoStoreHandler) UploadMedia(c *gin.Context) {
 		bucket = "neighborservice"
 	}
 
+	apiKey := ""
+	if h.cfg != nil {
+		apiKey = h.cfg.GoStoreAPIKey
+	}
+	if apiKey == "" {
+		apiKey = os.Getenv("GOSTORE_API_KEY")
+	}
+
+	f, err := fileHeader.Open()
+	if err != nil {
+		response.InternalError(c, "Failed to read uploaded file")
+		return
+	}
+	defer f.Close()
+
+	uploadEndpoint := fmt.Sprintf("%s/v0/b/%s/o?name=%s",
+		strings.TrimRight(gostoreURL, "/"),
+		url.PathEscape(bucket),
+		url.QueryEscape(objectPath),
+	)
+
+	req, err := http.NewRequestWithContext(c.Request.Context(), http.MethodPost, uploadEndpoint, f)
+	if err != nil {
+		response.InternalError(c, "Failed to build storage request")
+		return
+	}
+	contentType := fileHeader.Header.Get("Content-Type")
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+	req.Header.Set("Content-Type", contentType)
+	if fileHeader.Size > 0 {
+		req.ContentLength = fileHeader.Size
+	}
+	if apiKey != "" {
+		req.Header.Set("Authorization", "Bearer "+apiKey)
+		req.Header.Set("X-API-Key", apiKey)
+	}
+
+	client := &http.Client{Timeout: 3 * time.Minute}
+	resp, err := client.Do(req)
+	if err != nil {
+		response.InternalError(c, "Failed to upload to Prolead file storage: "+err.Error())
+		return
+	}
+	defer resp.Body.Close()
+
+	respBody, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		response.InternalError(c, fmt.Sprintf("Prolead storage rejected upload (%d): %s", resp.StatusCode, string(respBody)))
+		return
+	}
+
 	downloadURL := fmt.Sprintf("%s/v0/b/%s/o/%s?alt=media",
 		strings.TrimRight(gostoreURL, "/"),
 		url.PathEscape(bucket),
-		url.PathEscape(relPath),
+		url.PathEscape(objectPath),
 	)
+	var parsed map[string]interface{}
+	if json.Unmarshal(respBody, &parsed) == nil {
+		if u, ok := parsed["downloadUrl"].(string); ok && strings.HasPrefix(u, "http") {
+			downloadURL = u
+		} else if u, ok := parsed["url"].(string); ok && strings.HasPrefix(u, "http") {
+			downloadURL = u
+		}
+	}
 
 	response.JSON(c, http.StatusOK, gin.H{
 		"status":    "success",
 		"url":       downloadURL,
-		"path":      relPath,
+		"path":      objectPath,
 		"file_name": fileHeader.Filename,
 		"size":      fileHeader.Size,
 	})

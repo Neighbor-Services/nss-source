@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { ProleadMediaService } from '../../core/services/prolead-media.service';
 import { ChatRepository } from '../../core/repositories/contracts.repository';
 import { ChatMessage, ConversationThread } from '../../core/domain/entities/models';
 import { API_CONFIG, resolveMediaUrl } from '../datasources/api.config';
@@ -11,6 +12,7 @@ import { mapChatMessage, mapConversation, unwrapList } from '../mappers/domain.m
 @Injectable({ providedIn: 'root' })
 export class ChatRepositoryImpl extends ChatRepository {
   private readonly http = inject(HttpClient);
+  private readonly prolead = inject(ProleadMediaService);
 
   getConversations(): Observable<ConversationThread[]> {
     return this.http
@@ -52,13 +54,10 @@ export class ChatRepositoryImpl extends ChatRepository {
   }
 
   uploadChatAttachment(file: File): Observable<{ mediaUrl: string; fileName: string }> {
-    const fd = new FormData();
-    fd.append('file', file, file.name);
-    fd.append('subfolder', 'chat');
-    return this.http.post<any>(`${API_CONFIG.baseUrl}/media/upload/`, fd).pipe(
-      map((res) => ({
-        mediaUrl: resolveMediaUrl(String(res?.url || res?.data?.url || res?.media_url || '')),
-        fileName: String(res?.file_name || file.name)
+    return this.prolead.uploadFile(file, 'chat').pipe(
+      map((url) => ({
+        mediaUrl: resolveMediaUrl(url),
+        fileName: file.name
       }))
     );
   }

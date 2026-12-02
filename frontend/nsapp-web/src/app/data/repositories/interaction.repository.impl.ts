@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, catchError, map, of } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
 import { InteractionRepository } from '../../core/repositories/contracts.repository';
 import {
   Appointment,
@@ -11,6 +11,7 @@ import {
   ReportPayload
 } from '../../core/domain/entities/models';
 import { API_CONFIG } from '../datasources/api.config';
+import { ProleadMediaService } from '../../core/services/prolead-media.service';
 import {
   mapAppointmentItem,
   mapDispute,
@@ -24,6 +25,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class InteractionRepositoryImpl extends InteractionRepository {
   private readonly http = inject(HttpClient);
+  private readonly prolead = inject(ProleadMediaService);
 
   getFavorites(): Observable<FavoriteProvider[]> {
     return this.http
@@ -154,15 +156,20 @@ export class InteractionRepositoryImpl extends InteractionRepository {
 
   createDispute(dispute: DisputeCase, evidenceFile?: File): Observable<DisputeCase> {
     if (evidenceFile) {
-      const fd = new FormData();
-      if (dispute.defendant) fd.append('defendant', dispute.defendant);
-      if (dispute.appointment) fd.append('appointment', dispute.appointment);
-      fd.append('reason', dispute.reason);
-      fd.append('description', dispute.description);
-      fd.append('evidence', evidenceFile, evidenceFile.name);
-      return this.http
-        .post<any>(`${API_CONFIG.baseUrl}/interactions/disputes/`, fd)
-        .pipe(map(mapDispute));
+      return this.prolead.uploadFile(evidenceFile, 'dispute_evidence').pipe(
+        switchMap((url) => {
+          const body: Record<string, unknown> = {
+            reason: dispute.reason,
+            description: dispute.description,
+            evidence: url
+          };
+          if (dispute.defendant) body['defendant'] = dispute.defendant;
+          if (dispute.appointment) body['appointment'] = dispute.appointment;
+          return this.http
+            .post<any>(`${API_CONFIG.baseUrl}/interactions/disputes/`, body)
+            .pipe(map(mapDispute));
+        })
+      );
     }
 
     const body: Record<string, unknown> = {
@@ -179,31 +186,35 @@ export class InteractionRepositoryImpl extends InteractionRepository {
   }
 
   uploadDisputeEvidence(disputeId: string, file: File): Observable<string> {
-    const fd = new FormData();
-    fd.append('evidence', file, file.name);
-    return this.http
-      .post<any>(
-        `${API_CONFIG.baseUrl}/interactions/disputes/${encodeURIComponent(disputeId)}/upload-evidence/`,
-        fd
+    return this.prolead.uploadFile(file, 'dispute_evidence').pipe(
+      switchMap((url) =>
+        this.http
+          .post<any>(
+            `${API_CONFIG.baseUrl}/interactions/disputes/${encodeURIComponent(disputeId)}/upload-evidence/`,
+            { evidence: url }
+          )
+          .pipe(map((res) => String(res?.evidence_url || url)))
       )
-      .pipe(map((res) => String(res?.evidence_url || '')));
+    );
   }
 
   submitReport(report: ReportPayload, files?: File[]): Observable<boolean> {
     if (files && files.length > 0) {
-      const fd = new FormData();
-      if (report.reportedUserId) fd.append('reported_user', report.reportedUserId);
-      if (report.resourceType) fd.append('resource_type', report.resourceType);
-      if (report.resourceId) fd.append('resource_id', report.resourceId);
-      fd.append('reason', report.reason);
-      if (report.title) fd.append('title', report.title);
-      fd.append('description', report.description);
-      for (const f of files) {
-        fd.append('evidence', f, f.name);
-      }
-      return this.http
-        .post<unknown>(`${API_CONFIG.baseUrl}/moderation/reports/`, fd)
-        .pipe(map(() => true));
+      return forkJoin(files.map((f) => this.prolead.uploadFile(f, 'report_evidence'))).pipe(
+        switchMap((urls) =>
+          this.http
+            .post<unknown>(`${API_CONFIG.baseUrl}/moderation/reports/`, {
+              reported_user: report.reportedUserId || null,
+              resource_type: report.resourceType || 'GENERAL',
+              resource_id: report.resourceId || '',
+              reason: report.reason,
+              title: report.title || report.reason,
+              description: report.description,
+              evidence_list: [...(report.evidenceUrls || []), ...urls]
+            })
+            .pipe(map(() => true))
+        )
+      );
     }
 
     return this.http
