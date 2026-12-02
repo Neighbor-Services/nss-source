@@ -54,9 +54,10 @@ export class ChatRepositoryImpl extends ChatRepository {
   uploadChatAttachment(file: File): Observable<{ mediaUrl: string; fileName: string }> {
     const fd = new FormData();
     fd.append('file', file, file.name);
-    return this.http.post<any>(`${API_CONFIG.baseUrl}/chat/upload/`, fd).pipe(
+    fd.append('subfolder', 'chat');
+    return this.http.post<any>(`${API_CONFIG.baseUrl}/media/upload/`, fd).pipe(
       map((res) => ({
-        mediaUrl: resolveMediaUrl(String(res?.media_url || '')),
+        mediaUrl: resolveMediaUrl(String(res?.url || res?.data?.url || res?.media_url || '')),
         fileName: String(res?.file_name || file.name)
       }))
     );

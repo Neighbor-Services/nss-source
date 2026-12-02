@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, switchMap } from 'rxjs';
 import { ProfileRepository } from '../../core/repositories/contracts.repository';
 import {
   AboutDetail,
@@ -67,17 +67,28 @@ export class ProfileRepositoryImpl extends ProfileRepository {
       .pipe(map((res) => mapProfile(res?.profile || res)));
   }
 
+  private uploadToProlead(file: File, subfolder: string): Observable<string> {
+    const fd = new FormData();
+    fd.append('file', file, file.name);
+    fd.append('subfolder', subfolder);
+    return this.http
+      .post<any>(`${API_CONFIG.baseUrl}/media/upload/`, fd)
+      .pipe(map((res) => String(res?.url || res?.data?.url || '')));
+  }
+
   uploadProfilePicture(fileOrUrl: File | string): Observable<Profile> {
     if (typeof fileOrUrl === 'string') {
       return this.http
         .patch<any>(`${API_CONFIG.baseUrl}/accounts/profile/picture/`, { image: fileOrUrl })
         .pipe(map((res) => mapProfile(res?.profile || res)));
     }
-    const fd = new FormData();
-    fd.append('image', fileOrUrl);
-    return this.http
-      .patch<any>(`${API_CONFIG.baseUrl}/accounts/profile/picture/`, fd)
-      .pipe(map((res) => mapProfile(res?.profile || res)));
+    return this.uploadToProlead(fileOrUrl, 'avatars').pipe(
+      switchMap((url) =>
+        this.http
+          .patch<any>(`${API_CONFIG.baseUrl}/accounts/profile/picture/`, { image: url })
+          .pipe(map((res) => mapProfile(res?.profile || res)))
+      )
+    );
   }
 
   getAboutByUser(userId: string): Observable<AboutDetail> {
@@ -125,12 +136,17 @@ export class ProfileRepositoryImpl extends ProfileRepository {
         })
         .pipe(map(mapPortfolioItem));
     }
-    const fd = new FormData();
-    fd.append('image', fileOrUrl);
-    if (description) fd.append('description', description);
-    return this.http
-      .post<any>(`${API_CONFIG.baseUrl}/accounts/portfolio/`, fd)
-      .pipe(map(mapPortfolioItem));
+    return this.uploadToProlead(fileOrUrl, 'portfolio').pipe(
+      switchMap((url) =>
+        this.http
+          .post<any>(`${API_CONFIG.baseUrl}/accounts/portfolio/`, {
+            image: url,
+            description: description || '',
+            tags: tags || []
+          })
+          .pipe(map(mapPortfolioItem))
+      )
+    );
   }
 
   deletePortfolioItem(id: string): Observable<boolean> {
