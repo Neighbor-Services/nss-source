@@ -94,6 +94,8 @@ echo -e "${YELLOW}Copying frontend source files to $BUILD_DIR...${NC}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [ -d "$SCRIPT_DIR/frontend/public-site" ]; then
     rsync -a --delete --exclude='node_modules' --exclude='.angular' --exclude='dist' "$SCRIPT_DIR/frontend/public-site/" "$BUILD_DIR/"
+elif [ -d "$SCRIPT_DIR/../../frontend/public-site" ]; then
+    rsync -a --delete --exclude='node_modules' --exclude='.angular' --exclude='dist' "$SCRIPT_DIR/../../frontend/public-site/" "$BUILD_DIR/"
 elif [ -d "$SCRIPT_DIR/public-site" ]; then
     rsync -a --delete --exclude='node_modules' --exclude='.angular' --exclude='dist' "$SCRIPT_DIR/public-site/" "$BUILD_DIR/"
 else
