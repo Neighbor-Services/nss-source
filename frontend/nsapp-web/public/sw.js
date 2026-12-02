@@ -1,6 +1,9 @@
-const CACHE_NAME = 'nsapp-web-v1';
+const CACHE_NAME = 'nsapp-web-v2';
 
 self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(['/', '/index.html', '/manifest.webmanifest']).catch(() => {}))
+  );
   self.skipWaiting();
 });
 
@@ -19,6 +22,16 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).catch(async () => {
+        const shell = (await caches.match('/index.html')) || (await caches.match('/'));
+        return shell || new Response('Offline', { status: 503, statusText: 'Offline' });
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((response) => {
@@ -30,12 +43,7 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(async () => {
         const cached = await caches.match(event.request);
-        if (cached) return cached;
-        if (event.request.mode === 'navigate') {
-          const shell = await caches.match('/index.html');
-          if (shell) return shell;
-        }
-        return Response.error();
+        return cached || new Response('', { status: 504, statusText: 'Gateway Timeout' });
       })
   );
 });
