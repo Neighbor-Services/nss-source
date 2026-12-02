@@ -119,7 +119,8 @@ mkdir -p "$BUILD_DIR/public"
 cat << EOF > "$BUILD_DIR/public/env.js"
 window.__API_BASE_URL__ = "$API_BASE_URL";
 window.__WS_BASE_URL__ = "wss://staging-api.neighborservice.com";
-window.__STRIPE_PUBLISHABLE_KEY__ = "pk_live_51IRndSI0ekOomV6U91rfw6GTYXnYWBZNEQ0t98gpKwKnOazyt4Xm6JJNBm4rzN1s07zRk9qq3tjecDagV4njsuI400BKO7CBg7";
+window.__STRIPE_PUBLISHABLE_KEY__ = "pk_test_51IRndSI0ekOomV6UcU5douX59Z5nF98L7iXw4Sy6cI7PNL9skvBLz70afWtJZHNsh22Z2sq91nkn3gMx3ldiA4WI00fXQegZ9Q";
+window.__GOOGLE_CLIENT_ID__ = "681650672596-bgg8vijk18f48mo3jp1r92odkbd44id3.apps.googleusercontent.com";
 EOF
 
 echo -e "${YELLOW}Installing npm packages...${NC}"
@@ -158,7 +159,8 @@ cp -a "$DIST_DIR/." "$WEB_DIR/"
 cat << EOF > "$WEB_DIR/env.js"
 window.__API_BASE_URL__ = "$API_BASE_URL";
 window.__WS_BASE_URL__ = "wss://staging-api.neighborservice.com";
-window.__STRIPE_PUBLISHABLE_KEY__ = "pk_live_51IRndSI0ekOomV6U91rfw6GTYXnYWBZNEQ0t98gpKwKnOazyt4Xm6JJNBm4rzN1s07zRk9qq3tjecDagV4njsuI400BKO7CBg7";
+window.__STRIPE_PUBLISHABLE_KEY__ = "pk_test_51IRndSI0ekOomV6UcU5douX59Z5nF98L7iXw4Sy6cI7PNL9skvBLz70afWtJZHNsh22Z2sq91nkn3gMx3ldiA4WI00fXQegZ9Q";
+window.__GOOGLE_CLIENT_ID__ = "681650672596-bgg8vijk18f48mo3jp1r92odkbd44id3.apps.googleusercontent.com";
 EOF
 
 chown -R www-data:www-data "$WEB_DIR"

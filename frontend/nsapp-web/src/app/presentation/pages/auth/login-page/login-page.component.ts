@@ -34,9 +34,10 @@ export class LoginPageComponent implements AfterViewInit {
   readonly unverifiedEmail = signal(false);
 
   ngAfterViewInit(): void {
-    if (this.googleBtn) {
+    const el = this.googleBtn()?.nativeElement;
+    if (el) {
       this.google
-        .renderButton(this.googleBtn()!.nativeElement, (id) => this.loginWithGoogle(id))
+        .renderButton(el, (id) => this.loginWithGoogle(id))
         .catch(() => this.toast.error('Google Sign-In is unavailable.'));
     }
   }
