@@ -1,43 +1,59 @@
 <div class="ns-narrow">
+  <div class="ns-hero" style="margin-bottom: 18px;">
+    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+      <i class="fa-solid fa-wallet"></i> Earnings & Payouts
+    </span>
+    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Wallet & Transactions</h1>
+    <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Manage your balance, Stripe payouts, and payment history.</p>
+  </div>
   <div class="ns-section-header">
     <div class="ns-section-title">Wallet</div>
   </div>
 
-  <div class="ns-card balance-card">
-    <span class="balance-label">Available balance</span>
-    @if (loading()) {
-      <div class="ns-skeleton balance-skeleton"></div>
-    } @else {
-      <strong class="balance-value">{{ balance() | currency: currency() }}</strong>
-    }
-    <div class="balance-actions">
-      <button type="button" class="ns-btn ns-btn-primary" (click)="showTopUp.set(true)">
-        <i class="fa-solid fa-plus"></i> Top Up
-      </button>
-      @if (session.isProviderMode()) {
-        <button type="button" class="ns-btn ns-btn-secondary" (click)="showPayout.set(true)">
-          <i class="fa-solid fa-money-bill-transfer"></i> Request Payout
-        </button>
-      }
-    </div>
-  </div>
-
-  @if (session.isProviderMode()) {
-    <div class="ns-card section-card">
-      <h4>Stripe Connect</h4>
-      @if (connectReady()) {
-        <p class="muted">Your payout account is connected.</p>
-        <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="openStripeDashboard()">
-          <i class="fa-brands fa-stripe"></i> Open Stripe Dashboard
-        </button>
+  <div [class]="session.isProviderMode() ? 'ns-grid-2' : ''" style="margin-bottom: 18px;">
+    <div class="ns-card balance-card" style="margin-bottom: 0;">
+      <span class="balance-label">Available balance</span>
+      @if (loading()) {
+        <div class="ns-skeleton balance-skeleton"></div>
       } @else {
-        <p class="muted">Connect a Stripe account to receive payouts.</p>
-        <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" [disabled]="busy()" (click)="connectOnboard()">
-          <i class="fa-brands fa-stripe"></i> Set Up Payouts
-        </button>
+        <strong class="balance-value">{{ balance() | currency: currency() }}</strong>
       }
+      <div class="balance-actions">
+        <button type="button" class="ns-btn ns-btn-primary" (click)="showTopUp.set(true)">
+          <i class="fa-solid fa-plus"></i> Top Up
+        </button>
+        @if (session.isProviderMode()) {
+          <button type="button" class="ns-btn ns-btn-secondary" (click)="showPayout.set(true)">
+            <i class="fa-solid fa-money-bill-transfer"></i> Request Payout
+          </button>
+        }
+      </div>
     </div>
-  }
+
+    @if (session.isProviderMode()) {
+      <div class="ns-card section-card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <h4>Stripe Connect</h4>
+          @if (connectReady()) {
+            <p class="muted">Your payout account is connected and ready to receive direct client payments.</p>
+          } @else {
+            <p class="muted">Connect a Stripe account to receive direct payments from clients.</p>
+          }
+        </div>
+        <div>
+          @if (connectReady()) {
+            <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="openStripeDashboard()">
+              <i class="fa-brands fa-stripe"></i> Open Stripe Dashboard
+            </button>
+          } @else {
+            <button type="button" class="ns-btn ns-btn-primary ns-btn-sm" [disabled]="busy()" (click)="connectOnboard()">
+              <i class="fa-brands fa-stripe"></i> Set Up Payouts
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
 
   <div class="ns-section-header section-gap">
     <div class="ns-section-title">Transactions</div>

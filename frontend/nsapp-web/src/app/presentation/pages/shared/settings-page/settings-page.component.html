@@ -1,4 +1,11 @@
 <div class="ns-narrow">
+  <div class="ns-hero" style="margin-bottom: 18px;">
+    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+      <i class="fa-solid fa-gear"></i> Preferences
+    </span>
+    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Account Settings</h1>
+    <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Manage theme, notifications, security, and account preferences.</p>
+  </div>
   <div class="ns-section-header">
     <div class="ns-section-title">Preferences & Account Control</div>
   </div>
@@ -9,6 +16,11 @@
       <h3>Theme Appearance</h3>
       <p class="u-font-size-13px-color-var-text-secondar-1685">Currently using {{ themeService.theme() === 'dark' ? 'Dark Mode' : 'Light Mode' }}</p>
     </div>
+    <button type="button" class="ns-btn ns-btn-secondary" (click)="themeService.toggle()">
+      <i class="fa-solid" [class]="themeService.theme() === 'dark' ? 'fa-sun' : 'fa-moon'"></i>
+      Switch to {{ themeService.theme() === 'dark' ? 'Light' : 'Dark' }}
+    </button>
+  </div>
 
   <!-- Language & Localization -->
   <div class="ns-card u-margin-bottom-18px-display-flex-justif-ce89">
@@ -21,11 +33,6 @@
       <button type="button" class="ns-chip" [class.active]="loc.currentLanguage() === 'es'" (click)="setLanguage('es')">Español</button>
       <button type="button" class="ns-chip" [class.active]="loc.currentLanguage() === 'fr'" (click)="setLanguage('fr')">Français</button>
     </div>
-  </div>
-    <button type="button" class="ns-btn ns-btn-secondary" (click)="themeService.toggle()">
-      <i class="fa-solid" [class]="themeService.theme() === 'dark' ? 'fa-sun' : 'fa-moon'"></i>
-      Switch to {{ themeService.theme() === 'dark' ? 'Light' : 'Dark' }}
-    </button>
   </div>
 
   @if (session.isAuthenticated()) {
@@ -46,18 +53,8 @@
 
     <!-- Payment Preferences -->
     <div class="ns-card u-margin-bottom-18px">
-      <h3 class="u-margin-bottom-10px">Payments & Payouts</h3>
-      <div class="ns-field">
-        <label class="ns-label">Preferred Payment Mode</label>
-        <div class="ns-chips">
-          <button type="button" class="ns-chip" [class.active]="paymentMode() === 'IN_APP'" (click)="setPaymentMode('IN_APP')">
-            <i class="fa-solid fa-shield-halved"></i> In-App Protected Escrow
-          </button>
-          <button type="button" class="ns-chip" [class.active]="paymentMode() === 'ON_SITE'" (click)="setPaymentMode('ON_SITE')">
-            <i class="fa-solid fa-handshake"></i> On-Site Direct Payment
-          </button>
-        </div>
-      </div>
+      <h3 class="u-margin-bottom-10px">Payments &amp; Payouts</h3>
+      <p class="u-font-size-13px-color-var-text-secondar-1685 u-margin-bottom-12px">Manage your Stripe Connect payout account and wallet transactions.</p>
       @if (session.isProviderMode()) {
         <div class="u-display-flex-gap-10px-flex-wrap-wrap-m-6aae">
           <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="connectStripe()">

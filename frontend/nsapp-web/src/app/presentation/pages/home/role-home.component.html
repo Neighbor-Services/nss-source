@@ -163,20 +163,27 @@
     }
   } @else {
     <!-- ═══════════ PROVIDER HOME RADAR DASHBOARD ═══════════ -->
-    <div class="u-display-flex-justify-content-space-bet-b932">
-      <div>
-        <span class="ns-badge ns-badge-success"><i class="fa-solid fa-satellite-dish"></i> Live Provider Radar</span>
-        <h1 class="u-font-size-25px-margin-top-6px">
-          Welcome, {{ session.profile()?.firstName || 'Specialist' }}
-        </h1>
-      </div>
-      <div class="u-display-flex-gap-8px">
-        <a routerLink="/choose-services" class="ns-btn ns-btn-secondary ns-btn-sm">
-          <i class="fa-solid fa-screwdriver-wrench"></i> My Services
-        </a>
-        <a routerLink="/provider-more-requests" class="ns-btn ns-btn-primary ns-btn-sm">
-          <i class="fa-solid fa-compass"></i> Explore All Leads
-        </a>
+    <div class="ns-hero" style="margin-bottom: 18px;">
+      <div class="u-display-flex-justify-content-space-bet-b932" style="margin-bottom: 0; align-items: center;">
+        <div>
+          <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+            <i class="fa-solid fa-satellite-dish"></i> Live Provider Radar
+          </span>
+          <h1 class="u-font-size-25px-margin-top-6px" style="margin-top: 10px; color: #fff;">
+            Welcome, {{ session.profile()?.firstName || 'Specialist' }}
+          </h1>
+          <p style="opacity: 0.9; font-size: 13.5px; margin: 4px 0 0;">
+            Monitor nearby client requests, submit proposals, and track your active jobs.
+          </p>
+        </div>
+        <div class="u-display-flex-gap-8px">
+          <a routerLink="/choose-services" class="ns-btn ns-btn-sm" style="background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.25);">
+            <i class="fa-solid fa-screwdriver-wrench"></i> My Services
+          </a>
+          <a routerLink="/provider-more-requests" class="ns-btn ns-btn-sm" style="background: #fff; color: #5E17EB; font-weight: 800;">
+            <i class="fa-solid fa-compass"></i> Explore All Leads
+          </a>
+        </div>
       </div>
     </div>
 

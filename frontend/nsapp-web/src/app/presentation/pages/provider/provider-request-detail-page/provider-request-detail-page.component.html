@@ -1,180 +1,195 @@
-<div class="ns-narrow">
+<div class="ns-container">
   @if (loading()) {
-  <div class="ns-skeleton u-height-240px"></div>
+    <div class="ns-hero" style="margin-bottom: 18px;">
+      <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+        <i class="fa-solid fa-file-lines"></i> Job Opportunity
+      </span>
+      <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Request Details</h1>
+      <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Loading project scope and client details...</p>
+    </div>
+    <div class="ns-skeleton" style="height: 240px;"></div>
   } @else if (item(); as d) {
-  <!-- 1. HERO SECTION -->
-  <div class="ns-card u-margin-bottom-20px">
-    <div class="u-display-flex-justify-content-space-bet-b3c3">
-      <span class="ns-badge ns-badge-primary">
-        <i class="fa-solid fa-wrench"></i> {{ d.request.serviceName || 'Service Request' }}
-      </span>
-      @if (d.request.price) {
-      <strong class="u-font-size-24px-color-var-success">{{ d.request.price | currency:'USD' }}</strong>
-      } @else {
-      <span class="ns-badge ns-badge-info">Open Proposal</span>
-      }
+    <!-- Full-Width Hero Section -->
+    <div class="ns-hero prd-hero">
+      <div class="prd-hero-top">
+        <span class="ns-badge prd-hero-badge">
+          <i class="fa-solid fa-wrench"></i> {{ d.request.serviceName || 'Service Request' }}
+        </span>
+        @if (d.request.price) {
+          <strong class="prd-hero-price">{{ d.request.price | currency:'USD' }}</strong>
+        } @else {
+          <span class="ns-badge prd-hero-badge">Open Proposal</span>
+        }
+      </div>
+
+      <h1 class="prd-hero-title">{{ d.request.title }}</h1>
+
+      <div class="prd-hero-meta">
+        <span class="prd-meta-pill">
+          <i class="fa-solid fa-calendar-check"></i>
+          {{ (d.request.createdAt || d.request.scheduledTime) | date:'MMM dd, yyyy' }}
+        </span>
+        @if (d.request.address || d.request.serviceLocation) {
+          <span class="prd-meta-pill">
+            <i class="fa-solid fa-location-dot"></i>
+            {{ d.request.address || d.request.serviceLocation }}
+          </span>
+        }
+        @if (d.request.distance) {
+          <span class="prd-meta-pill">
+            <i class="fa-solid fa-route"></i>
+            {{ d.request.distance | distance:(session.profile()?.distanceUnit || 'MILES') }}
+          </span>
+        }
+      </div>
     </div>
 
-    <h1 class="u-font-size-24px u-margin-top-12px">{{ d.request.title }}</h1>
+    <!-- 2-Column Content Grid -->
+    <div class="prd-grid">
+      <!-- Left Column: Specifications & Media -->
+      <div class="prd-main">
+        <div class="ns-card prd-card">
+          <div class="prd-card-head">
+            <div class="prd-head-icon">
+              <i class="fa-solid fa-clipboard-list"></i>
+            </div>
+            <div>
+              <h3>Service Specifications</h3>
+              <p>Scope, urgency, and scheduling details</p>
+            </div>
+          </div>
 
-    <div class="ns-chips u-margin-top-10px">
-      @if (d.request.price) {
-      <span class="ns-chip active">
-        <i class="fa-solid fa-sack-dollar"></i> {{ d.request.price | currency:'USD' }}
-      </span>
-      }
-      <span class="ns-chip">
-        <i class="fa-solid fa-calendar-check"></i> {{ (d.request.createdAt || d.request.scheduledTime) | date:'MMM dd,
-        yyyy' }}
-      </span>
-      @if (d.request.address || d.request.serviceLocation) {
-      <span class="ns-chip">
-        <i class="fa-solid fa-location-dot"></i> {{ d.request.address || d.request.serviceLocation }}
-      </span>
-      }
-      @if (d.request.distance) {
-      <span class="ns-chip">
-        <i class="fa-solid fa-route"></i> {{ d.request.distance | distance:(session.profile()?.distanceUnit || 'MILES')
-        }}
-      </span>
-      }
-    </div>
+          <p class="prd-description">{{ d.request.description }}</p>
 
-    @if (d.request.imageUrl) {
-    <div class="u-margin-top-16px">
-      <img class="u-width-100-max-width-440px-border-radiu-e0aa" [src]="d.request.imageUrl" alt="Job photo" />
-    </div>
-    }
+          <div class="ns-grid-3 prd-specs-grid">
+            <div class="detail-box">
+              <span class="detail-label">URGENCY LEVEL</span>
+              <strong class="detail-value">{{ d.request.urgency || 'SCHEDULED' }}</strong>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label">SCHEDULED TARGET</span>
+              <strong class="detail-value">
+                @if (d.request.scheduledTime) {
+                  {{ d.request.scheduledTime | date:'medium' }}
+                } @else {
+                  Flexible / Open
+                }
+              </strong>
+            </div>
+            <div class="detail-box">
+              <span class="detail-label">PROPOSALS RECEIVED</span>
+              <strong class="detail-value">{{ d.request.proposalsCount || proposals().length }} interested</strong>
+            </div>
+          </div>
 
-    @if (d.request.videoUrl) {
-    <div class="u-margin-top-12px">
-      <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm"
-        (click)="activeVideoUrl.set(d.request.videoUrl || null)">
-        <i class="fa-solid fa-play"></i> Watch Job Video Preview
-      </button>
-    </div>
-    }
-  </div>
-
-  <!-- 2. SEEKER USER INFO CARD -->
-  <div class="ns-card u-margin-bottom-20px">
-    <div class="u-display-flex-align-items-center-gap-12-9f0e">
-      <img [src]="d.seeker?.profilePictureUrl || '/images/person.png'" alt="Client avatar"
-        class="ns-avatar ns-avatar-lg" />
-      <div class="u-flex-1-min-width-0">
-        <div class="u-display-flex-align-items-center-gap-6p-c59a">
-          <h3 class="u-font-size-17px">
-            {{ d.seeker?.firstName || 'Client' }} {{ d.seeker?.lastName || '' }}
-          </h3>
-          @if (d.seeker?.isIdentityVerified) {
-          <i class="fa-solid fa-circle-check u-color-3b82f6-font-size-13px" title="Identity Verified"></i>
+          @if (d.request.imageUrl || d.request.videoUrl) {
+            <div class="prd-media-wrap">
+              @if (d.request.imageUrl) {
+                <img class="prd-image" [src]="d.request.imageUrl" alt="Job photo" />
+              }
+              @if (d.request.videoUrl) {
+                <button
+                  type="button"
+                  class="ns-btn ns-btn-secondary ns-btn-sm"
+                  (click)="activeVideoUrl.set(d.request.videoUrl || null)"
+                >
+                  <i class="fa-solid fa-play"></i> Watch Job Video Preview
+                </button>
+              }
+            </div>
           }
         </div>
-        <p class="u-font-size-13px-color-var-text-secondary-margin-0">
-          Client · {{ d.seeker?.city || 'Local Area' }}
-        </p>
-        @if (d.seeker?.averageRating) {
-        <div class="u-font-size-12px-color-var-text-hint u-margin-top-4px">
-          <i class="fa-solid fa-star u-color-fbbf24"></i> {{ d.seeker?.averageRating }} ({{ d.seeker?.totalReviews }}
-          reviews)
-        </div>
-        }
       </div>
-      @if (d.request.userId) {
-      <a [routerLink]="['/chat', d.request.userId]" class="ns-btn ns-btn-secondary ns-btn-sm">
-        <i class="fa-solid fa-comments"></i> Chat
-      </a>
-      }
-    </div>
-  </div>
 
-  <!-- 3. REQUEST DETAILS SUMMARY CARD -->
-  <div class="ns-card u-margin-bottom-20px">
-    <div class="u-display-flex-gap-8px-align-items-center u-margin-bottom-12px">
-      <i class="fa-solid fa-clipboard-list u-color-3b82f6"></i>
-      <h3 class="u-margin-bottom-0">Service Specifications</h3>
-    </div>
+      <!-- Right Column: Client Info & Proposal Action -->
+      <div class="prd-side">
+        <div class="ns-card prd-card">
+          <div class="prd-client-row">
+            <img
+              [src]="d.seeker?.profilePictureUrl || '/images/person.png'"
+              alt="Client avatar"
+              class="prd-avatar"
+            />
+            <div class="prd-client-meta">
+              <div class="prd-client-name">
+                <h3>{{ d.seeker?.firstName || 'Client' }} {{ d.seeker?.lastName || '' }}</h3>
+                @if (d.seeker?.isIdentityVerified) {
+                  <i class="fa-solid fa-circle-check prd-verified-icon" title="Verified"></i>
+                }
+              </div>
+              <p class="prd-client-loc">Client · {{ d.seeker?.city || 'Local Area' }}</p>
+              @if (d.seeker?.averageRating) {
+                <div class="prd-client-rating">
+                  <i class="fa-solid fa-star"></i> {{ d.seeker?.averageRating }} ({{ d.seeker?.totalReviews }} reviews)
+                </div>
+              }
+            </div>
+          </div>
 
-    <p class="u-color-var-text-secondary-margin-10px-0-7e15">{{ d.request.description }}</p>
-
-    <div class="ns-grid-2 u-margin-top-14px">
-      <div class="detail-box">
-        <span class="detail-label">PAYMENT MODE</span>
-        <strong class="detail-value">{{ d.request.paymentMode || 'ON_SITE' }}</strong>
-      </div>
-      <div class="detail-box">
-        <span class="detail-label">URGENCY LEVEL</span>
-        <strong class="detail-value">{{ d.request.urgency || 'SCHEDULED' }}</strong>
-      </div>
-      <div class="detail-box">
-        <span class="detail-label">SCHEDULED TARGET</span>
-        <strong class="detail-value">
-          @if (d.request.scheduledTime) {
-          {{ d.request.scheduledTime | date:'medium' }}
-          } @else {
-          Flexible / Open
+          @if (d.request.userId) {
+            <a [routerLink]="['/chat', d.request.userId]" class="ns-btn ns-btn-secondary prd-chat-btn">
+              <i class="fa-solid fa-comments"></i> Message Client
+            </a>
           }
-        </strong>
-      </div>
-      <div class="detail-box">
-        <span class="detail-label">PROPOSALS RECEIVED</span>
-        <strong class="detail-value">{{ d.request.proposalsCount || proposals().length }} interested</strong>
-      </div>
-    </div>
-  </div>
-
-  <!-- 4. BOTTOM ACTION & PROPOSAL STATE -->
-  @if (myProposal(); as existing) {
-  <div class="ns-card u-background-var-success-soft-border-col-0642">
-    <div class="u-display-flex-justify-content-space-bet-4ad7">
-      <div>
-        <strong class="u-color-var-success">
-          <i class="fa-solid fa-circle-check"></i>
-          {{ existing.isApproved ? 'Client Approved Your Proposal!' : 'Proposal Submitted' }}
-        </strong>
-        @if (existing.scheduledTime) {
-        <div class="u-font-size-13px-margin-top-4px">Proposed Schedule: {{ existing.scheduledTime | date:'medium' }}
         </div>
-        }
-      </div>
-      <div class="u-display-flex-gap-8px">
-        @if (!existing.isApproved) {
-        <button type="button" class="ns-btn ns-btn-danger ns-btn-sm" (click)="withdraw(existing.id)">
-          Withdraw Proposal
-        </button>
+
+        @if (myProposal(); as existing) {
+          <div class="ns-card prd-card prd-proposal-card">
+            <div class="prd-proposal-status">
+              <i class="fa-solid fa-circle-check"></i>
+              <strong>{{ existing.isApproved ? 'Client Approved Your Proposal!' : 'Proposal Submitted' }}</strong>
+            </div>
+            @if (existing.scheduledTime) {
+              <p class="prd-proposal-time">Proposed Schedule: {{ existing.scheduledTime | date:'medium' }}</p>
+            }
+            @if (!existing.isApproved) {
+              <button type="button" class="ns-btn ns-btn-danger prd-full-btn" (click)="withdraw(existing.id)">
+                Withdraw Proposal
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="ns-card prd-card">
+            <h3 class="prd-action-title">Ready to help this client?</h3>
+            <p class="prd-action-sub">
+              Confirm your availability and submit your proposal to be considered for this job.
+            </p>
+            <button
+              type="button"
+              class="ns-btn ns-btn-primary prd-full-btn"
+              [disabled]="submitting()"
+              (click)="submitProposal()"
+            >
+              @if (submitting()) {
+                <i class="fa-solid fa-circle-notch fa-spin"></i> Submitting...
+              } @else {
+                <i class="fa-solid fa-gavel"></i> Accept &amp; Propose Availability
+              }
+            </button>
+          </div>
         }
       </div>
     </div>
-  </div>
-  } @else {
-  <div class="ns-card u-background-var-bg-elevated">
-    <h3 class="u-margin-bottom-10px">Ready to help this client?</h3>
-    <p class="u-font-size-13px-color-var-text-secondary">
-      Confirm your availability and submit your proposal to be considered for this job.
-    </p>
-    <button type="button" class="ns-btn ns-btn-primary u-width-100" [disabled]="submitting()"
-      (click)="submitProposal()">
-      @if (submitting()) {
-      <i class="fa-solid fa-circle-notch fa-spin"></i> Submitting...
-      } @else {
-      <i class="fa-solid fa-gavel"></i> Accept & Propose Availability
-      }
-    </button>
-  </div>
   }
-}
 </div>
 
 @if (item()) {
-<ns-provider-accept-consent-modal [open]="consentModalOpen()" [request]="item()" (close)="consentModalOpen.set(false)"
-  (confirm)="handleConsentConfirmed($event)" />
+  <ns-provider-accept-consent-modal
+    [open]="consentModalOpen()"
+    [request]="item()"
+    (close)="consentModalOpen.set(false)"
+    (confirm)="handleConsentConfirmed($event)"
+  />
 }
 
 @if (activeVideoUrl(); as vid) {
-<ns-video-player-modal [videoUrl]="vid" [title]="item()?.request?.title || 'Job Video Attachment'"
-  (closed)="activeVideoUrl.set(null)" />
+  <ns-video-player-modal
+    [videoUrl]="vid"
+    [title]="item()?.request?.title || 'Job Video Attachment'"
+    (closed)="activeVideoUrl.set(null)"
+  />
 }
 
 @if (subscribeModalOpen()) {
-<ns-subscribe-modal (closed)="subscribeModalOpen.set(false)" />
+  <ns-subscribe-modal (closed)="subscribeModalOpen.set(false)" />
 }

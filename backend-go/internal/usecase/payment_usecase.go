@@ -493,7 +493,17 @@ func (u *paymentUseCase) StripeOnboard(ctx context.Context, userID uuid.UUID, em
 	u.initStripe()
 	wallet, err := u.walletRepo.GetByUserID(ctx, userID)
 	if err != nil || wallet == nil {
-		return nil, errors.New("Wallet not found")
+		wallet = &entity.Wallet{
+			ID:        uuid.New(),
+			UserID:    userID,
+			Balance:   0,
+			Currency:  "USD",
+			CreatedAt: time.Now(),
+			UpdatedAt: time.Now(),
+		}
+		if cErr := u.walletRepo.Create(ctx, wallet); cErr != nil {
+			return nil, fmt.Errorf("failed to initialize wallet: %w", cErr)
+		}
 	}
 
 	if email == "" && u.profileRepo != nil {

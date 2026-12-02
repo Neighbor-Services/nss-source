@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MarketplaceUseCases } from '../../../../core/usecases/domain.usecases';
@@ -28,15 +28,28 @@ export class RequestEditorPageComponent implements OnInit {
   readonly title = signal<string>('');
   readonly description = signal<string>('');
   readonly serviceId = signal<string>('');
-  readonly price = signal<number | null>(null);
   readonly urgency = signal<string>('SCHEDULED');
   readonly serviceLocation = signal<string>('CUSTOMER_LOCATION');
-  readonly paymentMode = signal<'IN_APP' | 'ON_SITE'>('IN_APP');
   readonly scheduledLocal = signal<string>('');
   readonly latitude = signal<number | null>(null);
   readonly longitude = signal<number | null>(null);
   readonly imageFile = signal<File | undefined>(undefined);
   readonly videoFile = signal<File | undefined>(undefined);
+
+  // Searchable service selector (matching Flutter SearchableServiceSelector)
+  readonly servicePickerOpen = signal(false);
+  readonly serviceSearch = signal('');
+  readonly filteredServices = computed(() => {
+    const q = this.serviceSearch().trim().toLowerCase();
+    const list = this.session.catalogServices();
+    if (!q) return list;
+    return list.filter((s) => s.name.toLowerCase().includes(q));
+  });
+  readonly selectedServiceName = computed(() => {
+    const id = this.serviceId();
+    if (!id) return '';
+    return this.session.catalogServices().find((s) => s.id === id)?.name || '';
+  });
 
   readonly aiInput = signal<string>('');
   readonly aiModalOpen = signal(false);
@@ -57,6 +70,12 @@ export class RequestEditorPageComponent implements OnInit {
     this.aiInput.set(prompt);
   }
 
+  selectService(id: string): void {
+    this.serviceId.set(id);
+    this.servicePickerOpen.set(false);
+    this.serviceSearch.set('');
+  }
+
   ngOnInit(): void {
     if (this.session.catalogServices().length === 0) {
       this.session.loadPublicCatalog();
@@ -65,7 +84,6 @@ export class RequestEditorPageComponent implements OnInit {
     if (p) {
       this.latitude.set(p.latitude ?? null);
       this.longitude.set(p.longitude ?? null);
-      this.paymentMode.set(p.preferredPaymentMode || 'IN_APP');
     }
 
     const q = this.route.snapshot.queryParamMap;
@@ -74,7 +92,6 @@ export class RequestEditorPageComponent implements OnInit {
     if (q.get('serviceId')) this.serviceId.set(q.get('serviceId')!);
     if (q.get('title')) this.title.set(q.get('title')!);
     if (q.get('description')) this.description.set(q.get('description')!);
-    if (q.get('price')) this.price.set(Number(q.get('price')));
 
     const idParam = this.route.snapshot.paramMap.get('id') || q.get('id') || '';
     if (idParam) {
@@ -84,10 +101,8 @@ export class RequestEditorPageComponent implements OnInit {
           this.title.set(request.title);
           this.description.set(request.description);
           this.serviceId.set(request.serviceId || '');
-          this.price.set(request.price ?? null);
           this.urgency.set(request.urgency || 'SCHEDULED');
           this.serviceLocation.set(request.serviceLocation || 'CUSTOMER_LOCATION');
-          this.paymentMode.set(request.paymentMode || 'IN_APP');
           this.latitude.set(request.latitude ?? this.latitude());
           this.longitude.set(request.longitude ?? this.longitude());
           if (request.scheduledTime) {
@@ -141,7 +156,6 @@ export class RequestEditorPageComponent implements OnInit {
         this.title.set(draft.parsedTitle || this.aiInput().trim());
         this.description.set(draft.parsedDescription || this.aiInput().trim());
         if (draft.catalogServiceId) this.serviceId.set(draft.catalogServiceId);
-        if (draft.suggestedBudget) this.price.set(draft.suggestedBudget);
         if (draft.urgency === 'HIGH') this.urgency.set('EMERGENCY');
         this.aiModalOpen.set(false);
         this.toast.success('AI project draft applied!');
@@ -158,15 +172,17 @@ export class RequestEditorPageComponent implements OnInit {
       this.toast.warning('Title and detailed description are required.');
       return;
     }
+    if (!this.serviceId()) {
+      this.toast.warning('Please select a service category.');
+      return;
+    }
     this.saving.set(true);
     const payload = {
       title: this.title().trim(),
       description: this.description().trim(),
       serviceId: this.serviceId() || undefined,
-      price: this.price() ?? undefined,
       urgency: this.urgency(),
       serviceLocation: this.serviceLocation(),
-      paymentMode: this.paymentMode(),
       targetProviderId: this.targetProviderId() || undefined,
       latitude: this.latitude(),
       longitude: this.longitude(),

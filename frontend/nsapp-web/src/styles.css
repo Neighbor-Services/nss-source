@@ -154,17 +154,40 @@ input, textarea, select {
 
 /* ─── REUSABLE LAYOUT & COMPONENTS ───────────────────────────────────────── */
 .ns-container {
-  max-width: 1180px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 24px 20px 96px;
+  padding: 24px 28px 96px;
   width: 100%;
 }
 
 .ns-narrow {
-  max-width: 780px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 24px 20px 96px;
+  padding: 24px 28px 96px;
   width: 100%;
+}
+
+input[type="file"].ns-input {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+input[type="file"].ns-input::file-selector-button {
+  background: var(--primary-soft);
+  color: var(--secondary);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: 10px;
+  padding: 6px 14px;
+  margin-right: 12px;
+  font-weight: 700;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+input[type="file"].ns-input::file-selector-button:hover {
+  background: var(--brand-gradient);
+  color: #fff;
 }
 
 .ns-auth-shell {
@@ -207,6 +230,7 @@ input, textarea, select {
 }
 
 .ns-hero {
+  width: 100%;
   background: var(--hero-gradient);
   border-radius: var(--radius-xl);
   padding: 26px 24px;

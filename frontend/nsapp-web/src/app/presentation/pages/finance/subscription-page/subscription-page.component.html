@@ -1,4 +1,11 @@
 <div class="ns-narrow">
+  <div class="ns-hero" style="margin-bottom: 18px;">
+    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+      <i class="fa-solid fa-crown"></i> Pro Membership
+    </span>
+    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Subscription Plans</h1>
+    <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Unlock 0% lead fees, unlimited proposals, and priority placement.</p>
+  </div>
   <div class="ns-section-header">
     <div class="ns-section-title">Subscription & Membership</div>
   </div>
@@ -43,7 +50,7 @@
       <p>No {{ interval() === 'month' ? 'monthly' : 'yearly' }} plans available right now.</p>
     </div>
   } @else {
-    <div class="ns-grid-2">
+    <div class="ns-grid-3">
       @for (plan of visiblePlans(); track plan.id) {
         <div class="ns-card plan-card" [class.plan-current]="isCurrent(plan)">
           <div class="plan-head">

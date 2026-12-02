@@ -1,122 +1,273 @@
-<div class="ns-narrow">
-  <div class="ns-section-header">
-    <div class="ns-section-title">{{ editId() ? 'Update Service Request' : (targetProviderId() ? 'Direct Specialist Request' : 'Post Service Request') }}</div>
-    <button type="button" class="ns-btn ns-btn-secondary ns-btn-sm" (click)="aiModalOpen.set(true)">
-      <i class="fa-solid fa-wand-magic-sparkles u-color-var-secondary"></i> AI Smart Draft
+<div class="req-wrap">
+  <div class="ns-hero" style="margin-bottom: 18px;">
+    <span class="ns-badge" style="background: rgba(255,255,255,0.2); color: #fff;">
+      <i class="fa-solid fa-clipboard-list"></i> New Project
+    </span>
+    <h1 style="font-size: 24px; font-weight: 800; margin: 10px 0 4px;">Post a Service Request</h1>
+    <p style="opacity: 0.9; font-size: 13.5px; margin: 0;">Describe what you need and receive proposals from local pros.</p>
+  </div>
+  <!-- Header -->
+  <div class="req-header">
+    <div>
+      <span class="req-eyebrow">
+        <i class="fa-solid fa-clipboard-list"></i>
+        {{ editId() ? 'Edit Request' : (targetProviderId() ? 'Direct Inquiry' : 'New Request') }}
+      </span>
+      <h1 class="req-title">
+        {{ editId() ? 'Update Service Request' : (targetProviderId() ? 'Request Specialist' : 'Post a Service Request') }}
+      </h1>
+      <p class="req-sub">Tell local pros what you need and receive proposals in minutes.</p>
+    </div>
+    <button type="button" class="req-ai-btn" (click)="aiModalOpen.set(true)">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+      <span>AI Smart Draft</span>
     </button>
   </div>
 
   @if (targetProviderName()) {
-    <div class="ns-card u-margin-bottom-16px-background-var-prim-5b0d">
-      <i class="fa-solid fa-bullseye u-color-var-secondary-margin-right-8px"></i>
-      Sending direct inquiry to <strong>{{ targetProviderName() }}</strong>
+    <div class="req-target-banner">
+      <i class="fa-solid fa-bullseye"></i>
+      <span>Sending direct inquiry to <strong>{{ targetProviderName() }}</strong></span>
     </div>
   }
 
-  <form class="ns-card" (ngSubmit)="submitRequest()">
-    <div class="ns-field">
-      <label class="ns-label">Request Title *</label>
-      <input class="ns-input" [ngModel]="title()" (ngModelChange)="title.set($event)" name="title" required placeholder="e.g., Fix leaking pipe under kitchen sink" />
-    </div>
+  <form class="req-form" (ngSubmit)="submitRequest()">
+    <!-- Section 1: Project Details -->
+    <div class="req-card">
+      <div class="req-card-title">
+        <span class="req-step">1</span>
+        <div>
+          <h3>Project Details</h3>
+          <p>Choose a service category and describe your job</p>
+        </div>
+      </div>
 
-    <div class="ns-grid-2">
+      <div class="ns-field">
+        <label class="ns-label">Request Title *</label>
+        <input
+          class="ns-input"
+          [ngModel]="title()"
+          (ngModelChange)="title.set($event)"
+          name="title"
+          required
+          placeholder="e.g., Fix leaking pipe under kitchen sink"
+        />
+      </div>
+
+      <!-- Searchable Service Dropdown (Matches Flutter SearchableServiceSelector) -->
       <div class="ns-field">
         <label class="ns-label">Service Category *</label>
-        <select class="ns-select" [ngModel]="serviceId()" (ngModelChange)="serviceId.set($event)" name="serviceId" required>
-          <option value="">Select trade service...</option>
-          @for (s of session.catalogServices(); track s.id) {
-            <option [value]="s.id">{{ s.name }}</option>
-          }
-        </select>
+        <button
+          type="button"
+          class="svc-picker-trigger"
+          [class.has-value]="!!selectedServiceName()"
+          (click)="servicePickerOpen.set(true)"
+        >
+          <span class="svc-picker-left">
+            <i class="fa-solid fa-screwdriver-wrench svc-picker-icon"></i>
+            <span>{{ selectedServiceName() || 'Search & select a trade service...' }}</span>
+          </span>
+          <i class="fa-solid fa-chevron-down svc-picker-chevron"></i>
+        </button>
       </div>
-      <div class="ns-field">
-        <label class="ns-label">Estimated Budget (USD)</label>
-        <input type="number" class="ns-input" [ngModel]="price()" (ngModelChange)="price.set($event)" name="price" min="0" placeholder="Optional budget" />
+
+      <div class="ns-field u-margin-bottom-0">
+        <label class="ns-label">Detailed Scope &amp; Requirements *</label>
+        <textarea
+          class="ns-textarea"
+          rows="4"
+          [ngModel]="description()"
+          (ngModelChange)="description.set($event)"
+          name="description"
+          required
+          placeholder="Describe what needs to be done, access notes, preferred timing..."
+        ></textarea>
       </div>
     </div>
 
-    <div class="ns-field">
-      <label class="ns-label">Detailed Scope & Requirements *</label>
-      <textarea class="ns-textarea" [ngModel]="description()" (ngModelChange)="description.set($event)" name="description" required placeholder="Describe what needs to be done, access notes, preferred timing..."></textarea>
-    </div>
+    <!-- Section 2: Timing & Location -->
+    <div class="req-card">
+      <div class="req-card-title">
+        <span class="req-step">2</span>
+        <div>
+          <h3>Timing &amp; Location</h3>
+          <p>Set urgency, service location, and preferred schedule</p>
+        </div>
+      </div>
 
-    <div class="ns-grid-3">
       <div class="ns-field">
         <label class="ns-label">Urgency</label>
-        <select class="ns-select" [ngModel]="urgency()" (ngModelChange)="urgency.set($event)" name="urgency">
-          <option value="SCHEDULED">Scheduled</option>
-          <option value="SAME_DAY">Same Day</option>
-          <option value="EMERGENCY">Emergency</option>
-        </select>
-      </div>
-      <div class="ns-field">
-        <label class="ns-label">Service Location</label>
-        <select class="ns-select" [ngModel]="serviceLocation()" (ngModelChange)="serviceLocation.set($event)" name="serviceLocation">
-          <option value="CUSTOMER_LOCATION">At My Location</option>
-          <option value="PROVIDER_LOCATION">At Provider Shop</option>
-          <option value="ONLINE">Remote / Online</option>
-        </select>
-      </div>
-      <div class="ns-field">
-        <label class="ns-label">Payment Mode</label>
-        <select class="ns-select" [ngModel]="paymentMode()" (ngModelChange)="paymentMode.set($event)" name="paymentMode">
-          <option value="IN_APP">In-App Escrow</option>
-          <option value="ON_SITE">On-Site Direct</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="ns-grid-2">
-      <div class="ns-field">
-        <label class="ns-label">Preferred Date & Time</label>
-        <input type="datetime-local" class="ns-input" [ngModel]="scheduledLocal()" (ngModelChange)="scheduledLocal.set($event)" name="scheduled" />
-      </div>
-      <div class="ns-field">
-        <div class="u-display-flex-justify-content-space-bet-510e">
-          <label class="ns-label">GPS Coordinates</label>
-          <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="detectGps()">
-            <i class="fa-solid fa-location-crosshairs"></i> Detect GPS
+        <div class="req-pill-group">
+          <button type="button" class="req-pill" [class.active]="urgency() === 'SCHEDULED'" (click)="urgency.set('SCHEDULED')">
+            <i class="fa-regular fa-calendar"></i> Scheduled
+          </button>
+          <button type="button" class="req-pill" [class.active]="urgency() === 'SAME_DAY'" (click)="urgency.set('SAME_DAY')">
+            <i class="fa-solid fa-clock"></i> Same Day
+          </button>
+          <button type="button" class="req-pill req-pill-danger" [class.active]="urgency() === 'EMERGENCY'" (click)="urgency.set('EMERGENCY')">
+            <i class="fa-solid fa-bolt"></i> Emergency
           </button>
         </div>
-        <input class="ns-input" [value]="latitude() && longitude() ? latitude()!.toFixed(4) + ', ' + longitude()!.toFixed(4) : 'Not set'" readonly />
+      </div>
+
+      <div class="ns-field">
+        <label class="ns-label">Service Location</label>
+        <div class="req-pill-group">
+          <button type="button" class="req-pill" [class.active]="serviceLocation() === 'CUSTOMER_LOCATION'" (click)="serviceLocation.set('CUSTOMER_LOCATION')">
+            <i class="fa-solid fa-house"></i> At My Location
+          </button>
+          <button type="button" class="req-pill" [class.active]="serviceLocation() === 'PROVIDER_LOCATION'" (click)="serviceLocation.set('PROVIDER_LOCATION')">
+            <i class="fa-solid fa-store"></i> Provider Shop
+          </button>
+          <button type="button" class="req-pill" [class.active]="serviceLocation() === 'ONLINE'" (click)="serviceLocation.set('ONLINE')">
+            <i class="fa-solid fa-laptop"></i> Remote / Online
+          </button>
+        </div>
+      </div>
+
+      <div class="ns-grid-2">
+        <div class="ns-field u-margin-bottom-0">
+          <label class="ns-label">Preferred Date &amp; Time</label>
+          <input
+            type="datetime-local"
+            class="ns-input"
+            [ngModel]="scheduledLocal()"
+            (ngModelChange)="scheduledLocal.set($event)"
+            name="scheduled"
+          />
+        </div>
+        <div class="ns-field u-margin-bottom-0">
+          <div class="req-gps-label">
+            <label class="ns-label">GPS Coordinates</label>
+            <button type="button" class="req-gps-btn" (click)="detectGps()">
+              <i class="fa-solid fa-location-crosshairs"></i> Detect GPS
+            </button>
+          </div>
+          <input
+            class="ns-input"
+            [value]="latitude() && longitude() ? latitude()!.toFixed(4) + ', ' + longitude()!.toFixed(4) : 'Not set'"
+            readonly
+          />
+        </div>
       </div>
     </div>
 
-    <div class="ns-grid-2">
-      <div class="ns-field">
-        <label class="ns-label">Reference Photo (Optional)</label>
-        <input type="file" accept="image/*" class="ns-input" (change)="onImagePicked($event)" />
+    <!-- Section 3: Media Attachments -->
+    <div class="req-card">
+      <div class="req-card-title">
+        <span class="req-step">3</span>
+        <div>
+          <h3>Photos &amp; Video (Optional)</h3>
+          <p>Help pros give accurate quotes with a quick photo or clip</p>
+        </div>
       </div>
-      <div class="ns-field">
-        <label class="ns-label">30s Job Video (MP4/MOV, Optional)</label>
-        <input type="file" accept="video/mp4,video/quicktime,video/webm" class="ns-input" (change)="onVideoPicked($event)" />
+
+      <div class="ns-grid-2">
+        <label class="req-upload-box">
+          <input type="file" accept="image/*" hidden (change)="onImagePicked($event)" />
+          <i class="fa-regular fa-image"></i>
+          <span class="req-upload-title">{{ imageFile()?.name || 'Upload Reference Photo' }}</span>
+          <span class="req-upload-hint">JPG, PNG, WEBP</span>
+        </label>
+
+        <label class="req-upload-box">
+          <input type="file" accept="video/mp4,video/quicktime,video/webm" hidden (change)="onVideoPicked($event)" />
+          <i class="fa-solid fa-video"></i>
+          <span class="req-upload-title">{{ videoFile()?.name || 'Upload 30s Job Video' }}</span>
+          <span class="req-upload-hint">MP4, MOV, WEBM</span>
+        </label>
       </div>
     </div>
 
-    <div class="u-display-flex-gap-10px-justify-content-6c96">
+    <!-- Submit Bar -->
+    <div class="req-actions">
       <a routerLink="/seeker-requests" class="ns-btn ns-btn-ghost">Cancel</a>
-      <button type="submit" class="ns-btn ns-btn-primary" [disabled]="saving()">
+      <button type="submit" class="ns-btn ns-btn-primary req-submit-btn" [disabled]="saving()">
         @if (saving()) {
           <i class="fa-solid fa-circle-notch fa-spin"></i> Publishing...
         } @else {
-          {{ editId() ? 'Save Updates' : 'Publish Request' }}
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>{{ editId() ? 'Save Updates' : 'Publish Request' }}</span>
         }
       </button>
     </div>
   </form>
 </div>
 
+<!-- Searchable Service Selector Modal (Matches Flutter SearchableServiceSelector) -->
+@if (servicePickerOpen()) {
+  <div class="ns-modal-backdrop" (click)="servicePickerOpen.set(false)">
+    <div class="ns-modal svc-modal" (click)="$event.stopPropagation()">
+      <div class="svc-modal-header">
+        <div>
+          <h3>Select Service Category</h3>
+          <p>{{ session.catalogServices().length }} services available</p>
+        </div>
+        <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="servicePickerOpen.set(false)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="svc-search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          type="text"
+          class="svc-search-input"
+          [ngModel]="serviceSearch()"
+          (ngModelChange)="serviceSearch.set($event)"
+          placeholder="Search services (e.g. Plumbing, Cleaning, Electrical)..."
+          autofocus
+        />
+        @if (serviceSearch()) {
+          <button type="button" class="svc-clear-btn" (click)="serviceSearch.set('')">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        }
+      </div>
+
+      <div class="svc-list">
+        @for (s of filteredServices(); track s.id) {
+          <button
+            type="button"
+            class="svc-item"
+            [class.selected]="serviceId() === s.id"
+            (click)="selectService(s.id)"
+          >
+            <div class="svc-item-icon">
+              <i class="fa-solid fa-toolbox"></i>
+            </div>
+            <div class="svc-item-meta">
+              <span class="svc-item-name">{{ s.name }}</span>
+              @if (s.description) {
+                <span class="svc-item-desc">{{ s.description }}</span>
+              }
+            </div>
+            @if (serviceId() === s.id) {
+              <i class="fa-solid fa-circle-check svc-item-check"></i>
+            }
+          </button>
+        } @empty {
+          <div class="svc-empty">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <p>No services match "{{ serviceSearch() }}"</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
 <!-- AI Speech & NLP Request Draft Assistant Modal -->
 @if (aiModalOpen()) {
   <div class="ns-modal-backdrop" (click)="aiModalOpen.set(false)">
     <div class="ns-modal" (click)="$event.stopPropagation()">
       <div class="u-display-flex-justify-content-space-bet-546e">
-        <span class="ns-badge ns-badge-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Speech & NLP Assistant</span>
+        <span class="ns-badge ns-badge-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Speech &amp; NLP Assistant</span>
         <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="aiModalOpen.set(false)">&times;</button>
       </div>
       <h3 class="u-margin-bottom-6px">Describe Your Project in Plain Words</h3>
       <p class="u-font-size-13px-color-var-text-secondar-a9be">
-        Our backend NLP service parses your description into a structured title, trade category, urgency, and estimated budget.
+        Our AI parses your description into a structured title, trade category, and urgency.
       </p>
 
       <div class="ns-chips u-margin-bottom-12px">
@@ -139,4 +290,3 @@
     </div>
   </div>
 }
-
