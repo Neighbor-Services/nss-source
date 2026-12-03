@@ -27,6 +27,7 @@ type ServiceUseCase interface {
 	GetRequestByID(ctx context.Context, id uuid.UUID) (*entity.ServiceRequest, error)
 	CreateRequest(ctx context.Context, customerID uuid.UUID, req *entity.ServiceRequest) (*entity.ServiceRequest, error)
 	UpdateRequest(ctx context.Context, userID, id uuid.UUID, updates map[string]interface{}) (*entity.ServiceRequest, error)
+	ReopenRequest(ctx context.Context, userID, id uuid.UUID) (*entity.ServiceRequest, error)
 	UploadRequestImage(ctx context.Context, userID, id uuid.UUID, imageURL string) (*entity.ServiceRequest, error)
 	UploadRequestVideo(ctx context.Context, userID, id uuid.UUID, videoURL string) (*entity.ServiceRequest, error)
 	DeleteRequest(ctx context.Context, userID, id uuid.UUID) error

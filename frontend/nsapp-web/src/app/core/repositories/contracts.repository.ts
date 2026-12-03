@@ -133,6 +133,7 @@ export abstract class MarketplaceRepository {
   abstract getRequestById(id: string): Observable<ServiceRequestItem>;
   abstract createRequest(request: Partial<ServiceRequest>, imageFile?: File, videoFile?: File): Observable<ServiceRequest>;
   abstract updateRequest(id: string, request: Partial<ServiceRequest>, imageFile?: File, videoFile?: File): Observable<ServiceRequest>;
+  abstract reopenRequest(id: string): Observable<ServiceRequest>;
   abstract deleteRequest(id: string): Observable<boolean>;
   abstract approveProposal(requestId: string, proposalId: string): Observable<ServiceRequest>;
   abstract cancelProposalApproval(requestId: string): Observable<boolean>;

@@ -179,6 +179,12 @@ export class MarketplaceRepositoryImpl extends MarketplaceRepository {
     );
   }
 
+  reopenRequest(id: string): Observable<ServiceRequest> {
+    return this.http
+      .post<any>(`${API_CONFIG.baseUrl}/services/requests/${encodeURIComponent(id)}/reopen/`, {})
+      .pipe(map(mapServiceRequest));
+  }
+
   updateRequest(
     id: string,
     request: Partial<ServiceRequest>,

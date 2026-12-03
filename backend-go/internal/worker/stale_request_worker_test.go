@@ -47,8 +47,21 @@ func TestStaleRequestWorker_ProcessStaleRequests(t *testing.T) {
 		Description: "Need lawn mowing",
 		Status: "OPEN",
 		CreatedAt:   time.Now().Add(-40 * 24 * time.Hour),
+		UpdatedAt:   time.Now().Add(-40 * 24 * time.Hour),
 	}
 	assert.NoError(t, db.Create(&staleReq).Error)
+
+	// Reopened request (created > 30 days ago, but updated/reopened recently)
+	reopenedReq := entity.ServiceRequest{
+		ID:          uuid.New(),
+		UserID:      user.ID,
+		Title:       "Reopened Fence Repair",
+		Description: "Fix backyard fence",
+		Status:      "OPEN",
+		CreatedAt:   time.Now().Add(-40 * 24 * time.Hour),
+		UpdatedAt:   time.Now().Add(-1 * 24 * time.Hour),
+	}
+	assert.NoError(t, db.Create(&reopenedReq).Error)
 
 	// Fresh request (< 30 days)
 	freshReq := entity.ServiceRequest{
@@ -76,6 +89,11 @@ func TestStaleRequestWorker_ProcessStaleRequests(t *testing.T) {
 	var updatedFresh entity.ServiceRequest
 	assert.NoError(t, db.First(&updatedFresh, "id = ?", freshReq.ID).Error)
 	assert.Equal(t, "OPEN", updatedFresh.Status)
+
+	// Verify reopened request remains OPEN
+	var updatedReopened entity.ServiceRequest
+	assert.NoError(t, db.First(&updatedReopened, "id = ?", reopenedReq.ID).Error)
+	assert.Equal(t, "OPEN", updatedReopened.Status)
 
 	// Verify an in-app notification was created for the seeker
 	var notif entity.Notification

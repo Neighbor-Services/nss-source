@@ -100,6 +100,16 @@ export class SeekerRequestDetailsPageComponent implements OnInit {
     this.reload();
   }
 
+  reopenRequest(): void {
+    this.marketUC.reopenRequest(this.requestId()).subscribe({
+      next: () => {
+        this.toast.success('Request reopened! Providers can submit quotes again.');
+        this.reload();
+      },
+      error: (err) => this.toast.error(err?.error?.message || err?.error?.error || 'Failed to reopen request.')
+    });
+  }
+
   markCompleted(): void {
     this.marketUC.updateRequest(this.requestId(), { status: 'DONE' }).subscribe({
       next: () => {

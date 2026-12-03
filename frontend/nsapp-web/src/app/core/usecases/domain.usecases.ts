@@ -88,6 +88,7 @@ export class MarketplaceUseCases {
   updateRequest(id: string, request: Partial<ServiceRequest>, imageFile?: File, videoFile?: File) {
     return this.repo.updateRequest(id, request, imageFile, videoFile);
   }
+  reopenRequest(id: string) { return this.repo.reopenRequest(id); }
   deleteRequest(id: string) { return this.repo.deleteRequest(id); }
   approveProposal(requestId: string, proposalId: string) { return this.repo.approveProposal(requestId, proposalId); }
   cancelProposalApproval(requestId: string) { return this.repo.cancelProposalApproval(requestId); }

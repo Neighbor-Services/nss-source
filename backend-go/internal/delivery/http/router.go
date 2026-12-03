@@ -269,6 +269,8 @@ func SetupRouter(deps RouterDependencies) *gin.Engine {
 			srv.GET("/requests/:id", middleware.AuthRequired(deps.Config, deps.UserRepo), deps.ServiceHandler.GetRequestByID)
 			srv.PATCH("/requests/:id/", middleware.AuthRequired(deps.Config, deps.UserRepo), deps.ServiceHandler.UpdateRequest)
 			srv.PATCH("/requests/:id", middleware.AuthRequired(deps.Config, deps.UserRepo), deps.ServiceHandler.UpdateRequest)
+			srv.POST("/requests/:id/reopen/", middleware.AuthRequired(deps.Config, deps.UserRepo), deps.ServiceHandler.ReopenRequest)
+			srv.POST("/requests/:id/reopen", middleware.AuthRequired(deps.Config, deps.UserRepo), deps.ServiceHandler.ReopenRequest)
 			srv.DELETE("/requests/:id/", middleware.AuthRequired(deps.Config, deps.UserRepo), deps.ServiceHandler.DeleteRequest)
 			srv.DELETE("/requests/:id", middleware.AuthRequired(deps.Config, deps.UserRepo), deps.ServiceHandler.DeleteRequest)
 			srv.POST("/requests/:id/approve_proposal/", middleware.AuthRequired(deps.Config, deps.UserRepo), deps.ServiceHandler.ApproveProposal)

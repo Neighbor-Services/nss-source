@@ -29,7 +29,36 @@ func (r *conversationRepository) ListByUser(ctx context.Context, userID uuid.UUI
 		Where("chat_conversation_participants.user_id = ?", userID).
 		Order("chat_conversation.updated_at DESC").
 		Find(&list).Error
-	return list, err
+	if err != nil || len(list) == 0 {
+		return list, err
+	}
+
+	convIDs := make([]uuid.UUID, 0, len(list))
+	for _, c := range list {
+		convIDs = append(convIDs, c.ID)
+	}
+
+	type unreadRow struct {
+		ConversationID uuid.UUID
+		Count          int64
+	}
+	var rows []unreadRow
+	if uErr := r.db.WithContext(ctx).
+		Table("chat_message").
+		Select("conversation_id, COUNT(*) AS count").
+		Where("conversation_id IN ? AND sender_id != ? AND is_seen = ?", convIDs, userID, false).
+		Group("conversation_id").
+		Scan(&rows).Error; uErr == nil {
+		counts := make(map[uuid.UUID]int64, len(rows))
+		for _, row := range rows {
+			counts[row.ConversationID] = row.Count
+		}
+		for i := range list {
+			list[i].UnreadCount = counts[list[i].ID]
+		}
+	}
+
+	return list, nil
 }
 
 func (r *conversationRepository) GetByID(ctx context.Context, id uuid.UUID) (*entity.Conversation, error) {

@@ -707,6 +707,7 @@ type Conversation struct {
 
 	Participants []User    `gorm:"many2many:chat_conversation_participants;" json:"participants,omitempty"`
 	Messages     []Message `gorm:"foreignKey:ConversationID" json:"messages,omitempty"`
+	UnreadCount  int64     `gorm:"-" json:"unread_count"`
 }
 
 func (Conversation) TableName() string { return "chat_conversation" }

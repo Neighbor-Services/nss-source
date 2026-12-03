@@ -65,7 +65,7 @@ func (h *ChatHandler) wrapConversations(conversations []entity.Conversation, cur
  "chat_room":        conv.ID.String(),
  "user1":            currentUserID.String(),
  "user2":            otherID,
- "unread_count":     0,
+ "unread_count":     conv.UnreadCount,
  "created_at":       conv.CreatedAt,
  "updated_at":       conv.UpdatedAt,
  "last_message":     lastMsg,
@@ -85,6 +85,7 @@ func (h *ChatHandler) wrapConversations(conversations []entity.Conversation, cur
 func (h *ChatHandler) wrapMessages(messages []entity.Message, currentUserID uuid.UUID) []gin.H {
 	wrapped := make([]gin.H, 0, len(messages))
 	for _, m := range messages {
+		m.Read = m.IsSeen
 		var senderProfile interface{}
 		if m.Sender != nil && m.Sender.Profile != nil {
 			senderProfile = m.Sender.Profile

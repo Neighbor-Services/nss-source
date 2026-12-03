@@ -386,6 +386,30 @@ func (h *ServiceHandler) UpdateRequest(c *gin.Context) {
 	response.JSON(c, http.StatusOK, updated)
 }
 
+func (h *ServiceHandler) ReopenRequest(c *gin.Context) {
+	userIDStr := c.GetString("userID")
+	userUUID, err := uuid.Parse(userIDStr)
+	if err != nil {
+		response.Unauthorized(c, "Authentication required")
+		return
+	}
+
+	idStr := c.Param("id")
+	id, err := uuid.Parse(idStr)
+	if err != nil {
+		response.BadRequest(c, "Invalid request ID")
+		return
+	}
+
+	updated, err := h.serviceUC.ReopenRequest(c.Request.Context(), userUUID, id)
+	if err != nil {
+		response.BadRequest(c, err.Error())
+		return
+	}
+
+	response.JSON(c, http.StatusOK, updated)
+}
+
 func (h *ServiceHandler) DeleteRequest(c *gin.Context) {
 	userIDStr := c.GetString("userID")
 	userUUID, err := uuid.Parse(userIDStr)

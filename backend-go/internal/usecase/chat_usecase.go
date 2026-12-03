@@ -231,7 +231,7 @@ func (u *chatUseCase) SaveFullMessage(ctx context.Context, msg *entity.Message) 
 }
 
 func (u *chatUseCase) SetSeen(ctx context.Context, currentUserID, receiverID uuid.UUID) error {
-	return u.msgRepo.MarkSeenBetweenUsers(ctx, currentUserID, receiverID)
+	return u.msgRepo.MarkSeenBetweenUsers(ctx, receiverID, currentUserID)
 }
 
 func (u *chatUseCase) BlockChat(ctx context.Context, blockerID, blockedID uuid.UUID, convID *uuid.UUID) error {

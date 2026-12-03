@@ -1031,6 +1031,31 @@ func (u *serviceUseCase) UpdateRequest(ctx context.Context, userID, id uuid.UUID
 	return u.GetRequestByID(ctx, id)
 }
 
+func (u *serviceUseCase) ReopenRequest(ctx context.Context, userID, id uuid.UUID) (*entity.ServiceRequest, error) {
+	req, err := u.requestRepo.GetByID(ctx, id)
+	if err != nil {
+		return nil, errors.New("request not found")
+	}
+
+	if req.UserID != userID {
+		return nil, errors.New("not authorized")
+	}
+
+	status := strings.ToUpper(strings.TrimSpace(req.Status))
+	if status != "EXPIRED" && status != "CANCELLED" {
+		return nil, errors.New("only expired or cancelled requests can be reopened")
+	}
+
+	req.Status = "OPEN"
+	req.UpdatedAt = time.Now()
+	if err := u.requestRepo.Update(ctx, req); err != nil {
+		return nil, err
+	}
+
+	u.invalidateRequestCaches(ctx)
+	return u.GetRequestByID(ctx, id)
+}
+
 func (u *serviceUseCase) UploadRequestImage(ctx context.Context, userID, id uuid.UUID, imageURL string) (*entity.ServiceRequest, error) {
 	req, err := u.requestRepo.GetByID(ctx, id)
 	if err != nil {

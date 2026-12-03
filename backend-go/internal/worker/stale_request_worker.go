@@ -88,7 +88,7 @@ func (w *StaleRequestWorker) processStaleRequests() {
 
 	var staleRequests []entity.ServiceRequest
 	err := w.db.Preload("User").
-		Where("status = ? AND created_at <= ?", "OPEN", staleCutoff).
+		Where("status = ? AND updated_at <= ?", "OPEN", staleCutoff).
 		Find(&staleRequests).Error
 	if err != nil {
 		log.Printf("[StaleRequestWorker] Error fetching stale requests: %v", err)

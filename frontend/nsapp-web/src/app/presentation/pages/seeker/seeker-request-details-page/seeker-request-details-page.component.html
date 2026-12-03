@@ -60,6 +60,11 @@
             Cancel Specialist Approval
           </button>
         }
+        @if (d.request.status === 'EXPIRED' || d.request.status === 'CANCELLED') {
+          <button type="button" class="ns-btn ns-btn-success ns-btn-sm" (click)="reopenRequest()">
+            <i class="fa-solid fa-rotate-right"></i> Reopen Request
+          </button>
+        }
         @if (!d.request.done) {
           <a [routerLink]="['/edit-request', d.request.id]" class="ns-btn ns-btn-ghost ns-btn-sm">Edit Request</a>
         }

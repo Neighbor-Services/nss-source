@@ -15,7 +15,7 @@
   </div>
 
   <div class="ns-chips" style="margin-bottom: 18px;">
-    @for (t of ['ALL', 'OPEN', 'ACTIVE', 'COMPLETED']; track t) {
+    @for (t of ['ALL', 'OPEN', 'ACTIVE', 'COMPLETED', 'EXPIRED']; track t) {
       <button type="button" class="ns-chip" [class.active]="tab() === t" (click)="tab.set(t)">{{ t }}</button>
     }
   </div>
@@ -34,7 +34,7 @@
         <div class="ns-card" style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
           <div>
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
-              <span class="ns-badge" [class]="item.request.done ? 'ns-badge-success' : (item.request.approved ? 'ns-badge-info' : 'ns-badge-primary')">
+              <span class="ns-badge" [class]="item.request.done ? 'ns-badge-success' : (item.request.status === 'EXPIRED' || item.request.status === 'CANCELLED' ? 'ns-badge-warning' : (item.request.approved ? 'ns-badge-info' : 'ns-badge-primary'))">
                 {{ item.request.status }}
               </span>
               <span style="font-size: 12px; color: var(--text-hint);">{{ item.request.createdAt | date:'mediumDate' }}</span>
@@ -52,6 +52,11 @@
             <a [routerLink]="['/requests', item.request.id]" class="ns-btn ns-btn-primary ns-btn-sm">
               View Details &amp; Quotes
             </a>
+            @if (item.request.status === 'EXPIRED' || item.request.status === 'CANCELLED') {
+              <button type="button" class="ns-btn ns-btn-success ns-btn-sm" (click)="reopen(item.request.id!)">
+                <i class="fa-solid fa-rotate-right"></i> Reopen
+              </button>
+            }
             @if (!item.request.done) {
               <a [routerLink]="['/edit-request', item.request.id]" class="ns-btn ns-btn-secondary ns-btn-sm">Edit</a>
               <button type="button" class="ns-btn ns-btn-ghost ns-btn-sm" (click)="remove(item.request.id!)">

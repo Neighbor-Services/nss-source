@@ -26,6 +26,7 @@ export class SeekerRequestsListPageComponent implements OnInit {
       if (t === 'OPEN') return !request.done && !request.approved && request.status === 'OPEN';
       if (t === 'ACTIVE') return !request.done && (request.approved || request.status === 'IN_PROGRESS');
       if (t === 'COMPLETED') return request.done || request.status === 'DONE';
+      if (t === 'EXPIRED') return request.status === 'EXPIRED' || request.status === 'CANCELLED';
       return true;
     });
   });
@@ -42,6 +43,16 @@ export class SeekerRequestsListPageComponent implements OnInit {
         this.loading.set(false);
       },
       error: () => this.loading.set(false)
+    });
+  }
+
+  reopen(id: string): void {
+    this.marketUC.reopenRequest(id).subscribe({
+      next: () => {
+        this.toast.success('Service request reopened!');
+        this.load();
+      },
+      error: (err) => this.toast.error(err?.error?.message || err?.error?.error || 'Unable to reopen request.')
     });
   }
 
