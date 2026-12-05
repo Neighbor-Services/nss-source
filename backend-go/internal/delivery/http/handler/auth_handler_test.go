@@ -103,7 +103,7 @@ func TestAdminLogin_RejectsStandardUserWith403(t *testing.T) {
 	r := setupAuthRouter(stubUC)
 
 	body, _ := json.Marshal(map[string]interface{}{
- "email": "user@neighborservice.com",
+ "email": "user@neighborservice.app",
  "password": "validpass123",
 	})
 
@@ -137,7 +137,7 @@ func TestAdminLogin_AllowsStaffAndSuperuser(t *testing.T) {
 	r := setupAuthRouter(stubUC)
 
 	body, _ := json.Marshal(map[string]interface{}{
- "email": "admin@neighborservice.com",
+ "email": "admin@neighborservice.app",
  "password": "secretpass",
 	})
 

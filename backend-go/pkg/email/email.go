@@ -512,7 +512,7 @@ func SendDisputeResolvedEmail(cfg *Config, toEmail, recipientName, appointmentID
 // SendFavoriteProOpenSlotsEmail re-engages seekers when their previously booked pro has open calendar slots
 func SendFavoriteProOpenSlotsEmail(cfg *Config, toEmail, seekerName, providerName, serviceName string) error {
 	subject := fmt.Sprintf("%s has open slots this week in your area!", providerName)
-	plainText := fmt.Sprintf("Hello %s,\n\nYour favorite neighborhood pro, %s (%s), has open availability this week!\n\nBook ahead to secure your preferred time slot before their calendar fills up.\n\nOpen Neighbor Services to book instantly: https://neighborservice.com\n\n---\nNeighbor Services Solutions LLC. All rights reserved.", seekerName, providerName, serviceName)
+	plainText := fmt.Sprintf("Hello %s,\n\nYour favorite neighborhood pro, %s (%s), has open availability this week!\n\nBook ahead to secure your preferred time slot before their calendar fills up.\n\nOpen Neighbor Services to book instantly: https://neighborservice.app\n\n---\nNeighbor Services Solutions LLC. All rights reserved.", seekerName, providerName, serviceName)
 	htmlBody := fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -539,7 +539,7 @@ func SendFavoriteProOpenSlotsEmail(cfg *Config, toEmail, seekerName, providerNam
         </div>
         <p>Book your upcoming appointment now to guarantee your preferred day and time.</p>
         <div style="text-align: center;">
-            <a href="https://neighborservice.com" class="btn">Book Available Slot</a>
+            <a href="https://neighborservice.app" class="btn">Book Available Slot</a>
         </div>
         <div class="footer">
             <p>You received this recommendation based on your past positive experience with %s on Neighbor Services.</p>
@@ -581,7 +581,7 @@ func SendSeasonalCareReminderEmail(cfg *Config, toEmail, seekerName, seasonName,
         </div>
         <p>Don't want to do it all yourself? Connect with verified local neighborhood pros in minutes.</p>
         <div style="text-align: center;">
-            <a href="https://neighborservice.com" class="btn">Find Local Pros</a>
+            <a href="https://neighborservice.app" class="btn">Find Local Pros</a>
         </div>
         <div class="footer">
             <p>You received this maintenance guide as part of your Neighbor Services membership.</p>
@@ -597,7 +597,7 @@ func SendSeasonalCareReminderEmail(cfg *Config, toEmail, seekerName, seasonName,
 // SendPostJobReviewAndReferralEmail triggers 24h after completion for reviews and neighbor referrals
 func SendPostJobReviewAndReferralEmail(cfg *Config, toEmail, seekerName, providerName, serviceName, referralCode string) error {
 	subject := fmt.Sprintf("How was your service with %s? Refer a neighbor & earn $10!", providerName)
-	plainText := fmt.Sprintf("Hello %s,\n\nWe hope your recent %s with %s went smoothly!\n\n1. Leave a quick review in the app to support your local pro.\n2. Share your referral code [%s] with neighbors. When they complete their first booking, you both receive a $10 credit!\n\nOpen Neighbor Services: https://neighborservice.com\n\n---\nNeighbor Services Solutions LLC. All rights reserved.", seekerName, serviceName, providerName, referralCode)
+	plainText := fmt.Sprintf("Hello %s,\n\nWe hope your recent %s with %s went smoothly!\n\n1. Leave a quick review in the app to support your local pro.\n2. Share your referral code [%s] with neighbors. When they complete their first booking, you both receive a $10 credit!\n\nOpen Neighbor Services: https://neighborservice.app\n\n---\nNeighbor Services Solutions LLC. All rights reserved.", seekerName, serviceName, providerName, referralCode)
 	htmlBody := fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -626,7 +626,7 @@ func SendPostJobReviewAndReferralEmail(cfg *Config, toEmail, seekerName, provide
             <p style="margin:0; font-size:12px; color:#64748b;">When they complete their first booking, you both get $10 credit!</p>
         </div>
         <div style="text-align: center;">
-            <a href="https://neighborservice.com" class="btn">Leave a Star Review</a>
+            <a href="https://neighborservice.app" class="btn">Leave a Star Review</a>
         </div>
         <div class="footer">
             <p>Thank you for supporting local neighborhood service professionals.</p>
@@ -642,7 +642,7 @@ func SendPostJobReviewAndReferralEmail(cfg *Config, toEmail, seekerName, provide
 // SendDormantUserWinbackEmail re-engages users inactive for 45+ days
 func SendDormantUserWinbackEmail(cfg *Config, toEmail, userName, recentProsCount string) error {
 	subject := "We miss you! Verified local pros are ready in your neighborhood "
-	plainText := fmt.Sprintf("Hello %s,\n\nWe haven't seen you in a while! %s verified service professionals are active in your neighborhood right now.\n\nFrom home repairs and lawn care to pet sitting and cleaning, get your tasks completed with trusted neighbors.\n\nOpen the app today: https://neighborservice.com\n\n---\nNeighbor Services Solutions LLC. All rights reserved.", userName, recentProsCount)
+	plainText := fmt.Sprintf("Hello %s,\n\nWe haven't seen you in a while! %s verified service professionals are active in your neighborhood right now.\n\nFrom home repairs and lawn care to pet sitting and cleaning, get your tasks completed with trusted neighbors.\n\nOpen the app today: https://neighborservice.app\n\n---\nNeighbor Services Solutions LLC. All rights reserved.", userName, recentProsCount)
 	htmlBody := fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -668,7 +668,7 @@ func SendDormantUserWinbackEmail(cfg *Config, toEmail, userName, recentProsCount
             <p style="margin:0; font-size:13px; color:#475569;">&bull; Lawn & Landscaping &bull; Handyman Repairs &bull; House Cleaning &bull; Plumbing & Electrical</p>
         </div>
         <div style="text-align: center;">
-            <a href="https://neighborservice.com" class="btn">Explore Neighborhood Services</a>
+            <a href="https://neighborservice.app" class="btn">Explore Neighborhood Services</a>
         </div>
         <div class="footer">
             <p>You received this update because you are a registered member of Neighbor Services.</p>
@@ -724,7 +724,7 @@ func SendWeeklyProviderDigestEmail(cfg *Config, toEmail, providerName string, we
         </div>
         <p>There are <strong>%d active client requests</strong> nearby looking for verified pros like you.</p>
         <div style="text-align: center;">
-            <a href="https://neighborservice.com" class="btn">Review & Bid on Leads</a>
+            <a href="https://neighborservice.app" class="btn">Review & Bid on Leads</a>
         </div>
         <div class="footer">
             <p>You received this digest as an active service provider on Neighbor Services.</p>
@@ -746,7 +746,7 @@ func SendAppointmentUpcomingReminderEmail(cfg *Config, toEmail, recipientName, o
 	} else {
 		arrivalNote = "Your 4-digit arrival code is available inside the app. Provide it to your pro upon arrival to start the service."
 	}
-	plainText := fmt.Sprintf("Hello %s,\n\nThis is a friendly reminder for your upcoming appointment \"%s\" with %s.\n\nScheduled Time: %s\n\n%s\n\nOpen Neighbor Services: https://neighborservice.com\n\n---\nNeighbor Services Solutions LLC. All rights reserved.", recipientName, title, otherPartyName, scheduledTime, arrivalNote)
+	plainText := fmt.Sprintf("Hello %s,\n\nThis is a friendly reminder for your upcoming appointment \"%s\" with %s.\n\nScheduled Time: %s\n\n%s\n\nOpen Neighbor Services: https://neighborservice.app\n\n---\nNeighbor Services Solutions LLC. All rights reserved.", recipientName, title, otherPartyName, scheduledTime, arrivalNote)
 	htmlBody := fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -772,7 +772,7 @@ func SendAppointmentUpcomingReminderEmail(cfg *Config, toEmail, recipientName, o
             <p style="margin:0; font-size:13px; color:#475569;">%s</p>
         </div>
         <div style="text-align: center;">
-            <a href="https://neighborservice.com" class="btn">View Appointment in App</a>
+            <a href="https://neighborservice.app" class="btn">View Appointment in App</a>
         </div>
         <div class="footer">
             <p>You received this automated reminder for your confirmed booking on Neighbor Services.</p>
@@ -813,7 +813,7 @@ func SendProMilestonePerksEmail(cfg *Config, toEmail, providerName, milestoneTex
         </div>
         <p style="color:#475569;">Your dedication and high-quality service make Neighbor Services the most trusted community platform. Thank you for being a standout pro!</p>
         <div style="text-align: center;">
-            <a href="https://neighborservice.com" class="btn">View Your Pro Profile</a>
+            <a href="https://neighborservice.app" class="btn">View Your Pro Profile</a>
         </div>
         <div class="footer">
             <p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p>
@@ -853,7 +853,7 @@ func SendMultipartEmail(cfg *Config, toEmail, subject, plainText, htmlBody strin
 	}
 
 	// Extract domain for Message-ID and headers
-	domain := "neighborservice.com"
+	domain := "neighborservice.app"
 	if idx := strings.LastIndex(cleanFromEmail, "@"); idx != -1 {
 		domain = strings.Trim(cleanFromEmail[idx+1:], " >")
 	}
@@ -1025,7 +1025,7 @@ func SendNearbyJobAlertEmail(cfg *Config, toEmail, recipientName, requestTitle, 
             <p style="margin: 4px 0; color: #475569; font-size: 14px;"><strong>Budget:</strong> %s</p>
         </div>
         <p style="text-align: center;">
-            <a href="https://neighborservice.com" class="btn">View Request in App</a>
+            <a href="https://neighborservice.app" class="btn">View Request in App</a>
         </p>
         <div class="footer">
             <p>You received this email because you are registered as a service provider on Neighbor Services.</p>
@@ -1059,7 +1059,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;margin:0;padding
 <p style="color:#475569;">Your service request has been automatically closed after <strong>30 days</strong> with no provider activity.</p>
 <div class="card"><p style="margin:0;font-size:15px;font-weight:600;color:#0f172a;">"%s"</p><p style="margin:8px 0 0;color:#64748b;font-size:13px;">Status: Expired</p></div>
 <p style="color:#475569;">No worries — you can post a new request anytime and reach hundreds of providers near you.</p>
-<p style="text-align:center;"><a href="https://neighborservice.com" class="btn">Post a New Request</a></p>
+<p style="text-align:center;"><a href="https://neighborservice.app" class="btn">Post a New Request</a></p>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, seekerName, requestTitle)
@@ -1098,7 +1098,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;margin:0;padding
 <h2 style="color:#0f172a;margin-top:0;">Hi %s,</h2>
 <p style="color:#475569;">%s</p>
 <div class="card"><div class="amount">$%.2f</div><p style="color:#64748b;margin:0;font-size:13px;">Withdrawal Amount</p></div>
-<p style="text-align:center;"><a href="https://neighborservice.com" class="btn">View Wallet</a></p>
+<p style="text-align:center;"><a href="https://neighborservice.app" class="btn">View Wallet</a></p>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, emoji, headline, providerName, detail, amount)
@@ -1125,7 +1125,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;margin:0;padding
 <p style="color:#475569;">Your subscription is about to expire. Don't lose access to your premium features!</p>
 <div class="card"><p style="margin:0;font-size:15px;font-weight:600;color:#92400e;">Plan: %s</p><p style="margin:8px 0 0;color:#b45309;font-size:14px;">Expires: %s</p></div>
 <p style="color:#475569;">Renew now to keep enjoying priority listings, unlimited messages, and more.</p>
-<p style="text-align:center;"><a href="https://neighborservice.com" class="btn">Renew Subscription</a></p>
+<p style="text-align:center;"><a href="https://neighborservice.app" class="btn">Renew Subscription</a></p>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, userName, planName, expiryDate)
@@ -1150,7 +1150,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;margin:0;padding
 <p style="color:#475569;">Your premium subscription has expired and your account has been moved to the free tier.</p>
 <div class="card"><p style="margin:0;font-size:15px;font-weight:600;color:#dc2626;">Plan: %s — Expired</p></div>
 <p style="color:#475569;">Resubscribe today to restore priority listings, unlimited messages, and more premium perks.</p>
-<p style="text-align:center;"><a href="https://neighborservice.com" class="btn">Resubscribe Now</a></p>
+<p style="text-align:center;"><a href="https://neighborservice.app" class="btn">Resubscribe Now</a></p>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, userName, planName)
@@ -1163,7 +1163,7 @@ func SendUnsubscribedProviderReminderEmail(cfg *Config, toEmail, userName string
 	if serviceCategory != "" {
 		serviceText = fmt.Sprintf("for %s services", serviceCategory)
 	}
-	plainText := fmt.Sprintf("Hi %s,\n\nClients in your neighborhood are actively searching for trusted service providers %s!\n\nTo start receiving live matching requests, submitting proposals, and boosting your business patronage, activate your Neighbor Services subscription today.\n\nBenefits of subscribing:\n- Direct access to Live Request Radar & nearby leads\n- Verified Provider badge to build trust\n- Unlimited client messaging & scheduling\n- Flash dispatch alerts right to your phone\n\nOpen the Neighbor Services app or visit https://neighborservice.com/subscription to choose your plan.\n\n— Neighbor Services Team", userName, serviceText)
+	plainText := fmt.Sprintf("Hi %s,\n\nClients in your neighborhood are actively searching for trusted service providers %s!\n\nTo start receiving live matching requests, submitting proposals, and boosting your business patronage, activate your Neighbor Services subscription today.\n\nBenefits of subscribing:\n- Direct access to Live Request Radar & nearby leads\n- Verified Provider badge to build trust\n- Unlimited client messaging & scheduling\n- Flash dispatch alerts right to your phone\n\nOpen the Neighbor Services app or visit https://neighborservice.app/subscription to choose your plan.\n\n— Neighbor Services Team", userName, serviceText)
 
 	htmlBody := fmt.Sprintf(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
 body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#0f172a;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
@@ -1219,7 +1219,7 @@ body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#0f172a
   </div>
 
   <div class="cta-box">
-    <a href="https://neighborservice.com/subscription" class="btn">Activate Subscription Now →</a>
+    <a href="https://neighborservice.app/subscription" class="btn">Activate Subscription Now →</a>
     <p class="guarantee">Cancel or change your plan anytime. Flexible monthly & annual options available.</p>
   </div>
 </div>
@@ -1256,7 +1256,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;margin:0;padding
 <div class="step">⏱ 48h elapsed — auto-escalated to support</div>
 <div class="step"> Under review — response within 24 hours</div>
 </div>
-<p style="text-align:center;"><a href="https://neighborservice.com" class="btn">View Dispute Details</a></p>
+<p style="text-align:center;"><a href="https://neighborservice.app" class="btn">View Dispute Details</a></p>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, recipientName, disputeID, reason)
@@ -1278,7 +1278,7 @@ func SendInactiveUserReengagementEmail(cfg *Config, toEmail, userName, campaignT
 		cta = "Come Back & Explore"
 	}
 	subject := headline + " — Neighbor Services"
-	plainText := fmt.Sprintf("%s\n\n%s\n\nhttps://neighborservice.com\n\n— Neighbor Services Team", headline, sub)
+	plainText := fmt.Sprintf("%s\n\n%s\n\nhttps://neighborservice.app\n\n— Neighbor Services Team", headline, sub)
 	htmlBody := fmt.Sprintf(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
 body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;margin:0;padding:0;}
 .container{max-width:600px;margin:40px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.08);}
@@ -1298,7 +1298,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;margin:0;padding
 <div class="feature"> Top-rated pros with real reviews</div>
 <div class="feature"> Chat, book, and pay — all in one place</div>
 </div>
-<p style="text-align:center;"><a href="https://neighborservice.com" class="btn">%s</a></p>
+<p style="text-align:center;"><a href="https://neighborservice.app" class="btn">%s</a></p>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, headline, sub, cta)
@@ -1328,7 +1328,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;margin:0;padding
 <p style="color:#475569;">Your hard work has paid off. You've earned a new achievement!</p>
 <div class="badge-card"><p class="badge-name">%s</p><p class="badge-desc">%s</p></div>
 <p style="color:#475569;">This badge is now visible on your public profile, helping you attract more clients.</p>
-<a href="https://neighborservice.com" class="btn">View Your Profile</a>
+<a href="https://neighborservice.app" class="btn">View Your Profile</a>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, providerName, badgeName, badgeDescription)
@@ -1364,7 +1364,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f5f9;margin:0;padding
 <div class="row"><span class="label">Transaction Sum</span><span class="val">$%.2f</span></div>
 </div>
 <div class="diff">Discrepancy: $%.2f</div>
-<p style="text-align:center;"><a href="https://neighborservice.com/admin" class="btn">Review in Admin Panel</a></p>
+<p style="text-align:center;"><a href="https://neighborservice.app/admin" class="btn">Review in Admin Panel</a></p>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, adminName, userID, walletID, bookBalance, txSum, diff)
@@ -1395,7 +1395,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f8fafc;margin:0;padding
 <strong>Scheduled Time:</strong> %s
 </div>
 <p>If you need to reschedule, submit a completion request, or contact support, please access your appointments.</p>
-<p style="text-align:center;margin-top:24px;"><a href="https://neighborservice.com/appointments" class="btn">View Appointment</a></p>
+<p style="text-align:center;margin-top:24px;"><a href="https://neighborservice.app/appointments" class="btn">View Appointment</a></p>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, userName, aptTitle, timeFormatted)
@@ -1405,7 +1405,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f8fafc;margin:0;padding
 
 func SendReviewReminderEmail(cfg *Config, toEmail, seekerName, providerName, aptTitle string) error {
 	subject := fmt.Sprintf("How was your experience with %s? - Neighbor Services", providerName)
-	plainText := fmt.Sprintf("Hi %s,\n\nYour service '%s' with %s was recently completed. We would love to hear your feedback! Leaving a review helps trusted neighbors find great local providers.\n\nLeave a review: https://neighborservice.com/appointments\n\n— Neighbor Services Team", seekerName, aptTitle, providerName)
+	plainText := fmt.Sprintf("Hi %s,\n\nYour service '%s' with %s was recently completed. We would love to hear your feedback! Leaving a review helps trusted neighbors find great local providers.\n\nLeave a review: https://neighborservice.app/appointments\n\n— Neighbor Services Team", seekerName, aptTitle, providerName)
 	htmlBody := fmt.Sprintf(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>
 body{font-family:'Segoe UI',Arial,sans-serif;background:#f8fafc;margin:0;padding:0;}
 .container{max-width:580px;margin:30px auto;background:#fff;border-radius:14px;border:1px solid #e2e8f0;overflow:hidden;}
@@ -1423,7 +1423,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f8fafc;margin:0;padding
 <p>Hi <strong>%s</strong>,</p>
 <p>Your recent appointment for <strong>%s</strong> with <strong>%s</strong> has concluded. How did it go?</p>
 <p>Leaving a quick review takes less than a minute and helps your community discover top-rated neighbors.</p>
-<p style="text-align:center;margin:28px 0;"><a href="https://neighborservice.com/appointments" class="btn">Leave a Review</a></p>
+<p style="text-align:center;margin:28px 0;"><a href="https://neighborservice.app/appointments" class="btn">Leave a Review</a></p>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, seekerName, aptTitle, providerName)
@@ -1454,7 +1454,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f8fafc;margin:0;padding
 <div style="color:#065f46;font-weight:600;margin-top:4px;">Tier: %s</div>
 </div>
 <p>Higher scores give your profile priority placement in search results and client discovery.</p>
-<p style="text-align:center;margin-top:24px;"><a href="https://neighborservice.com/provider/stats" class="btn">View Performance Analytics</a></p>
+<p style="text-align:center;margin-top:24px;"><a href="https://neighborservice.app/provider/stats" class="btn">View Performance Analytics</a></p>
 </div>
 <div class="footer"><p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p></div>
 </div></body></html>`, providerName, score, rankTier)
@@ -1466,7 +1466,7 @@ body{font-family:'Segoe UI',Arial,sans-serif;background:#f8fafc;margin:0;padding
 
 func SendContactConfirmationEmail(cfg *Config, toEmail, senderName, inquiryType, messageSnippet string) error {
 	subject := "We've received your message - Neighbor Services Support"
-	plainText := fmt.Sprintf("Hello %s,\n\nThank you for reaching out to Neighbor Services. We have received your message regarding \"%s\".\n\nOur customer care team is reviewing your request and will get back to you shortly (typically within 2 hours during support hours).\n\nYour message summary:\n\"%s\"\n\nIf you need immediate assistance, you can also browse our Help Center at https://neighborservice.com/support.\n\nWarm regards,\nNeighbor Services Support Team\n---\nNeighbor Services Solutions LLC. All rights reserved.", senderName, inquiryType, messageSnippet)
+	plainText := fmt.Sprintf("Hello %s,\n\nThank you for reaching out to Neighbor Services. We have received your message regarding \"%s\".\n\nOur customer care team is reviewing your request and will get back to you shortly (typically within 2 hours during support hours).\n\nYour message summary:\n\"%s\"\n\nIf you need immediate assistance, you can also browse our Help Center at https://neighborservice.app/support.\n\nWarm regards,\nNeighbor Services Support Team\n---\nNeighbor Services Solutions LLC. All rights reserved.", senderName, inquiryType, messageSnippet)
 	htmlBody := fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1493,7 +1493,7 @@ func SendContactConfirmationEmail(cfg *Config, toEmail, senderName, inquiryType,
         </div>
         <p>Our dedicated support team is reviewing your message and will respond to you shortly. Our average response time is under <strong>2 hours</strong> during business hours.</p>
         <div style="text-align: center;">
-            <a href="https://neighborservice.com/support" class="btn">Visit Help &amp; Support</a>
+            <a href="https://neighborservice.app/support" class="btn">Visit Help &amp; Support</a>
         </div>
         <div class="footer">
             <p>You received this email because you submitted a contact inquiry on Neighbor Services.</p>
@@ -1553,7 +1553,7 @@ func SendAccountSuspensionEmail(cfg *Config, toEmail, recipientName, suspensionR
 		suspensionReason = "Violation of platform terms of service or ongoing safety and compliance review."
 	}
 
-	plainText := fmt.Sprintf("Hello %s,\n\nYour Neighbor Services account has been suspended by administration.\n\nReason for Suspension:\n%s\n\nDuring suspension, you will not be able to log in, accept requests, or book services. If you believe this action was taken in error or wish to submit an appeal, please contact our Trust & Safety Team at support@neighborservice.com.\n\n---\nNeighbor Services Solutions LLC. All rights reserved.", recipientName, suspensionReason)
+	plainText := fmt.Sprintf("Hello %s,\n\nYour Neighbor Services account has been suspended by administration.\n\nReason for Suspension:\n%s\n\nDuring suspension, you will not be able to log in, accept requests, or book services. If you believe this action was taken in error or wish to submit an appeal, please contact our Trust & Safety Team at support@neighborservice.app.\n\n---\nNeighbor Services Solutions LLC. All rights reserved.", recipientName, suspensionReason)
 
 	htmlBody := fmt.Sprintf(`<!DOCTYPE html>
 <html lang="en">
@@ -1593,11 +1593,11 @@ func SendAccountSuspensionEmail(cfg *Config, toEmail, recipientName, suspensionR
 
         <p>If you believe this suspension is a mistake or wish to appeal this decision, please reach out to our Trust &amp; Safety Compliance Team:</p>
         <div style="text-align: center;">
-            <a href="mailto:support@neighborservice.com?subject=Account%%20Suspension%%20Appeal" class="btn">Submit Appeal / Contact Support</a>
+            <a href="mailto:support@neighborservice.app?subject=Account%%20Suspension%%20Appeal" class="btn">Submit Appeal / Contact Support</a>
         </div>
 
         <div class="footer">
-            <p>Neighbor Services Trust &amp; Safety Team &bull; support@neighborservice.com</p>
+            <p>Neighbor Services Trust &amp; Safety Team &bull; support@neighborservice.app</p>
             <p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p>
         </div>
     </div>
@@ -1637,7 +1637,7 @@ func SendAccountReinstatedEmail(cfg *Config, toEmail, recipientName string) erro
         <p>Your Neighbor Services account has been successfully reviewed and reinstated by our Trust &amp; Safety team.</p>
         <p>All platform privileges, listings, and wallet features have been fully restored. You can now log into your mobile application and resume normal activity.</p>
         <div class="footer">
-            <p>Neighbor Services Team &bull; support@neighborservice.com</p>
+            <p>Neighbor Services Team &bull; support@neighborservice.app</p>
             <p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p>
         </div>
     </div>
@@ -1698,7 +1698,7 @@ func SendRefundRequestedEmail(cfg *Config, toEmail, userName, aptTitle string, a
         </div>
         <p style="color: #475569; font-size: 14px; line-height: 1.6;">Our team reviews all refund requests directly to resolve them rapidly—typically within <strong>24 business hours</strong>. If approved, funds will be returned via Stripe back to your original payment method.</p>
         <div class="footer">
-            <p>Neighbor Services Solutions LLC &bull; support@neighborservice.com</p>
+            <p>Neighbor Services Solutions LLC &bull; support@neighborservice.app</p>
             <p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p>
         </div>
     </div>
@@ -1745,7 +1745,7 @@ func SendRefundProcessedEmail(cfg *Config, toEmail, userName, aptTitle string, a
         </div>
         <p style="color: #475569; font-size: 14px; margin-top: 20px;">If you don't see the refund credited after 10 business days, please reach out to us with the Stripe reference above.</p>
         <div class="footer">
-            <p>Neighbor Services Solutions LLC &bull; billing@neighborservice.com</p>
+            <p>Neighbor Services Solutions LLC &bull; billing@neighborservice.app</p>
             <p>&copy; Neighbor Services Solutions LLC. All rights reserved.</p>
         </div>
     </div>

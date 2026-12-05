@@ -13,8 +13,8 @@ BUILD_DIR="/opt/ns-staging/admin-build"
 WEB_DIR="/var/www/ns-admin-staging"
 USER="afari"
 GROUP="www-data"
-DEFAULT_DOMAIN="staging-admin.neighborservice.com"
-API_BASE_URL="https://staging-api.neighborservice.com/api/v1"
+DEFAULT_DOMAIN="staging-admin.neighborservice.app"
+API_BASE_URL="https://staging-api.neighborservice.app/api/v1"
 
 # Cloudflare Cache Purge (optional)
 CF_ZONE_ID=""

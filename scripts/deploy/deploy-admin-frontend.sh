@@ -13,8 +13,8 @@ BUILD_DIR="/opt/ns/admin-build"
 WEB_DIR="/var/www/ns-admin"
 USER="afari"
 GROUP="www-data"
-DEFAULT_DOMAIN="admin.neighborservice.com"
-API_BASE_URL="https://api.neighborservice.com/api/v1"
+DEFAULT_DOMAIN="admin.neighborservice.app"
+API_BASE_URL="https://api.neighborservice.app/api/v1"
 
 # Cloudflare Cache Purge (optional)
 CF_ZONE_ID=""

@@ -13,7 +13,7 @@ APP_DIR="/opt/ns-staging/backend"
 USER="afari"
 GROUP="www-data"
 BACKEND_PORT=8001
-DEFAULT_DOMAIN="staging-api.neighborservice.com"
+DEFAULT_DOMAIN="staging-api.neighborservice.app"
 
 # Database Configuration Defaults
 DB_NAME=""
@@ -249,8 +249,8 @@ read -p "   Enter choice [1-2, default 2]: " ADMIN_CHOICE
 ADMIN_CHOICE=${ADMIN_CHOICE:-2}
 
 if [ "$ADMIN_CHOICE" = "1" ]; then
-    read -p "Enter Admin Email [default: staging-admin@neighborservice.com]: " ADMIN_EMAIL
-    ADMIN_EMAIL=${ADMIN_EMAIL:-staging-admin@neighborservice.com}
+    read -p "Enter Admin Email [default: staging-admin@neighborservice.app]: " ADMIN_EMAIL
+    ADMIN_EMAIL=${ADMIN_EMAIL:-staging-admin@neighborservice.app}
     read -s -p "Enter Admin Password [default: Admin123!]: " ADMIN_PASS
     ADMIN_PASS=${ADMIN_PASS:-Admin123!}
     echo ""

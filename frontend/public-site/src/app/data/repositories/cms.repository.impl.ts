@@ -73,7 +73,7 @@ export class CmsRepositoryImpl implements CmsRepository {
 
         const siteSettings = {
           siteName: res?.settings?.site_name || 'Neighbor Services',
-          supportEmail: res?.settings?.support_email || 'support@neighborservice.com',
+          supportEmail: res?.settings?.support_email || 'support@neighborservice.app',
           supportPhone: res?.settings?.support_phone || '+1 (800) 555-0199',
           headquarters: res?.settings?.headquarters || 'Austin, Texas',
           supportHours: res?.settings?.support_hours || 'Mon - Sun: 7:00 AM – 9:00 PM CST',

@@ -17,7 +17,7 @@ USER="afari"
 GROUP="www-data"
 DEFAULT_INSTANCES=5
 BASE_PORT=8010 # Instances will run on 8011, 8012, 8013, ...
-DEFAULT_DOMAIN="api.neighborservice.com"
+DEFAULT_DOMAIN="api.neighborservice.app"
 
 # Database Configuration Defaults
 DB_NAME="ns_db"
@@ -288,8 +288,8 @@ read -p "   Enter choice [1-2, default 2]: " ADMIN_CHOICE
 ADMIN_CHOICE=${ADMIN_CHOICE:-2}
 
 if [ "$ADMIN_CHOICE" = "1" ]; then
-    read -p "Enter Admin Email [default: admin@neighborservice.com]: " ADMIN_EMAIL
-    ADMIN_EMAIL=${ADMIN_EMAIL:-admin@neighborservice.com}
+    read -p "Enter Admin Email [default: admin@neighborservice.app]: " ADMIN_EMAIL
+    ADMIN_EMAIL=${ADMIN_EMAIL:-admin@neighborservice.app}
     read -s -p "Enter Admin Password [default: Admin123!]: " ADMIN_PASS
     ADMIN_PASS=${ADMIN_PASS:-Admin123!}
     echo ""

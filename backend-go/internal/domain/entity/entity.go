@@ -1371,7 +1371,7 @@ func (SiteStat) TableName() string { return "public_site_sitestat" }
 type SiteSetting struct {
 	ID             uuid.UUID `gorm:"type:uuid;primaryKey" json:"id"`
 	SiteName       string    `gorm:"size:100;default:'Neighbor Services'" json:"site_name"`
-	ContactEmail   string    `gorm:"size:100;default:'support@neighborservice.com'" json:"contact_email"`
+	ContactEmail   string    `gorm:"size:100;default:'support@neighborservice.app'" json:"contact_email"`
 	ContactPhone   string    `gorm:"size:50;default:'+1 (555) 000-0000'" json:"contact_phone"`
 	ContactAddress string    `gorm:"type:text;default:'123 Community City, CC 12345'" json:"contact_address"`
 	FacebookURL    string    `gorm:"size:255" json:"facebook_url,omitempty"`

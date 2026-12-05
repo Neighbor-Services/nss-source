@@ -15,7 +15,7 @@ import (
 )
 
 func main() {
-	emailFlag := flag.String("email", "admin@neighborservice.com", "Admin user email address")
+	emailFlag := flag.String("email", "admin@neighborservice.app", "Admin user email address")
 	passFlag := flag.String("password", "Admin123!", "Admin user password")
 	firstFlag := flag.String("first-name", "Super", "Admin first name")
 	lastFlag := flag.String("last-name", "Admin", "Admin last name")

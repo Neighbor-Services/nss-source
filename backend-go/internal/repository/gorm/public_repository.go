@@ -72,7 +72,7 @@ func (r *publicRepository) GetSiteSetting(ctx context.Context) (*entity.SiteSett
 		defaultSetting := entity.SiteSetting{
 			ID:             uuid.New(),
 			SiteName: "Neighbor Services",
-			ContactEmail: "support@neighborservice.com",
+			ContactEmail: "support@neighborservice.app",
 			ContactPhone: "+1 (555) 000-0000",
 			ContactAddress: "123 Community City, CC 12345",
 		}

@@ -13,8 +13,8 @@ BUILD_DIR="/opt/ns/frontend-build"
 WEB_DIR="/var/www/ns-frontend"
 USER="afari"
 GROUP="www-data"
-DEFAULT_DOMAIN="neighborservice.com"
-API_BASE_URL="https://api.neighborservice.com/api/v1"
+DEFAULT_DOMAIN="neighborservice.app"
+API_BASE_URL="https://api.neighborservice.app/api/v1"
 
 # Cloudflare Cache Purge (optional)
 CF_ZONE_ID=""
@@ -112,7 +112,7 @@ if [ -d "/home/$USER/.npm" ]; then
     chown -R $USER:$USER "/home/$USER/.npm" 2>/dev/null || true
 fi
 
-# Ensure API endpoint is configured for Production
+# Ensure API endpoint is configured for Production (leave blank for automatic domain detection)
 read -p "Enter Backend API Base URL [default: $API_BASE_URL]: " INPUT_API_URL
 API_BASE_URL=${INPUT_API_URL:-$API_BASE_URL}
 
@@ -254,6 +254,7 @@ server {
     }
 }
 EOF
+
 else
     cat << EOF > /etc/nginx/sites-available/$APP_NAME
 server {

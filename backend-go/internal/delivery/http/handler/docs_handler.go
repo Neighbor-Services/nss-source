@@ -23,7 +23,7 @@ func (h *DocsHandler) GetOpenAPISpec(c *gin.Context) {
  "description": "Complete, interactive Swagger documentation for the entire Neighbor Services platform. Includes all Seeker, Provider, Payments, Subscriptions, Moderation, WebSockets, and Superuser Admin endpoints.",
  "contact": gin.H{
  "name": "Neighbor Services Platform Team",
- "email": "support@neighborservice.com",
+ "email": "support@neighborservice.app",
 			},
 		},
  "servers": []gin.H{
