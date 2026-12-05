@@ -17,6 +17,6 @@ export class DeactivatedUserPageComponent {
   }
 
   contactSupport(): void {
-    window.location.href = 'mailto:support@neighborservice.app?subject=Account%20Deactivation%20Appeal';
+    window.location.href = 'mailto:support@neighborservices.app?subject=Account%20Deactivation%20Appeal';
   }
 }

@@ -43,7 +43,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         (body.code === 'ACCOUNT_SUSPENDED' || body.suspension_reason)
       ) {
         const reason = String(body.suspension_reason || body.message || 'Account suspended by administration.');
-        const supportEmail = String(body.support_email || 'support@neighborservice.app');
+        const supportEmail = String(body.support_email || 'support@neighborservices.app');
         tokenStorage.clearTokens();
         router.navigate(['/account-suspended'], {
           queryParams: { reason, supportEmail }

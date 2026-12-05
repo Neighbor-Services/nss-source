@@ -18,6 +18,6 @@ export class AccountSuspendedPageComponent {
 
   readonly supportEmail = signal(
     this.route.snapshot.queryParamMap.get('supportEmail') ||
-    'support@neighborservice.app'
+    'support@neighborservices.app'
   );
 }

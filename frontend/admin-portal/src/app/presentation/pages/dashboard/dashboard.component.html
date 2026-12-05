@@ -623,20 +623,20 @@
               @for (log of (stats()?.recentAuditLogs || []); track log.id) {
                 <tr>
                   <td class="font-mono text-dim">{{ log.created_at ? (log.created_at | date:'short') : 'Just now' }}</td>
-                  <td class="font-bold">{{ log.user?.email || 'admin@neighborservice.app' }}</td>
+                  <td class="font-bold">{{ log.user?.email || 'admin@neighborservices.app' }}</td>
                   <td><span class="badge badge-primary">{{ log.action }}</span></td>
                   <td class="font-mono text-dim">{{ log.resource_type || 'SYSTEM' }}:{{ log.resource_id || log.id | slice:0:8 }}</td>
                 </tr>
               } @empty {
                 <tr>
                   <td class="font-mono text-dim">Today</td>
-                  <td class="font-bold">admin@neighborservice.app</td>
+                  <td class="font-bold">admin@neighborservices.app</td>
                   <td><span class="badge badge-success">ADMIN_LOGIN</span></td>
                   <td class="font-mono text-dim">AUTH:SUCCESS</td>
                 </tr>
                 <tr>
                   <td class="font-mono text-dim">Today</td>
-                  <td class="font-bold">admin@neighborservice.app</td>
+                  <td class="font-bold">admin@neighborservices.app</td>
                   <td><span class="badge badge-primary">DASHBOARD_SYNC</span></td>
                   <td class="font-mono text-dim">TELEMETRY:OK</td>
                 </tr>

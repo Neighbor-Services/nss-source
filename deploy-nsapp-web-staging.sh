@@ -13,8 +13,8 @@ BUILD_DIR="/opt/ns-staging/nsapp-web-build"
 WEB_DIR="/var/www/ns-app-web-staging"
 USER="afari"
 GROUP="www-data"
-DEFAULT_DOMAIN="staging-web.neighborservice.app"
-API_BASE_URL="https://staging-api.neighborservice.app/api/v1"
+DEFAULT_DOMAIN="staging-web.neighborservices.app"
+API_BASE_URL="https://staging-api.neighborservices.app/api/v1"
 
 # Cloudflare Cache Purge (optional)
 CF_ZONE_ID=""
@@ -120,7 +120,7 @@ echo -e "${YELLOW}Configuring Staging nsapp-web API target: $API_BASE_URL${NC}"
 mkdir -p "$BUILD_DIR/public"
 cat << EOF > "$BUILD_DIR/public/env.js"
 window.__API_BASE_URL__ = "$API_BASE_URL";
-window.__WS_BASE_URL__ = "wss://staging-api.neighborservice.app";
+window.__WS_BASE_URL__ = "wss://staging-api.neighborservices.app";
 window.__STRIPE_PUBLISHABLE_KEY__ = "pk_test_51IRndSI0ekOomV6UcU5douX59Z5nF98L7iXw4Sy6cI7PNL9skvBLz70afWtJZHNsh22Z2sq91nkn3gMx3ldiA4WI00fXQegZ9Q";
 window.__GOOGLE_CLIENT_ID__ = "681650672596-bgg8vijk18f48mo3jp1r92odkbd44id3.apps.googleusercontent.com";
 EOF
@@ -160,7 +160,7 @@ cp -a "$DIST_DIR/." "$WEB_DIR/"
 # Ensure env.js exists in root
 cat << EOF > "$WEB_DIR/env.js"
 window.__API_BASE_URL__ = "$API_BASE_URL";
-window.__WS_BASE_URL__ = "wss://staging-api.neighborservice.app";
+window.__WS_BASE_URL__ = "wss://staging-api.neighborservices.app";
 window.__STRIPE_PUBLISHABLE_KEY__ = "pk_test_51IRndSI0ekOomV6UcU5douX59Z5nF98L7iXw4Sy6cI7PNL9skvBLz70afWtJZHNsh22Z2sq91nkn3gMx3ldiA4WI00fXQegZ9Q";
 window.__GOOGLE_CLIENT_ID__ = "681650672596-bgg8vijk18f48mo3jp1r92odkbd44id3.apps.googleusercontent.com";
 EOF

@@ -4,7 +4,7 @@
 # Usage:
 #   ./create_admin.sh [email] [password] [firstName] [lastName]
 # Example:
-#   ./create_admin.sh admin@neighborservice.app Admin123! Super Admin
+#   ./create_admin.sh admin@neighborservices.app Admin123! Super Admin
 # ==============================================================================
 
 set -e
@@ -12,7 +12,7 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$SCRIPT_DIR/backend-go"
 
-EMAIL="${1:-admin@neighborservice.app}"
+EMAIL="${1:-admin@neighborservices.app}"
 PASSWORD="${2:-Admin123!}"
 FIRST_NAME="${3:-Super}"
 LAST_NAME="${4:-Admin}"

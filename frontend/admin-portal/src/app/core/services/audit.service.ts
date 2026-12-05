@@ -25,7 +25,7 @@ export class AuditService {
       target_entity: payload.targetEntity || 'SYSTEM',
       target_id: payload.targetId || '',
       details: payload.details || '',
-      admin_email: adminUser?.email || 'admin@neighborservice.app',
+      admin_email: adminUser?.email || 'admin@neighborservices.app',
       admin_id: adminUser?.id || '',
       timestamp: new Date().toISOString(),
       metadata: payload.metadata || {}

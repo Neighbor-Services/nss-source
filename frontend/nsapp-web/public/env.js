@@ -3,11 +3,11 @@
     var isStaging = host.indexOf('staging') !== -1 || host === 'localhost' || host === '127.0.0.1';
 
     window.__API_BASE_URL__ = isStaging
-        ? 'https://staging-api.neighborservice.app/api/v1'
-        : 'https://api.neighborservice.app/api/v1';
+        ? 'https://staging-api.neighborservices.app/api/v1'
+        : 'https://api.neighborservices.app/api/v1';
     window.__WS_BASE_URL__ = isStaging
-        ? 'wss://staging-api.neighborservice.app'
-        : 'wss://api.neighborservice.app';
+        ? 'wss://staging-api.neighborservices.app'
+        : 'wss://api.neighborservices.app';
     window.__STRIPE_PUBLISHABLE_KEY__ = isStaging
         ? 'pk_test_51IRndSI0ekOomV6UcU5douX59Z5nF98L7iXw4Sy6cI7PNL9skvBLz70afWtJZHNsh22Z2sq91nkn3gMx3ldiA4WI00fXQegZ9Q'
         : 'pk_live_51IRndSI0ekOomV6U91rfw6GTYXnYWBZNEQ0t98gpKwKnOazyt4Xm6JJNBm4rzN1s07zRk9qq3tjecDagV4njsuI400BKO7CBg7';

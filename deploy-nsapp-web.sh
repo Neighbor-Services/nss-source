@@ -13,8 +13,8 @@ BUILD_DIR="/opt/ns/nsapp-web-build"
 WEB_DIR="/var/www/ns-app-web"
 USER="afari"
 GROUP="www-data"
-DEFAULT_DOMAIN="web.neighborservice.app"
-API_BASE_URL="https://api.neighborservice.app/api/v1"
+DEFAULT_DOMAIN="web.neighborservices.app"
+API_BASE_URL="https://api.neighborservices.app/api/v1"
 
 # Cloudflare Cache Purge (optional)
 CF_ZONE_ID=""
@@ -120,7 +120,7 @@ echo -e "${YELLOW}Configuring nsapp-web API target: $API_BASE_URL${NC}"
 mkdir -p "$BUILD_DIR/public"
 cat << EOF > "$BUILD_DIR/public/env.js"
 window.__API_BASE_URL__ = "$API_BASE_URL";
-window.__WS_BASE_URL__ = "wss://api.neighborservice.app";
+window.__WS_BASE_URL__ = "wss://api.neighborservices.app";
 window.__STRIPE_PUBLISHABLE_KEY__ = "pk_live_51IRndSI0ekOomV6U91rfw6GTYXnYWBZNEQ0t98gpKwKnOazyt4Xm6JJNBm4rzN1s07zRk9qq3tjecDagV4njsuI400BKO7CBg7";
 window.__GOOGLE_CLIENT_ID__ = "681650672596-bgg8vijk18f48mo3jp1r92odkbd44id3.apps.googleusercontent.com";
 EOF
@@ -160,7 +160,7 @@ cp -a "$DIST_DIR/." "$WEB_DIR/"
 # Ensure env.js exists in root
 cat << EOF > "$WEB_DIR/env.js"
 window.__API_BASE_URL__ = "$API_BASE_URL";
-window.__WS_BASE_URL__ = "wss://api.neighborservice.app";
+window.__WS_BASE_URL__ = "wss://api.neighborservices.app";
 window.__STRIPE_PUBLISHABLE_KEY__ = "pk_live_51IRndSI0ekOomV6U91rfw6GTYXnYWBZNEQ0t98gpKwKnOazyt4Xm6JJNBm4rzN1s07zRk9qq3tjecDagV4njsuI400BKO7CBg7";
 window.__GOOGLE_CLIENT_ID__ = "681650672596-bgg8vijk18f48mo3jp1r92odkbd44id3.apps.googleusercontent.com";
 EOF

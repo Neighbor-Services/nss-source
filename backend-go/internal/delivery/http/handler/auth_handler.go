@@ -88,7 +88,7 @@ func (h *AuthHandler) Login(c *gin.Context) {
  "error": "Account suspended",
  "message": "Your account has been suspended by an administrator.",
  "suspension_reason": reason,
- "support_email": "support@neighborservice.app",
+ "support_email": "support@neighborservices.app",
 			})
 			return
 		}
@@ -154,7 +154,7 @@ func (h *AuthHandler) AdminLogin(c *gin.Context) {
  "error": "Account suspended",
  "message": "Your administrator account has been suspended.",
  "suspension_reason": reason,
- "support_email": "support@neighborservice.app",
+ "support_email": "support@neighborservices.app",
 			})
 			return
 		}
@@ -240,7 +240,7 @@ func (h *AuthHandler) VerifyOTP(c *gin.Context) {
  "error": "Account suspended",
  "message": "Your account has been suspended by an administrator.",
  "suspension_reason": reason,
- "support_email": "support@neighborservice.app",
+ "support_email": "support@neighborservices.app",
 			})
 			return
 		}
@@ -381,7 +381,7 @@ func (h *AuthHandler) GoogleLogin(c *gin.Context) {
  "error": "Account suspended",
  "message": "Your account has been suspended by an administrator.",
  "suspension_reason": reason,
- "support_email": "support@neighborservice.app",
+ "support_email": "support@neighborservices.app",
 			})
 			return
 		}
@@ -431,7 +431,7 @@ func (h *AuthHandler) AppleLogin(c *gin.Context) {
  "error": "Account suspended",
  "message": "Your account has been suspended by an administrator.",
  "suspension_reason": reason,
- "support_email": "support@neighborservice.app",
+ "support_email": "support@neighborservices.app",
 			})
 			return
 		}

@@ -22,7 +22,7 @@ export class SystemRepositoryImpl implements SystemRepository {
         const raw = Array.isArray(res) ? res : (res.results || []);
         return raw.map((a: any) => ({
           id: a.id?.toString() || '',
-          actorEmail: a.actor_email || (a.user ? a.user.email : 'system@neighborservice.app'),
+          actorEmail: a.actor_email || (a.user ? a.user.email : 'system@neighborservices.app'),
           action: a.action || 'ACTION',
           resource: a.resource_type || a.resource || 'System',
           ipAddress: a.ip_address || '127.0.0.1',

@@ -14,13 +14,13 @@ function resolveDomainUrl(): string {
     }
     const hostname = window.location.hostname;
     if (hostname.includes('staging')) {
-      return 'https://staging-api.neighborservice.app';
+      return 'https://staging-api.neighborservices.app';
     }
-    if (hostname.includes('dev.neighborservice.app')) {
-      return 'https://dev.neighborservice.app';
+    if (hostname.includes('dev.neighborservices.app')) {
+      return 'https://dev.neighborservices.app';
     }
-    if (hostname.includes('neighborservice.app')) {
-      return 'https://api.neighborservice.app';
+    if (hostname.includes('neighborservices.app')) {
+      return 'https://api.neighborservices.app';
     }
   }
   return 'http://localhost:8000';

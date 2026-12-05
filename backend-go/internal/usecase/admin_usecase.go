@@ -1916,7 +1916,7 @@ func (u *adminUseCase) ListStaffNotes(ctx context.Context, adminID, userID uuid.
 
 func (u *adminUseCase) CreateStaffNote(ctx context.Context, adminID, userID uuid.UUID, content, category string, isPinned bool) (*entity.StaffNote, error) {
 	adminUser, _ := u.userRepo.GetByID(ctx, adminID)
-	authorEmail := "admin@neighborservice.app"
+	authorEmail := "admin@neighborservices.app"
 	if adminUser != nil {
 		authorEmail = adminUser.Email
 	}

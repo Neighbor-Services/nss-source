@@ -37,15 +37,15 @@ func CORS(cfg *config.Config) gin.HandlerFunc {
  "http://localhost:8080",
  "http://127.0.0.1:3000",
  "http://127.0.0.1:8080",
- "https://admin.neighborservice.app",
- "https://web.neighborservice.app",
- "https://neighborservice.app",
- "https://www.neighborservice.app",
- "https://api.neighborservice.app",
- "https://staging.neighborservice.app",
- "https://staging-web.neighborservice.app",
- "https://staging-admin.neighborservice.app",
- "https://staging-api.neighborservice.app",
+ "https://admin.neighborservices.app",
+ "https://web.neighborservices.app",
+ "https://neighborservices.app",
+ "https://www.neighborservices.app",
+ "https://api.neighborservices.app",
+ "https://staging.neighborservices.app",
+ "https://staging-web.neighborservices.app",
+ "https://staging-admin.neighborservices.app",
+ "https://staging-api.neighborservices.app",
 		}
 	}
 
@@ -61,8 +61,8 @@ func CORS(cfg *config.Config) gin.HandlerFunc {
 					return true
 				}
 			}
-			// Automatically permit any secure HTTPS subdomains of neighborservice.app
-			if strings.HasSuffix(origin, ".neighborservice.app") || origin == "https://neighborservice.app" {
+			// Automatically permit any secure HTTPS subdomains of neighborservices.app
+			if strings.HasSuffix(origin, ".neighborservices.app") || origin == "https://neighborservices.app" {
 				return true
 			}
 			// In development mode without ALLOWED_ORIGINS, permit localhost with any port
@@ -207,7 +207,7 @@ func AuthRequired(cfg *config.Config, userRepo ...repository.UserRepository) gin
  "error": "Account suspended",
  "message": "Your account has been suspended by an administrator.",
  "suspension_reason": reason,
- "support_email": "support@neighborservice.app",
+ "support_email": "support@neighborservices.app",
 				})
 				c.Abort()
 				return

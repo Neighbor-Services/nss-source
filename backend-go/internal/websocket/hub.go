@@ -43,7 +43,7 @@ var upgrader = gorilla.Upgrader{
 		// Allow local development and standard allowed origins
 		if strings.HasPrefix(origin, "http://localhost:") ||
 			strings.HasPrefix(origin, "http://127.0.0.1:") ||
-			strings.HasSuffix(origin, "neighborservice.app") {
+			strings.HasSuffix(origin, "neighborservices.app") {
 			return true
 		}
 		// Check against custom ALLOWED_ORIGINS if configured

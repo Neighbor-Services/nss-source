@@ -25,7 +25,7 @@ export class SidebarComponent {
   });
 
   userEmail = computed(() => {
-    return this.currentUser()?.email || 'admin@neighborservice.app';
+    return this.currentUser()?.email || 'admin@neighborservices.app';
   });
 
   userInitial = computed(() => {

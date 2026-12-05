@@ -726,7 +726,7 @@ NSA provides the Platform on an "as is" and "as available" basis. To the maximum
 Any dispute arising out of or relating to these Terms or the Platform shall be resolved through good-faith negotiation, followed if necessary by binding individual arbitration under the rules of the American Arbitration Association (AAA), rather than in court.
 
 12. CONTACT INFORMATION
-For questions regarding these Terms, please contact our Legal & Compliance Team at support@neighborservice.app or visit https://neighborservice.app.`,
+For questions regarding these Terms, please contact our Legal & Compliance Team at support@neighborservices.app or visit https://neighborservices.app.`,
 		}
 		_ = db.Create(&termsDoc)
 	}
@@ -786,32 +786,32 @@ Our Platform is not directed to children under 18 years of age. We do not knowin
 We may update this Privacy Policy from time to time to reflect changes in our practices or legal obligations. We will notify you of material changes through app notices or email prior to the effective date.
 
 8. CONTACT US
-If you have questions or concerns regarding this Privacy Policy or our data handling practices, please reach out to our Data Protection Officer at privacy@neighborservice.app.`,
+If you have questions or concerns regarding this Privacy Policy or our data handling practices, please reach out to our Data Protection Officer at privacy@neighborservices.app.`,
 		}
 		_ = db.Create(&privacyDoc)
 	}
 }
 
 // migrateDomainReferences idempotently normalizes legacy domain and email
-// references in persisted database content to neighborservice.app.
+// references in persisted database content to neighborservices.app.
 func migrateDomainReferences(db *gorm.DB) {
-	legacyDomains := []string{"neighborservice.com", "neighborservices.com", "neighborservices.app"}
+	legacyDomains := []string{"neighborservice.com", "neighborservices.com", "neighborservice.app"}
 	for _, oldDomain := range legacyDomains {
 		likePattern := "%" + oldDomain + "%"
 		db.Exec(
-			"UPDATE accounts_legaldocument SET content = REPLACE(content, ?, 'neighborservice.app') WHERE content LIKE ?",
+			"UPDATE accounts_legaldocument SET content = REPLACE(content, ?, 'neighborservices.app') WHERE content LIKE ?",
 			oldDomain, likePattern,
 		)
 		db.Exec(
-			"UPDATE public_site_sitesetting SET contact_email = REPLACE(contact_email, ?, 'neighborservice.app') WHERE contact_email LIKE ?",
+			"UPDATE public_site_sitesetting SET contact_email = REPLACE(contact_email, ?, 'neighborservices.app') WHERE contact_email LIKE ?",
 			oldDomain, likePattern,
 		)
 		db.Exec(
-			"UPDATE admin_notificationtemplate SET body_html = REPLACE(body_html, ?, 'neighborservice.app') WHERE body_html LIKE ?",
+			"UPDATE admin_notificationtemplate SET body_html = REPLACE(body_html, ?, 'neighborservices.app') WHERE body_html LIKE ?",
 			oldDomain, likePattern,
 		)
 		db.Exec(
-			"UPDATE admin_notificationtemplate SET body_text = REPLACE(body_text, ?, 'neighborservice.app') WHERE body_text LIKE ?",
+			"UPDATE admin_notificationtemplate SET body_text = REPLACE(body_text, ?, 'neighborservices.app') WHERE body_text LIKE ?",
 			oldDomain, likePattern,
 		)
 	}
