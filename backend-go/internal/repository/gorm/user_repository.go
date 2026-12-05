@@ -151,11 +151,19 @@ func (r *profileRepository) List(ctx context.Context, params repository.ProfileF
 		query = query.Where("accounts_profile.user_id != ?", *params.ExcludeUserID)
 	}
 
-	// Providers without an active paid subscription AND cleared Checkr verification must be invisible across AI match, popular listings, and provider searches.
+	// Only identity-verified providers who are subscribed (including active free trial) and active are visible.
+	const providerVisibleCond = "accounts_profile.is_identity_verified = true AND (" +
+		"accounts_profile.subscription_tier IN ('SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'PRO') OR " +
+		"EXISTS (SELECT 1 FROM payments_subscription ps WHERE ps.user_id = accounts_profile.user_id AND ((ps.is_active = true AND (ps.next_payment IS NULL OR ps.next_payment > NOW())) OR (ps.is_trial = true AND (ps.trial_ends_at IS NULL OR ps.trial_ends_at > NOW())))) OR " +
+		"EXISTS (SELECT 1 FROM moderation_backgroundcheck mbc WHERE mbc.provider_id = accounts_profile.user_id AND mbc.status = 'clear' AND mbc.cleared_at IS NOT NULL AND mbc.cleared_at > NOW() - INTERVAL '30 days')" +
+		")"
+
 	if params.UserType == "PROVIDER" || params.Popular {
-		query = query.Where("accounts_profile.is_identity_verified = true AND (accounts_profile.subscription_tier IN ('SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'PRO') OR EXISTS (SELECT 1 FROM payments_subscription ps WHERE ps.user_id = accounts_profile.user_id AND ps.is_active = true AND (ps.next_payment IS NULL OR ps.next_payment > NOW())) OR EXISTS (SELECT 1 FROM moderation_backgroundcheck mbc WHERE mbc.provider_id = accounts_profile.user_id AND mbc.status = 'clear' AND mbc.cleared_at IS NOT NULL AND mbc.cleared_at > NOW() - INTERVAL '30 days'))")
+		query = query.Joins("JOIN accounts_user au_vis ON au_vis.id = accounts_profile.user_id").
+			Where("au_vis.is_active = true AND au_vis.deleted_at IS NULL").
+			Where(providerVisibleCond)
 	} else if params.UserType == "" {
-		query = query.Where("(accounts_profile.user_type != 'PROVIDER' OR (accounts_profile.is_identity_verified = true AND (accounts_profile.subscription_tier IN ('SILVER', 'GOLD', 'PLATINUM', 'DIAMOND', 'PRO') OR EXISTS (SELECT 1 FROM payments_subscription ps WHERE ps.user_id = accounts_profile.user_id AND ps.is_active = true AND (ps.next_payment IS NULL OR ps.next_payment > NOW())) OR EXISTS (SELECT 1 FROM moderation_backgroundcheck mbc WHERE mbc.provider_id = accounts_profile.user_id AND mbc.status = 'clear' AND mbc.cleared_at IS NOT NULL AND mbc.cleared_at > NOW() - INTERVAL '30 days'))))")
+		query = query.Where("(accounts_profile.user_type != 'PROVIDER' OR (" + providerVisibleCond + "))")
 	}
 	if params.Search != "" {
 		s := "%" + params.Search + "%"
@@ -199,6 +207,7 @@ func (r *profileRepository) List(ctx context.Context, params repository.ProfileF
 	// Geospatial bounding-box optimization when location is provided
 	hasLocation := params.Latitude != nil && params.Longitude != nil && params.RadiusKm != nil && *params.RadiusKm > 0
 	if hasLocation {
+		locQuery := query.Session(&gorm.Session{})
 		lat := *params.Latitude
 		lng := *params.Longitude
 		radius := *params.RadiusKm
@@ -215,7 +224,7 @@ func (r *profileRepository) List(ctx context.Context, params repository.ProfileF
 		minLng := lng - lngDelta
 		maxLng := lng + lngDelta
 
-		query = query.Where("accounts_profile.latitude != 0 AND accounts_profile.longitude != 0").
+		locQuery = locQuery.Where("accounts_profile.latitude != 0 AND accounts_profile.longitude != 0").
 			Where("accounts_profile.latitude BETWEEN ? AND ?", minLat, maxLat).
 			Where("accounts_profile.longitude BETWEEN ? AND ?", minLng, maxLng)
 
@@ -231,7 +240,7 @@ func (r *profileRepository) List(ctx context.Context, params repository.ProfileF
 		// Use MAX() aggregates for all non-key columns so the SELECT is valid
 		// whether or not a GROUP BY was already applied by a category/service JOIN filter.
 		// The values are functionally determined by id, so MAX() is semantically equivalent.
-		err := query.
+		err := locQuery.
 			Select("accounts_profile.id, MAX(accounts_profile.latitude) AS latitude, MAX(accounts_profile.longitude) AS longitude, MAX(accounts_profile.average_rating) AS average_rating, MAX(accounts_profile.total_reviews) AS total_reviews, MAX(accounts_profile.neighbor_score) AS neighbor_score").
 			Group("accounts_profile.id").
 			Find(&lightProfiles).Error
@@ -266,66 +275,71 @@ func (r *profileRepository) List(ctx context.Context, params repository.ProfileF
 			}
 		}
 
-		if params.Popular {
-			// When popular is requested with location: sort by highest rating & reviews first, then closest distance
-			sort.Slice(distList, func(i, j int) bool {
-				if distList[i].rating != distList[j].rating {
-					return distList[i].rating > distList[j].rating
-				}
-				if distList[i].reviews != distList[j].reviews {
-					return distList[i].reviews > distList[j].reviews
-				}
-				if distList[i].score != distList[j].score {
-					return distList[i].score > distList[j].score
-				}
-				return distList[i].distance < distList[j].distance
-			})
-		} else {
-			sort.Slice(distList, func(i, j int) bool {
-				return distList[i].distance < distList[j].distance
-			})
-		}
-
-		start := params.Offset
-		if start > len(distList) {
-			return []entity.Profile{}, nil
-		}
-		end := len(distList)
-		if params.Limit > 0 && start+params.Limit < end {
-			end = start + params.Limit
-		}
-		if start >= end {
-			return []entity.Profile{}, nil
-		}
-
-		targetIDs := make([]uuid.UUID, 0, end-start)
-		orderMap := make(map[uuid.UUID]int)
-		for i := start; i < end; i++ {
-			targetIDs = append(targetIDs, distList[i].id)
-			orderMap[distList[i].id] = i - start
-		}
-
-		var hydrated []entity.Profile
-		err = r.db.WithContext(ctx).
-			Preload("User").
-			Preload("CatalogServices").
-			Preload("CatalogServices.Category").
-			Preload("PortfolioItems").
-			Preload("ServicePackages").
-			Where("id IN ?", targetIDs).
-			Find(&hydrated).Error
-		if err != nil {
-			return nil, err
-		}
-
-		// Reorder hydrated list to match distance/popular sorted order
-		sortedProfiles := make([]entity.Profile, len(hydrated))
-		for _, p := range hydrated {
-			if idx, ok := orderMap[p.ID]; ok && idx < len(sortedProfiles) {
-				sortedProfiles[idx] = p
+		if len(distList) > 0 {
+			if params.Popular {
+				// When popular is requested with location: sort by highest rating & reviews first, then closest distance
+				sort.Slice(distList, func(i, j int) bool {
+					if distList[i].rating != distList[j].rating {
+						return distList[i].rating > distList[j].rating
+					}
+					if distList[i].reviews != distList[j].reviews {
+						return distList[i].reviews > distList[j].reviews
+					}
+					if distList[i].score != distList[j].score {
+						return distList[i].score > distList[j].score
+					}
+					return distList[i].distance < distList[j].distance
+				})
+			} else {
+				sort.Slice(distList, func(i, j int) bool {
+					return distList[i].distance < distList[j].distance
+				})
 			}
+
+			start := params.Offset
+			if start > len(distList) {
+				return []entity.Profile{}, nil
+			}
+			end := len(distList)
+			if params.Limit > 0 && start+params.Limit < end {
+				end = start + params.Limit
+			}
+			if start >= end {
+				return []entity.Profile{}, nil
+			}
+
+			targetIDs := make([]uuid.UUID, 0, end-start)
+			orderMap := make(map[uuid.UUID]int)
+			for i := start; i < end; i++ {
+				targetIDs = append(targetIDs, distList[i].id)
+				orderMap[distList[i].id] = i - start
+			}
+
+			var hydrated []entity.Profile
+			err = r.db.WithContext(ctx).
+				Preload("User").
+				Preload("CatalogServices").
+				Preload("CatalogServices.Category").
+				Preload("PortfolioItems").
+				Preload("ServicePackages").
+				Where("id IN ?", targetIDs).
+				Find(&hydrated).Error
+			if err != nil {
+				return nil, err
+			}
+
+			// Reorder hydrated list to match distance/popular sorted order
+			sortedProfiles := make([]entity.Profile, len(hydrated))
+			for _, p := range hydrated {
+				if idx, ok := orderMap[p.ID]; ok && idx < len(sortedProfiles) {
+					sortedProfiles[idx] = p
+				}
+			}
+			return sortedProfiles, nil
 		}
-		return sortedProfiles, nil
+		if !params.Popular {
+			return []entity.Profile{}, nil
+		}
 	}
 
 	// Non-location flow
